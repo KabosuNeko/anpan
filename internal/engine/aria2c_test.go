@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/KabosuNeko/anpan/internal/units"
@@ -84,5 +85,13 @@ func TestParseAriaSeedLine(t *testing.T) {
 
 	if dl := ParseAriaProgressLine("[#2089b0 1.2MiB/10MiB(12%) CN:16 DL:3.4MiB ETA:3s]"); dl == nil || dl.Seeding {
 		t.Errorf("download line must not be marked as seeding: %+v", dl)
+	}
+}
+
+func TestBatchRejectsLineBreakInjection(t *testing.T) {
+	items := []BatchItem{{URL: "https://x/a.txt", Mirrors: []string{"https://x/a\n  dir=/tmp/evil"}}}
+	_, err := BakeBatchDownload(t.Context(), BatchDownloadOptions{Aria2cBin: "aria2c-must-not-run", Items: items, OutputDir: t.TempDir()}, BakeHandlers{})
+	if err == nil || !strings.Contains(err.Error(), "line break") {
+		t.Fatalf("err = %v, want line break rejection", err)
 	}
 }

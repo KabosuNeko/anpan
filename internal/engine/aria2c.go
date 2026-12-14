@@ -194,11 +194,16 @@ type TorrentDownloadOptions struct {
 	SeedRatio  string
 }
 
+// btStopTimeout is how many seconds a torrent may receive no data before aria2c gives up (exit code 7).
+const btStopTimeout = 60
+
 func BakeTorrentDownload(ctx context.Context, opts TorrentDownloadOptions, handlers BakeHandlers) (string, error) {
+	// aria2c has no built-in DHT bootstrap node. Public trackers go only on magnets: added to a private .torrent they would leak it.
 	args := []string{
 		"-d", opts.OutputDir,
 		"--summary-interval=1",
-		"--bt-stop-timeout=60",
+		fmt.Sprintf("--bt-stop-timeout=%d", btStopTimeout),
+		"--dht-entry-point=dht.transmissionbt.com:6881",
 	}
 	if opts.SeedRatio == "" || opts.SeedRatio == "off" || opts.SeedRatio == "0.0" {
 		args = append(args, "--seed-time=0")
@@ -210,7 +215,7 @@ func BakeTorrentDownload(ctx context.Context, opts TorrentDownloadOptions, handl
 	if limitSet(opts.SpeedLimit) {
 		args = append(args, fmt.Sprintf("--max-download-limit=%s", opts.SpeedLimit))
 	}
-	args = append(args, opts.Target)
+	args = append(args, EnrichMagnetWithTrackers(opts.Target))
 	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, "", handlers)
 }
 
@@ -279,6 +284,11 @@ func BakeBatchDownload(ctx context.Context, opts BatchDownloadOptions, handlers 
 
 	var sb strings.Builder
 	for _, item := range opts.Items {
+		// A line break in remote data would inject aria2c input-file options such as dir= or out=.
+		fields := append([]string{item.URL, item.Filename}, item.Mirrors...)
+		if strings.ContainsAny(strings.Join(append(fields, item.Headers...), ""), "\r\n") {
+			return "", fmt.Errorf("refusing batch item with a line break: %q", item.URL)
+		}
 		uris := item.URL
 		if len(item.Mirrors) > 0 {
 			uris = strings.Join(item.Mirrors, "\t")
@@ -412,6 +422,8 @@ func formatAriaError(code int, rawErr string) string {
 		return "Connection timed out."
 	case 3:
 		return "File not found on remote server (HTTP 404)."
+	case 7:
+		return fmt.Sprintf("Download stalled: no data for %ds (no seeders/peers reachable). Try another torrent or source.", btStopTimeout)
 	case 9:
 		return "Not enough disk space available."
 	case 19:
