@@ -5,7 +5,7 @@ Pure Go terminal downloader: Bubble Tea TUI, torrent search and seeding, media e
 ## Commands
 
 - Build: `go build ./...` (binary: `go build -o anpan .`)
-- Test: `go test -count=1 ./...`
+- Test: `go test -count=1 ./...` (includes live network tests; `-short` skips them, as CI does)
 - Format: `gofmt -w .`, then `gofmt -l .` must be empty
 - Vet/lint: `go vet ./...` and `go run honnef.co/go/tools/cmd/staticcheck@latest ./...`
 
@@ -22,6 +22,7 @@ Pure Go terminal downloader: Bubble Tea TUI, torrent search and seeding, media e
 
 - Keep `install.sh`, `install.ps1`, and `.goreleaser.yaml` consistent: release assets are version-less (`anpan-<os>-<arch>`), archives must contain `assets/*` and `LICENSE`.
 - `~/.config/anpan/config.json` is user-facing; do not rename keys or change defaults without a migration path.
+- URLs, magnets, titles and file names from users or sites are untrusted: they must never become an option of a child process. Pass them after `--`, and reject line breaks in aria2c input files.
 - Emoji in CLI/TUI output is intentional.
 - Comments: godoc on exported symbols and non-obvious intent only; no narrative step comments.
 - `main` must stay green: build, vet, and full tests before reporting done.
