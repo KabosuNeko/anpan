@@ -88,37 +88,44 @@ func ProbePixivPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	if illustData.Body.PageCount > 1 {
 		pagesURL := fmt.Sprintf("https://www.pixiv.net/ajax/illust/%s/pages", id)
 		pReq, err := http.NewRequestWithContext(reqCtx, "GET", pagesURL, nil)
-		if err == nil {
-			pReq.Header.Set("User-Agent", browserUserAgent)
-			pReq.Header.Set("Referer", "https://www.pixiv.net/")
-			if pResp, err := client.Do(pReq); err == nil {
-				defer pResp.Body.Close()
-				var pagesData struct {
-					Error bool `json:"error"`
-					Body  []struct {
-						Urls struct {
-							Original string `json:"original"`
-						} `json:"urls"`
-					} `json:"body"`
-				}
-				if err := json.NewDecoder(pResp.Body).Decode(&pagesData); err == nil && !pagesData.Error {
-					for i, page := range pagesData.Body {
-						origURL := page.Urls.Original
-						if origURL != "" {
-							ext := path.Ext(origURL)
-							if ext == "" {
-								ext = ".jpg"
-							}
-							filename := fmt.Sprintf("%s_p%d%s", title, i, ext)
-							files = append(files, ArchiveFile{
-								Name:    filename,
-								URL:     origURL,
-								Headers: []string{"Referer: https://www.pixiv.net/", "User-Agent: " + browserUserAgent},
-							})
-						}
-					}
-				}
+		if err != nil {
+			return nil, err
+		}
+		pReq.Header.Set("User-Agent", browserUserAgent)
+		pReq.Header.Set("Referer", "https://www.pixiv.net/")
+		pResp, err := client.Do(pReq)
+		if err != nil {
+			return nil, err
+		}
+		defer pResp.Body.Close()
+		var pagesData struct {
+			Error bool `json:"error"`
+			Body  []struct {
+				Urls struct {
+					Original string `json:"original"`
+				} `json:"urls"`
+			} `json:"body"`
+		}
+		if err := json.NewDecoder(pResp.Body).Decode(&pagesData); err != nil {
+			return nil, fmt.Errorf("pixiv page list (HTTP %d): %w", pResp.StatusCode, err)
+		}
+		if pagesData.Error || len(pagesData.Body) == 0 {
+			return nil, fmt.Errorf("pixiv page list failed: HTTP %d", pResp.StatusCode)
+		}
+		for i, page := range pagesData.Body {
+			origURL := page.Urls.Original
+			if origURL == "" {
+				continue
 			}
+			ext := path.Ext(origURL)
+			if ext == "" {
+				ext = ".jpg"
+			}
+			files = append(files, ArchiveFile{
+				Name:    fmt.Sprintf("%s_p%d%s", title, i, ext),
+				URL:     origURL,
+				Headers: []string{"Referer: https://www.pixiv.net/", "User-Agent: " + browserUserAgent},
+			})
 		}
 	}
 

@@ -17,7 +17,7 @@ var (
 	gdriveRegex         = regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?drive\.google\.com/(?:file/d/|open\?id=|uc\?(?:[^&]+&)*id=)([a-zA-Z0-9_-]+)`)
 	pixeldrainRegex     = regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?pixeldrain\.com/u/([a-zA-Z0-9_-]+)`)
 	pixeldrainListRegex = regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?pixeldrain\.com/l/([a-zA-Z0-9_-]+)`)
-	catboxRegex         = regexp.MustCompile(`(?i)^(?:https?://)?(?:(?:files\.)?catbox\.moe/|litterbox\.catbox\.moe/)`)
+	catboxRegex         = regexp.MustCompile(`(?i)^(?:https?://)?(?:files|litter)\.catbox\.moe/`)
 	mediafireRegex      = regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?mediafire\.com/file/([a-zA-Z0-9]+)`)
 	mediafireLinkRegex  = regexp.MustCompile(`(?i)href="(https?://download\d+\.mediafire\.com/[^"]+)"`)
 )
@@ -147,12 +147,16 @@ func ProbeCloudHost(ctx context.Context, rawURL string) (*CloudDirectFile, error
 
 	if m := gdriveRegex.FindStringSubmatch(trimmed); len(m) > 1 {
 		id := m[1]
-		directURL := fmt.Sprintf("https://drive.google.com/uc?export=download&id=%s&confirm=t", id)
+		// Not drive.google.com/uc: its redirect drops confirm=t, and large files then yield a virus warning page.
+		directURL := fmt.Sprintf("https://drive.usercontent.google.com/download?id=%s&export=download&confirm=t", id)
 
 		req, _ := http.NewRequestWithContext(reqCtx, "HEAD", directURL, nil)
 		if req != nil {
 			if resp, err := client.Do(req); err == nil {
 				defer resp.Body.Close()
+				if strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") && resp.Header.Get("Content-Disposition") == "" {
+					return nil, fmt.Errorf("google drive did not serve the file (private, removed or over its quota)")
+				}
 				filename := ""
 				if _, params, err := mime.ParseMediaType(resp.Header.Get("Content-Disposition")); err == nil {
 					filename = SanitizeFilename(params["filename"])

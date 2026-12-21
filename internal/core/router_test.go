@@ -105,3 +105,31 @@ func TestInspectTargetDirectFilename(t *testing.T) {
 		t.Errorf("server filename must not contain path separators: %+v, err: %v", res, err)
 	}
 }
+
+type fakeWeb string // the content type it answers with
+
+func (f fakeWeb) RoundTrip(r *http.Request) (*http.Response, error) {
+	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"Content-Type": {string(f)}}, Body: http.NoBody}, nil
+}
+
+func TestDirectLinksOnKnownSites(t *testing.T) {
+	old := http.DefaultTransport
+	defer func() { http.DefaultTransport = old }()
+	for _, tc := range []struct {
+		url, contentType string
+		want             TargetType
+	}{
+		{"https://archive.org/download/item/x.zip", "", TargetDirect},
+		{"https://i.imgur.com/AbCdE.png", "image/png", TargetDirect},
+		{"https://i.imgur.com/AbCdE.png", "text/html", TargetVideo},
+		{"https://en.wikipedia.org/wiki/File:Cat.jpg", "text/html", TargetVideo},
+		{"https://www.mediafire.com/file/abc/x.zip", "text/html", TargetVideo},
+		{"https://www.youtube.com/watch?v=abc", "video/mp4", TargetVideo},
+	} {
+		http.DefaultTransport = fakeWeb(tc.contentType)
+		got, err := InspectTarget(context.Background(), tc.url)
+		if err != nil || got.Type != tc.want {
+			t.Errorf("%s (%s): got %+v, %v; want %s", tc.url, tc.contentType, got, err, tc.want)
+		}
+	}
+}

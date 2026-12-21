@@ -4,19 +4,22 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
 
 type LyricsResult struct {
-	TrackName    string `json:"trackName"`
-	ArtistName   string `json:"artistName"`
-	PlainLyrics  string `json:"plainLyrics"`
-	SyncedLyrics string `json:"syncedLyrics"`
+	TrackName    string  `json:"trackName"`
+	ArtistName   string  `json:"artistName"`
+	PlainLyrics  string  `json:"plainLyrics"`
+	SyncedLyrics string  `json:"syncedLyrics"`
+	Duration     float64 `json:"duration"`
 }
 
 // FetchLyrics searches LRCLIB for synced or plain lyrics.
@@ -78,6 +81,13 @@ func FetchLyrics(ctx context.Context, title, artist string, duration float64) (*
 		return nil, fmt.Errorf("no lyrics found")
 	}
 
+	if duration > 0 {
+		// The search is loose; a track of another length is another song or version.
+		results = slices.DeleteFunc(results, func(r LyricsResult) bool { return math.Abs(r.Duration-duration) > 5 })
+		if len(results) == 0 {
+			return nil, fmt.Errorf("no lyrics found")
+		}
+	}
 	for _, r := range results {
 		if r.SyncedLyrics != "" {
 			return &r, nil

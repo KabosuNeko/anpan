@@ -83,8 +83,9 @@ func CleanErrorOutput(stderr string) string {
 	return ""
 }
 
-func ProbeVideo(ctx context.Context, ytdlpBin string, rawURL string) (*ProbeResult, error) {
-	cmd := exec.CommandContext(ctx, ytdlpBin, "-J", "--no-playlist", "--no-warnings", "--", rawURL)
+func ProbeVideo(ctx context.Context, ytdlpBin, rawURL, cookiesBrowser string) (*ProbeResult, error) {
+	args := append(cookieArgs(cookiesBrowser), "-J", "--no-playlist", "--no-warnings", "--", rawURL)
+	cmd := exec.CommandContext(ctx, ytdlpBin, args...)
 	out, err := cmd.Output()
 	if err != nil {
 		stderr := ""
@@ -182,6 +183,27 @@ func extractPortionOptions(opts *ExtractPortionsOptions) (container, audioFmt, c
 	return
 }
 
+var audioOnlyExts = []string{"mp3", "m4a", "aac", "ogg", "oga", "opus", "flac", "wav", "weba", "mka", "wma"}
+
+// hasVideo reports whether s carries video. yt-dlp leaves both codecs out for
+// plain file links and some sites; such a stream is video unless its extension
+// says audio.
+func (s RawStream) hasVideo() bool {
+	if s.Vcodec != "" {
+		return s.Vcodec != "none"
+	}
+	return s.Height != nil || (s.Acodec == "" && !slices.Contains(audioOnlyExts, strings.ToLower(s.Ext)))
+}
+
+// mergeFormat is the --merge-output-format value for container. WebM cannot
+// hold H.264 or AAC, so those go to MKV instead of failing after the download.
+func mergeFormat(container string) string {
+	if container == "webm" {
+		return "webm/mkv"
+	}
+	return container
+}
+
 func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 	streams := meta.Formats
 	var portions []Portion
@@ -190,7 +212,7 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 
 	var audioStreams []RawStream
 	for _, s := range streams {
-		if s.Acodec != "" && s.Acodec != "none" && (s.Vcodec == "" || s.Vcodec == "none") {
+		if s.Acodec != "" && s.Acodec != "none" && !s.hasVideo() {
 			audioStreams = append(audioStreams, s)
 		}
 	}
@@ -240,7 +262,7 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 	var videoStreams []RawStream
 	heightMap := make(map[int]bool)
 	for _, s := range streams {
-		if s.Vcodec != "" && s.Vcodec != "none" {
+		if s.hasVideo() {
 			hasVideo = true
 			if s.Height != nil && *s.Height > 0 {
 				videoStreams = append(videoStreams, s)
@@ -315,7 +337,7 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 		case "av1":
 			ytdlpSelector = fmt.Sprintf("bv*[height=%d][vcodec^=av01]+ba/bv*[height=%d]+ba/b[height=%d]/bv*[height<=%d]+ba/b", height, height, height, height)
 		case "vp9":
-			ytdlpSelector = fmt.Sprintf("bv*[height=%d][vcodec^=vp09]+ba/bv*[height=%d]+ba/b[height=%d]/bv*[height<=%d]+ba/b", height, height, height, height)
+			ytdlpSelector = fmt.Sprintf("bv*[height=%d][vcodec~='^vp0?9']+ba/bv*[height=%d]+ba/b[height=%d]/bv*[height<=%d]+ba/b", height, height, height, height)
 		case "avc":
 			ytdlpSelector = fmt.Sprintf("bv*[height=%d][vcodec^=avc1]+ba/bv*[height=%d]+ba/b[height=%d]/bv*[height<=%d]+ba/b", height, height, height, height)
 		default:
@@ -329,7 +351,7 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 				"-f",
 				ytdlpSelector,
 				"--merge-output-format",
-				container,
+				mergeFormat(container),
 			},
 		})
 	}
@@ -338,7 +360,7 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 		portions = append(portions, Portion{
 			Kind:      PortionKindVideo,
 			Label:     fmt.Sprintf("best available · %s", container),
-			YtdlpArgs: []string{"-f", "bv*+ba/b", "--merge-output-format", container},
+			YtdlpArgs: []string{"-f", "bv*+ba/b", "--merge-output-format", mergeFormat(container)},
 		})
 	}
 
@@ -358,9 +380,9 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 		} else if strings.Contains(codec, "mp3") || ext == "mp3" {
 			key = "mp3"
 		} else if strings.Contains(codec, "vorbis") || ext == "ogg" {
-			key = "ogg"
-		} else if ext != "" && ext != "none" {
-			key = ext
+			key = "vorbis"
+		} else if ext == "wav" {
+			key = "wav"
 		}
 
 		if key != "" {
@@ -383,21 +405,12 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 		}
 	}
 
-	priorityKeys := []string{"opus", "flac", "m4a", "mp3", "ogg"}
-	var orderedKeys []string
-	for _, pk := range priorityKeys {
-		if _, ok := nativeAudioMap[pk]; ok {
-			orderedKeys = append(orderedKeys, pk)
+	// Each key is also a yt-dlp --audio-format value.
+	for _, key := range []string{"opus", "flac", "m4a", "mp3", "vorbis", "wav"} {
+		stream, ok := nativeAudioMap[key]
+		if !ok {
+			continue
 		}
-	}
-	for _, k := range slices.Sorted(maps.Keys(nativeAudioMap)) {
-		if !slices.Contains(priorityKeys, k) {
-			orderedKeys = append(orderedKeys, k)
-		}
-	}
-
-	for _, key := range orderedKeys {
-		stream := nativeAudioMap[key]
 		var bytes *float64
 		if stream.Filesize != nil {
 			bytes = stream.Filesize
@@ -499,7 +512,7 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 		portions = append(portions, Portion{
 			Kind:      PortionKindVideo,
 			Label:     fmt.Sprintf("best available · %s", container),
-			YtdlpArgs: []string{"-f", "bv*+ba/b", "--merge-output-format", container},
+			YtdlpArgs: []string{"-f", "bv*+ba/b", "--merge-output-format", mergeFormat(container)},
 		})
 	}
 
@@ -526,8 +539,9 @@ type PlaylistMeta struct {
 	WebpageURL string `json:"webpage_url"`
 }
 
-func ProbePlaylist(ctx context.Context, ytdlpBin string, rawURL string) (*PlaylistMeta, error) {
-	cmd := exec.CommandContext(ctx, ytdlpBin, "--flat-playlist", "-J", "--no-warnings", "--", rawURL)
+func ProbePlaylist(ctx context.Context, ytdlpBin, rawURL, cookiesBrowser string) (*PlaylistMeta, error) {
+	args := append(cookieArgs(cookiesBrowser), "--flat-playlist", "-J", "--no-warnings", "--", rawURL)
+	cmd := exec.CommandContext(ctx, ytdlpBin, args...)
 	out, err := cmd.Output()
 	if err != nil {
 		return nil, err
@@ -611,7 +625,7 @@ func ExtractPlaylistPortions(opts *ExtractPortionsOptions) []Portion {
 	case "av1":
 		videoSelector = "bv*[vcodec^=av01]+ba/bv*+ba/b"
 	case "vp9":
-		videoSelector = "bv*[vcodec^=vp09]+ba/bv*+ba/b"
+		videoSelector = "bv*[vcodec~='^vp0?9']+ba/bv*+ba/b"
 	case "avc":
 		videoSelector = "bv*[vcodec^=avc1]+ba/bv*+ba/b"
 	default:
@@ -621,7 +635,7 @@ func ExtractPlaylistPortions(opts *ExtractPortionsOptions) []Portion {
 	portions = append(portions, Portion{
 		Kind:      PortionKindVideo,
 		Label:     fmt.Sprintf("all videos · %s (best quality)", container),
-		YtdlpArgs: []string{"-f", videoSelector, "--merge-output-format", container},
+		YtdlpArgs: []string{"-f", videoSelector, "--merge-output-format", mergeFormat(container)},
 	})
 
 	return portions
