@@ -185,7 +185,7 @@ func BakeDirectDownload(ctx context.Context, opts DirectDownloadOptions, handler
 	if opts.Filename != "" {
 		args = append(args, "-o", opts.Filename)
 	}
-	args = append(args, opts.URL)
+	args = append(args, "--", opts.URL)
 
 	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, opts.Filename, handlers)
 }
@@ -219,7 +219,7 @@ func BakeTorrentDownload(ctx context.Context, opts TorrentDownloadOptions, handl
 	if limitSet(opts.SpeedLimit) {
 		args = append(args, fmt.Sprintf("--max-download-limit=%s", opts.SpeedLimit))
 	}
-	args = append(args, EnrichMagnetWithTrackers(opts.Target))
+	args = append(args, "--", EnrichMagnetWithTrackers(opts.Target))
 	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, "", handlers)
 }
 
@@ -260,7 +260,7 @@ func BakeTorrentSeed(ctx context.Context, opts TorrentSeedOptions, handlers Bake
 	if len(trackers) > 0 {
 		args = append(args, "--bt-tracker="+strings.Join(trackers, ","))
 	}
-	args = append(args, opts.TorrentPath)
+	args = append(args, "--", opts.TorrentPath)
 	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, "", handlers)
 }
 
