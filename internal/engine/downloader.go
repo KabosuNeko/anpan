@@ -54,6 +54,14 @@ var (
 	extractAudioTargetRegex = regexp.MustCompile(`^\[ExtractAudio\] Destination: (.+)$`)
 )
 
+// PartialPlaylistError reports a playlist that finished with some items missing.
+// BakeVideo returns it together with the output path.
+type PartialPlaylistError struct{ Failed int }
+
+func (e *PartialPlaylistError) Error() string {
+	return fmt.Sprintf("%d playlist items failed", e.Failed)
+}
+
 func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers) (string, error) {
 	var outputTemplate string
 	if opts.IsPlaylist {
@@ -184,6 +192,7 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 		}
 
 		if m := playlistItemRegex.FindStringSubmatch(line); m != nil {
+			destinations = nil // cancelling must only delete the item in progress
 			playlistItem, _ = strconv.Atoi(m[1])
 			playlistTotal, _ = strconv.Atoi(m[2])
 		}
@@ -270,6 +279,7 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 			destinations = append(destinations, dest)
 		} else if filepath.IsAbs(line) {
 			finalFilepath = line
+			destinations = nil
 		}
 	}
 
@@ -284,6 +294,11 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 	}
 
 	if err != nil {
+		// yt-dlp exits 1 when any item failed, even if the rest were saved.
+		failed := strings.Count("\n"+stderrBuf.String(), "\nERROR:")
+		if opts.IsPlaylist && finalFilepath != "" && failed > 0 && cmd.ProcessState.ExitCode() == 1 {
+			return filepath.Dir(finalFilepath), &PartialPlaylistError{Failed: failed}
+		}
 		clean := CleanErrorOutput(stderrBuf.String())
 		if clean != "" {
 			return "", fmt.Errorf("%s", clean)

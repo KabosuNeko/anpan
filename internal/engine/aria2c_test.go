@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -93,5 +94,15 @@ func TestBatchRejectsLineBreakInjection(t *testing.T) {
 	_, err := BakeBatchDownload(t.Context(), BatchDownloadOptions{Aria2cBin: "aria2c-must-not-run", Items: items, OutputDir: t.TempDir()}, BakeHandlers{})
 	if err == nil || !strings.Contains(err.Error(), "line break") {
 		t.Fatalf("err = %v, want line break rejection", err)
+	}
+}
+
+func TestAria2cConnectionsStayWithinLimit(t *testing.T) {
+	// aria2c exits with an error for -x above 16.
+	if args := directArgs("/tmp", 32); !slices.Contains(args, "16") || slices.Contains(args, "32") {
+		t.Errorf("directArgs(32) = %v, want 16 connections", args)
+	}
+	if args := strings.Join(BuildAria2cArgs("aria2c", 32), " "); !strings.Contains(args, "-x 16 ") {
+		t.Errorf("BuildAria2cArgs(32) = %q, want -x 16", args)
 	}
 }

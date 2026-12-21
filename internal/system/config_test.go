@@ -52,7 +52,7 @@ func TestSaveAndLoadConfig(t *testing.T) {
 	isolateTestHome(t)
 
 	cfg := DefaultConfig()
-	cfg.Connections = 32
+	cfg.Connections = 8
 	cfg.PreferQuality = "1080p"
 	cfg.AudioFormat = "flac"
 	cfg.ColorTheme = "terminal"
@@ -64,8 +64,8 @@ func TestSaveAndLoadConfig(t *testing.T) {
 	}
 
 	loaded := LoadConfig()
-	if loaded.Connections != 32 {
-		t.Errorf("expected 32 connections, got %d", loaded.Connections)
+	if loaded.Connections != 8 {
+		t.Errorf("expected 8 connections, got %d", loaded.Connections)
 	}
 	if loaded.PreferQuality != "1080p" {
 		t.Errorf("expected preferQuality 1080p, got %s", loaded.PreferQuality)
@@ -104,5 +104,18 @@ func TestLoadConfigKeepsUnparseableFile(t *testing.T) {
 	kept, err := os.ReadFile(configPath() + ".bad")
 	if err != nil || string(kept) != string(broken) {
 		t.Errorf("broken config should be kept as .bad, got %q, err %v", kept, err)
+	}
+}
+
+func TestLoadConfigReplacesUnsupportedConnections(t *testing.T) {
+	isolateTestHome(t)
+
+	cfg := DefaultConfig()
+	cfg.Connections = 32 // offered by older versions, rejected by aria2c
+	if err := SaveConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+	if got := LoadConfig().Connections; got != 16 {
+		t.Errorf("connections = %d, want 16", got)
 	}
 }

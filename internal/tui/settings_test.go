@@ -20,8 +20,8 @@ func TestCycleConfig(t *testing.T) {
 	// Connections cycle
 	cfg.Connections = 16
 	CycleConfig(&cfg, "connections", 1)
-	if cfg.Connections != 32 {
-		t.Errorf("expected Connections to be 32, got %d", cfg.Connections)
+	if cfg.Connections != 4 {
+		t.Errorf("expected Connections to wrap to 4, got %d", cfg.Connections)
 	}
 
 	// Quality cycle

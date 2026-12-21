@@ -99,6 +99,8 @@ Examples:
 				}
 				m.WaitBackground()
 				switch {
+				case m.FinalPath != "" && m.FailedItems > 0:
+					fmt.Printf("done → %s (%d failed)\n", m.FinalPath, m.FailedItems)
 				case m.FinalPath != "" && batch:
 					fmt.Printf("✓ done → %s\n", m.FinalPath)
 				case m.FinalPath != "":
