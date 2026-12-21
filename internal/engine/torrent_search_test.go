@@ -2,8 +2,12 @@ package engine
 
 import (
 	"context"
+	"errors"
+	"io"
+	"net/http"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -261,12 +265,45 @@ func TestParse1337xHTML(t *testing.T) {
 	}
 }
 
-func TestSearchTorrentsReportsSourceErrors(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
+type fakeSite func(*http.Request) (*http.Response, error)
 
-	_, err := SearchTorrents(ctx, "anything", &SearchOptions{Category: "anime"})
-	if err == nil {
-		t.Fatal("expected an error when every source fails")
+func (f fakeSite) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func useFakeSites(t *testing.T, site fakeSite) {
+	old := searchHTTPClient
+	searchHTTPClient = &http.Client{Transport: site}
+	t.Cleanup(func() { searchHTTPClient = old })
+}
+
+func TestSearchTorrentsReportsSourceErrors(t *testing.T) {
+	useFakeSites(t, func(*http.Request) (*http.Response, error) { return nil, errors.New("no network") })
+	for _, cat := range []string{"all", "anime", "movies", "tv", "games"} {
+		if _, err := SearchTorrents(context.Background(), "anything", &SearchOptions{Category: cat}); err == nil {
+			t.Errorf("%s: expected an error when every source fails", cat)
+		}
+	}
+}
+
+func TestSearchRequests(t *testing.T) {
+	var mu sync.Mutex
+	var urls []string
+	useFakeSites(t, func(r *http.Request) (*http.Response, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		urls = append(urls, r.URL.String())
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader("[]"))}, nil
+	})
+	for _, tc := range []struct{ cat, query, want, not string }{
+		{"anime", "", "subsplease.org/api/?f=latest&tz=Asia/Tokyo&p=0", "apibay.org"},
+		{"tv", "x", "apibay.org/q.php?q=x&cat=205,208", "eztvx.to"},
+		{"tv", "", "data_top100_208.json", "205"},
+		{"all", "", "data_top100_all.json", "cat="},
+	} {
+		urls = nil
+		_, _ = SearchTorrents(context.Background(), tc.query, &SearchOptions{Category: tc.cat, Page: 1})
+		all := strings.Join(urls, "\n")
+		if !strings.Contains(all, tc.want) || strings.Contains(all, tc.not) {
+			t.Errorf("%s %q: want %q and not %q in:\n%s", tc.cat, tc.query, tc.want, tc.not, all)
+		}
 	}
 }

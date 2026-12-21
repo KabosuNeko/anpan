@@ -3,8 +3,10 @@ package engine
 import (
 	"context"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -48,8 +50,9 @@ func StartWatcher(ctx context.Context, cfg WatcherConfig) error {
 
 	var wg sync.WaitGroup
 	var inFlight sync.Map
+	seen := map[string]watchedFile{}
 	scan := func() {
-		scanWatchDir(ctx, cfg, processedDir, failedDir, &inFlight, &wg)
+		scanWatchDir(ctx, cfg, processedDir, failedDir, &inFlight, &wg, seen)
 	}
 
 	scan()
@@ -65,11 +68,25 @@ func StartWatcher(ctx context.Context, cfg WatcherConfig) error {
 	}
 }
 
-func scanWatchDir(ctx context.Context, cfg WatcherConfig, processedDir, failedDir string, inFlight *sync.Map, wg *sync.WaitGroup) error {
+// watchedFile is a file as the last scan saw it. A file is picked up once it
+// is unchanged between two scans, so one still being copied is not, and it is
+// not picked up again until it changes.
+type watchedFile struct {
+	size    int64
+	modTime time.Time
+	started bool
+}
+
+func scanWatchDir(ctx context.Context, cfg WatcherConfig, processedDir, failedDir string, inFlight *sync.Map, wg *sync.WaitGroup, seen map[string]watchedFile) error {
 	entries, err := os.ReadDir(cfg.WatchDir)
 	if err != nil {
 		return err
 	}
+
+	present := make(map[string]bool, len(entries))
+	defer func() {
+		maps.DeleteFunc(seen, func(name string, _ watchedFile) bool { return !present[name] })
+	}()
 
 	for _, entry := range entries {
 		if entry.IsDir() {
@@ -79,9 +96,24 @@ func scanWatchDir(ctx context.Context, cfg WatcherConfig, processedDir, failedDi
 		if strings.HasPrefix(name, ".") || !IsWatchCandidate(name) {
 			continue
 		}
+		info, err := entry.Info()
+		if err != nil {
+			continue
+		}
+		present[name] = true
+		last, known := seen[name]
+		if !known || last.size != info.Size() || !last.modTime.Equal(info.ModTime()) {
+			seen[name] = watchedFile{size: info.Size(), modTime: info.ModTime()}
+			continue
+		}
+		if last.started {
+			continue
+		}
 		if _, loaded := inFlight.LoadOrStore(name, true); loaded {
 			continue
 		}
+		last.started = true
+		seen[name] = last
 
 		filePath := filepath.Join(cfg.WatchDir, name)
 		wg.Add(1)
@@ -105,11 +137,14 @@ func processWatchFile(ctx context.Context, cfg WatcherConfig, processedDir, fail
 		_ = os.Rename(filePath, dest)
 	}
 
-	targetURI, err := extractTargetFromWatchFile(filePath)
-	if err != nil || targetURI == "" {
-		if err == nil {
-			err = fmt.Errorf("no target found in file")
+	targets, err := extractTargetsFromWatchFile(filePath)
+	if err == nil && len(targets) == 0 {
+		if strings.HasSuffix(strings.ToLower(name), ".txt") {
+			return // some other text file, not ours to move
 		}
+		err = fmt.Errorf("no valid URL or magnet found in file")
+	}
+	if err != nil {
 		reportError(fmt.Errorf("extract target: %w", err))
 		quarantine()
 		return
@@ -127,32 +162,24 @@ func processWatchFile(ctx context.Context, cfg WatcherConfig, processedDir, fail
 		return
 	}
 
-	var bakeErr error
-	if strings.HasPrefix(strings.ToLower(targetURI), "magnet:") || strings.HasSuffix(strings.ToLower(targetURI), ".torrent") {
-		_, bakeErr = BakeTorrentDownload(ctx, TorrentDownloadOptions{
-			Aria2cBin:  ariaBin,
-			Target:     targetURI,
-			OutputDir:  dest,
-			SpeedLimit: cfg.Aria2cLimit,
-		}, BakeHandlers{})
-	} else {
-		conns := cfg.Connections
-		if conns <= 0 {
-			conns = 8
+	var done []string
+	for _, target := range targets {
+		err := downloadWatchTarget(ctx, cfg, ariaBin, dest, target)
+		if err == nil {
+			done = append(done, target)
+			continue
 		}
-		_, bakeErr = BakeDirectDownload(ctx, DirectDownloadOptions{
-			Aria2cBin:   ariaBin,
-			URL:         targetURI,
-			OutputDir:   dest,
-			Connections: conns,
-			SpeedLimit:  cfg.Aria2cLimit,
-		}, BakeHandlers{})
-	}
-	if bakeErr != nil {
 		if ctx.Err() != nil {
+			dropWatchLinks(filePath, done) // the next run continues with the rest
 			return
 		}
-		reportError(bakeErr)
+		if len(targets) > 1 {
+			err = fmt.Errorf("%s: %w", target, err)
+		}
+		reportError(err)
+	}
+	if len(done) < len(targets) {
+		dropWatchLinks(filePath, done)
 		quarantine()
 		return
 	}
@@ -161,7 +188,49 @@ func processWatchFile(ctx context.Context, cfg WatcherConfig, processedDir, fail
 	_ = os.Rename(filePath, destProcessed)
 
 	if cfg.OnDownloadDone != nil {
-		cfg.OnDownloadDone(name, targetURI)
+		cfg.OnDownloadDone(name, strings.Join(targets, "\n"))
+	}
+}
+
+func downloadWatchTarget(ctx context.Context, cfg WatcherConfig, ariaBin, dest, target string) error {
+	lower := strings.ToLower(target)
+	if strings.HasPrefix(lower, "magnet:") || strings.HasSuffix(lower, ".torrent") {
+		_, err := BakeTorrentDownload(ctx, TorrentDownloadOptions{
+			Aria2cBin:  ariaBin,
+			Target:     target,
+			OutputDir:  dest,
+			SpeedLimit: cfg.Aria2cLimit,
+		}, BakeHandlers{})
+		return err
+	}
+	conns := cfg.Connections
+	if conns <= 0 {
+		conns = 8
+	}
+	_, err := BakeDirectDownload(ctx, DirectDownloadOptions{
+		Aria2cBin:   ariaBin,
+		URL:         target,
+		OutputDir:   dest,
+		Connections: conns,
+		SpeedLimit:  cfg.Aria2cLimit,
+	}, BakeHandlers{})
+	return err
+}
+
+// dropWatchLinks removes the finished links from a link file, so handling the
+// file again does not download them twice.
+func dropWatchLinks(filePath string, done []string) {
+	content, err := os.ReadFile(filePath)
+	if err != nil || len(done) == 0 {
+		return
+	}
+	lines := strings.Split(strings.TrimPrefix(string(content), "\ufeff"), "\n")
+	lines = slices.DeleteFunc(lines, func(l string) bool { return slices.Contains(done, strings.TrimSpace(l)) })
+
+	// Through a temp file: on a full disk the original must survive.
+	tmp := filepath.Join(filepath.Dir(filePath), "."+filepath.Base(filePath)+".tmp")
+	if os.WriteFile(tmp, []byte(strings.Join(lines, "\n")), 0o644) != nil || os.Rename(tmp, filePath) != nil {
+		_ = os.Remove(tmp)
 	}
 }
 
@@ -174,23 +243,28 @@ func IsWatchCandidate(filename string) bool {
 		strings.HasSuffix(lower, ".link")
 }
 
-func extractTargetFromWatchFile(path string) (string, error) {
+// extractTargetsFromWatchFile returns every link in a dropped file, one per
+// line. Other lines are skipped, so none can reach aria2c as an option.
+func extractTargetsFromWatchFile(path string) ([]string, error) {
 	if strings.HasSuffix(strings.ToLower(path), ".torrent") {
-		return path, nil
+		return []string{path}, nil
 	}
 
 	content, err := os.ReadFile(path)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
-	lines := strings.Split(string(content), "\n")
-	for _, l := range lines {
-		trimmed := strings.TrimSpace(l)
-		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
-			continue
+	var targets []string
+	for _, line := range strings.Split(strings.TrimPrefix(string(content), "\ufeff"), "\n") {
+		line = strings.TrimSpace(line)
+		lower := strings.ToLower(line)
+		for _, scheme := range []string{"magnet:?", "http://", "https://", "ftp://"} {
+			if strings.HasPrefix(lower, scheme) {
+				targets = append(targets, line)
+				break
+			}
 		}
-		return trimmed, nil
 	}
-	return "", fmt.Errorf("no valid URL or magnet found in file")
+	return targets, nil
 }

@@ -173,6 +173,7 @@ func directArgs(outputDir string, connections int, extra ...string) []string {
 		"--max-tries=2",
 		"--retry-wait=1",
 		"--summary-interval=1",
+		"--seed-time=0", // the link may turn out to serve a .torrent
 	)
 }
 
