@@ -174,6 +174,13 @@ type updateCheckMsg struct {
 	latestVersion string
 }
 
+// opMsg carries the result of a probe, seed or download together with the
+// operation that sent it, so results of a cancelled one are dropped.
+type opMsg struct {
+	seq int
+	msg tea.Msg
+}
+
 type bakeDoneMsg struct {
 	path string
 	err  error
@@ -293,6 +300,8 @@ type Model struct {
 
 	ctx       context.Context
 	cancelCtx context.CancelFunc
+	// opSeq identifies the running operation; cancelling moves it on.
+	opSeq int
 }
 
 func (m Model) SetProgram(p *tea.Program) {
@@ -400,7 +409,7 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) startInspect(raw string) tea.Cmd {
-	return func() tea.Msg {
+	return m.asOp(func() tea.Msg {
 		target, err := core.InspectTarget(m.ctx, raw)
 		if err == nil && (target.Type == core.TargetTorrent || target.Type == core.TargetDirect || target.Type == core.TargetArchive) {
 			// Fail before the destination prompt instead of after it.
@@ -409,17 +418,41 @@ func (m Model) startInspect(raw string) tea.Cmd {
 			}
 		}
 		return inspectMsg{target: target, err: err}
-	}
+	})
+}
+
+// asOp tags the message cmd returns with the current operation.
+func (m Model) asOp(cmd tea.Cmd) tea.Cmd {
+	return func() tea.Msg { return opMsg{seq: m.opSeq, msg: cmd()} }
+}
+
+// sendOp delivers a progress message of the current operation.
+func (m Model) sendOp(msg tea.Msg) {
+	m.bridge.Send(opMsg{seq: m.opSeq, msg: msg})
+}
+
+// setTarget starts work on a new target, forgetting everything about the last one.
+func (m *Model) setTarget(t *core.TargetInspection) {
+	m.cleanupProbeCache()
+	m.target = t
+	m.probeResult = nil
+	m.playlistMeta = nil
+	m.isPlaylistMode = false
+	m.archivePost = nil
+	m.selectedArchiveFiles = nil
+	m.portions = nil
+	m.selectedPortion = 0
+	m.destTargetTitle, m.destTargetSub = "", ""
 }
 
 // sendStatus shows a progress line while probing (e.g. while yt-dlp is being fetched).
 func (m Model) sendStatus(s string) {
-	m.bridge.Send(statusMsg(s))
+	m.sendOp(statusMsg(s))
 }
 
 // startProbeVideo probes target with yt-dlp; allowPlaylist=false skips the playlist check (single track chosen).
 func (m Model) startProbeVideo(target *core.TargetInspection, allowPlaylist bool) tea.Cmd {
-	return func() tea.Msg {
+	return m.asOp(func() tea.Msg {
 		if engine.IsInstagramPostURL(target.CleanURL) {
 			if post, igErr := engine.ProbeInstagramPost(m.ctx, target.CleanURL); igErr == nil && post != nil && len(post.Files) > 0 {
 				return inspectMsg{target: &core.TargetInspection{Type: core.TargetArchive, ArchivePost: post}}
@@ -456,7 +489,7 @@ func (m Model) startProbeVideo(target *core.TargetInspection, allowPlaylist bool
 		}
 		portions := engine.ExtractPortions(res.Meta, opts)
 		return probeResultMsg{probeResult: res, portions: portions}
-	}
+	})
 }
 
 // outputDir resolves the destination for downloads: the -o flag wins over the configured default.
@@ -476,7 +509,7 @@ func (m *Model) cleanupProbeCache() {
 }
 
 func (m Model) startBake() tea.Cmd {
-	return func() tea.Msg {
+	return m.asOp(func() tea.Msg {
 		outDir := m.chosenDest
 		if outDir == "" {
 			outDir = m.outputDir()
@@ -484,10 +517,10 @@ func (m Model) startBake() tea.Cmd {
 
 		handlers := engine.BakeHandlers{
 			OnProgress: func(p engine.BakeProgress) {
-				m.bridge.Send(bakeProgressMsg(p))
+				m.sendOp(bakeProgressMsg(p))
 			},
 			OnProcessing: func() {
-				m.bridge.Send(bakeProcessingMsg{})
+				m.sendOp(bakeProcessingMsg{})
 			},
 		}
 
@@ -595,7 +628,7 @@ func (m Model) startBake() tea.Cmd {
 			SpeedLimit:     m.config.SpeedLimit,
 		}, handlers)
 		return bakeDoneMsg{path: path, err: err}
-	}
+	})
 }
 
 // startSearch runs a torrent search; only the newest request's results are shown.
@@ -647,11 +680,11 @@ func (m Model) selectedTorrent() (engine.TorrentSearchResult, bool) {
 // beginTorrentDownload targets r and either prompts for a save folder or bakes
 // straight into the configured output directory.
 func (m *Model) beginTorrentDownload(r engine.TorrentSearchResult, forceDest bool) tea.Cmd {
-	m.target = &core.TargetInspection{
+	m.setTarget(&core.TargetInspection{
 		Type:   core.TargetTorrent,
 		Target: r.Magnet,
 		Name:   r.Title,
-	}
+	})
 	if forceDest || (m.config.AskSaveDir && m.initialOutDir == "") {
 		m.promptDest(r.Title, fmt.Sprintf("BitTorrent · %s", r.Source))
 		return nil
@@ -672,6 +705,7 @@ func (m *Model) promptDest(title, sub string) {
 func (m *Model) bakeInto(dest string, parts int) tea.Cmd {
 	m.chosenDest = dest
 	m.stage = StageBaking
+	m.processing = false
 	m.bakingProgress = engine.BakeProgress{TotalParts: parts}
 	return m.startBake()
 }
@@ -793,12 +827,11 @@ func (m *Model) cycleBrowseFocus(forward bool) {
 }
 
 func (m Model) startSeed(targetPath string) tea.Cmd {
-	return func() tea.Msg {
+	return m.asOp(func() tea.Msg {
 		res, err := engine.CreateTorrent(targetPath, "", nil)
 		if err != nil {
 			return seedCreatedMsg{err: err}
 		}
-		_ = system.WriteClipboard(res.Magnet)
 		name := filepath.Base(targetPath)
 		return seedCreatedMsg{
 			torrentPath: res.TorrentPath,
@@ -806,7 +839,7 @@ func (m Model) startSeed(targetPath string) tea.Cmd {
 			infoHash:    res.InfoHash,
 			name:        name,
 		}
-	}
+	})
 }
 
 func (m *Model) startSeedingProcess(torrentPath, dataDir string) tea.Cmd {
@@ -860,7 +893,17 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			return m, nil, true
 		}
 
-	case "ctrl+f":
+	case "ctrl+f", "ctrl+e":
+		// Leaving a running operation would hide it with no way to cancel it.
+		if m.stage == StageProbing || m.stage == StageBaking {
+			return m, nil, true
+		}
+		if msg.String() == "ctrl+e" {
+			m.stage = StageSeedPrompt
+			m.seedInput.Reset()
+			m.seedInput.Focus()
+			return m, nil, true
+		}
 		m.stage = StageSearch
 		m.browseCategory = m.config.DefaultSearchCat
 		m.browseRegion = "search"
@@ -871,12 +914,6 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			cmd := m.startSearch("", m.browseCategory, 1)
 			return m, tea.Batch(m.spinner.Tick, cmd), true
 		}
-		return m, nil, true
-
-	case "ctrl+e":
-		m.stage = StageSeedPrompt
-		m.seedInput.Reset()
-		m.seedInput.Focus()
 		return m, nil, true
 
 	case "esc":
@@ -929,8 +966,18 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		if m.stage == StageProbing || m.stage == StageBaking {
 			m.cancelCtx()
 			m.ctx, m.cancelCtx = context.WithCancel(context.Background())
-			m.processing = false
+			if m.ExitWhenDone && m.stage == StageBaking {
+				// The cancelled download reports back once its partial files
+				// are gone; that result moves the batch to its next item.
+				m.stage = StageInput
+				return m, nil, true
+			}
+			m.opSeq++
 			m.stage = StageInput
+			if m.ExitWhenDone {
+				m.stage = StageError
+				m.errText = "cancelled"
+			}
 			return m, nil, true
 		}
 		if m.stage == StageDirectPrompt || m.stage == StageTorrentPrompt || m.stage == StagePlaylistPrompt || m.stage == StageSelecting {
@@ -1532,6 +1579,12 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m = next.(Model)
 
+	case opMsg:
+		if msg.seq != m.opSeq {
+			return m, nil
+		}
+		return m.update(msg.msg)
+
 	case updateCheckMsg:
 		m.latestVersion = msg.latestVersion
 		return m, nil
@@ -1546,7 +1599,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.errText = msg.err.Error()
 			return m, nil
 		}
-		m.target = msg.target
+		m.setTarget(msg.target)
 
 		switch msg.target.Type {
 		case core.TargetDirect:
@@ -1657,6 +1710,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.errText = msg.err.Error()
 			return m, nil
 		}
+		_ = system.WriteClipboard(msg.magnet)
 		if _, err := engine.FindAria2c(); err != nil {
 			m.stage = StageError
 			m.errText = fmt.Sprintf("torrent created at %s and magnet copied, but aria2c was not found; install aria2c to seed", msg.torrentPath)
@@ -1754,6 +1808,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case bakeProgressMsg:
 		m.bakingProgress = engine.BakeProgress(msg)
+		m.processing = false // the next playlist item is downloading
 		return m, nil
 
 	case seedProgressMsg:
