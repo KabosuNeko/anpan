@@ -146,7 +146,7 @@ Anpan writes a JSON file containing exactly the keys documented below (in camelC
 | Key | Type | Default | Options | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `aria2c` | bool | `true` | `true`, `false` | Use aria2c for parallel chunk downloads and BitTorrent engine |
-| `connections` | int | `16` | `4`, `8`, `16`, `32` | Maximum concurrent connections per direct download |
+| `connections` | int | `16` | `4`, `8`, `16` | Maximum concurrent connections per direct download |
 | `torrentSeedRatio` | string | `"off"` | `"off"`, `"1.0"`, `"2.0"`, `"unlimited"` | Seeding stop ratio after torrent completion |
 | `defaultSearchCat` | string | `"all"` | `"all"`, `"anime"`, `"movies"`, `"tv"`, `"games"` | Default category active when opening torrent search |
 | `defaultSearchSort` | string | `"seeds"` | `"seeds"`, `"size"`, `"size-asc"`, `"peers"`, `"name"`, `"source"` | Default sorting mode for torrent search results |

@@ -74,7 +74,7 @@ var SettingCategories = []SettingCategory{
 }
 
 var (
-	connectionChoices        = []int{4, 8, 16, 32}
+	connectionChoices        = []int{4, 8, 16}
 	qualityChoices           = []string{"ask", "best", "1080p", "audio"}
 	containerChoices         = []string{"mp4", "mkv", "webm"}
 	codecChoices             = []string{"auto", "av1", "vp9", "avc"}

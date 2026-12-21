@@ -76,7 +76,7 @@ func LoadConfig() AnpanConfig {
 	}
 	loaded := cfg
 	if err := json.Unmarshal(data, &loaded); err == nil {
-		if loaded.Connections != 4 && loaded.Connections != 8 && loaded.Connections != 16 && loaded.Connections != 32 {
+		if loaded.Connections != 4 && loaded.Connections != 8 && loaded.Connections != 16 {
 			loaded.Connections = cfg.Connections
 		}
 		if loaded.OutDir == "" {

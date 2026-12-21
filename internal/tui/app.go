@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -278,6 +279,8 @@ type Model struct {
 
 	// Final outcome
 	FinalPath string
+	// FailedItems counts the playlist items missing from a finished download.
+	FailedItems int
 	// Failed holds the error text when the run ended in StageError.
 	Failed string
 	// Cancelled is set when the user quit with ctrl+c.
@@ -1758,7 +1761,11 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case bakeDoneMsg:
-		if msg.err != nil {
+		m.FailedItems = 0
+		var partial *engine.PartialPlaylistError
+		if errors.As(msg.err, &partial) {
+			m.FailedItems = partial.Failed
+		} else if msg.err != nil {
 			m.stage = StageError
 			m.errText = msg.err.Error()
 			if m.config.Notifications {
@@ -1802,6 +1809,9 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				itemTitle = m.archivePost.Title
 			} else if m.target != nil && m.target.Name != "" {
 				itemTitle = m.target.Name
+			}
+			if m.FailedItems > 0 {
+				itemTitle += fmt.Sprintf(" (%d failed)", m.FailedItems)
 			}
 			system.SendNotification("anpan", fmt.Sprintf("✓ Finished: %s", itemTitle))
 		}
@@ -2102,7 +2112,11 @@ func (m Model) View() tea.View {
 		stageBlock = fmt.Sprintf("%s\n\n%s", header, content)
 
 	case StageBaked:
-		status := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render("downloaded"))
+		statusText := "downloaded"
+		if m.FailedItems > 0 {
+			statusText += fmt.Sprintf(" · %d failed", m.FailedItems)
+		}
+		status := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render(statusText))
 		home, _ := os.UserHomeDir()
 		path := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(units.ShortenPath(m.FinalPath, home, panelWidth)))
 		again := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render("↵ download another"))

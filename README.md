@@ -26,7 +26,7 @@
 - **Multi-Source Torrent Search**: 7 indexers (SubsPlease, Nyaa, YTS, EZTV, The Pirate Bay, 1337x, FitGirl Repacks) with seeder filtering, sort modes, and pagination.
 - **Instant Torrent Creation & Seeding**: Generate bencoded `.torrent` files and Tier-1 tracker magnet links from any local file or directory, then seed via aria2c DHT.
 - **Directory Watch Daemon**: Automatically downloads `.torrent`, `.magnet`, or link files dropped into a watched folder.
-- **Parallel Downloads**: Multi-connection segmented downloads (up to 32 connections) via `aria2c`.
+- **Parallel Downloads**: Multi-connection segmented downloads (up to 16 connections) via `aria2c`.
 - **Stream & Media Extraction**: Full yt-dlp integration with codec selection, audio conversion, synchronized `.lrc` lyrics, ID3 tags, and SponsorBlock.
 - **Carousel & Photo Slides**: Instagram carousels and TikTok photo posts list every image/video for batch download.
 - **Tabbed Settings**: 4-tab configuration modal (`General`, `Video`, `Audio`, `Torrent`).

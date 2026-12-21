@@ -872,6 +872,11 @@ func TestAppExitWhenDone(t *testing.T) {
 	if !containsQuit(cmd) || newM.(Model).FinalPath != "/tmp/x.mp4" {
 		t.Errorf("batch run should quit after a successful bake")
 	}
+
+	newM, _ = m.Update(bakeDoneMsg{path: "/tmp/list", err: &engine.PartialPlaylistError{Failed: 2}})
+	if got := newM.(Model); got.stage != StageBaked || got.FailedItems != 2 || got.Failed != "" {
+		t.Errorf("partial playlist should count as downloaded, got stage=%v FailedItems=%d Failed=%q", got.stage, got.FailedItems, got.Failed)
+	}
 }
 
 func TestAppSeedFailure(t *testing.T) {

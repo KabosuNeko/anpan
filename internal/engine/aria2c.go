@@ -39,11 +39,14 @@ func aria2InstallHint() string {
 	}
 }
 
+// maxAriaConnections is the highest -x value aria2c accepts.
+const maxAriaConnections = 16
+
 func BuildAria2cArgs(aria2cPath string, connections int) []string {
 	if aria2cPath == "" {
 		return nil
 	}
-	c := min(max(connections, 1), 32)
+	c := min(max(connections, 1), maxAriaConnections)
 	return []string{
 		"--downloader", "aria2c",
 		"--downloader-args", fmt.Sprintf("aria2c:-x %d -s %d -k 1M -j %d", c, c, c),
@@ -158,7 +161,7 @@ func directArgs(outputDir string, connections int, extra ...string) []string {
 	if c < 1 {
 		c = 16
 	}
-	c = min(c, 32)
+	c = min(c, maxAriaConnections)
 	args := append([]string{"-d", outputDir}, extra...)
 	return append(args,
 		"-x", strconv.Itoa(c),
