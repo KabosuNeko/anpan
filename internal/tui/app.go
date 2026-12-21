@@ -466,16 +466,16 @@ func (m Model) startProbeVideo(target *core.TargetInspection, allowPlaylist bool
 		m.sendStatus("extracting formats with yt-dlp…")
 
 		if allowPlaylist && core.IsPlaylistURL(target.CleanURL) {
-			plMeta, plErr := engine.ProbePlaylist(m.ctx, ytdlp, target.CleanURL)
+			plMeta, plErr := engine.ProbePlaylist(m.ctx, ytdlp, target.CleanURL, m.config.CookiesBrowser)
 			if plErr == nil && plMeta != nil {
 				return probePlaylistMsg{meta: plMeta}
 			}
 		}
 
-		res, err := engine.ProbeVideo(m.ctx, ytdlp, target.CleanURL)
+		res, err := engine.ProbeVideo(m.ctx, ytdlp, target.CleanURL, m.config.CookiesBrowser)
 		if err != nil {
 			if core.IsTikTokURL(target.CleanURL) {
-				if post, photoErr := engine.ProbeTikTokPhotos(m.ctx, ytdlp, target.CleanURL); photoErr == nil && post != nil && len(post.Files) > 0 {
+				if post, photoErr := engine.ProbeTikTokPhotos(m.ctx, ytdlp, target.CleanURL, m.config.CookiesBrowser); photoErr == nil && post != nil && len(post.Files) > 0 {
 					return inspectMsg{target: &core.TargetInspection{Type: core.TargetArchive, ArchivePost: post}}
 				}
 			}

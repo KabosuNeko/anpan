@@ -12,7 +12,8 @@ import (
 	"time"
 )
 
-var imgurRegex = regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?imgur\.com/(?:a/|gallery/|t/[^/]+/)?([a-zA-Z0-9]{5,8})`)
+// Current links put a title before the ID: imgur.com/a/some-title-7eeLGLM.
+var imgurRegex = regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?imgur\.com/(?:a/|gallery/|t/[^/]+/)?(?:[^/?#]*-)?([a-zA-Z0-9]{5,8})(?:[/?#.]|$)`)
 
 func IsImgurURL(rawURL string) bool {
 	return imgurRegex.MatchString(strings.TrimSpace(rawURL))

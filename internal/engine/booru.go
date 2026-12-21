@@ -45,7 +45,8 @@ func ProbeBooruPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	} else if m := konachanRegex.FindStringSubmatch(trimmed); len(m) > 1 {
 		service = "konachan"
 		postID = m[1]
-		apiURL = fmt.Sprintf("https://konachan.com/post.json?tags=id:%s", postID)
+		// Same posts and API as konachan.com, which blocks API clients.
+		apiURL = fmt.Sprintf("https://konachan.net/post.json?tags=id:%s", postID)
 	} else if m := safebooruRegex.FindStringSubmatch(trimmed); len(m) > 1 {
 		service = "safebooru"
 		postID = m[1]

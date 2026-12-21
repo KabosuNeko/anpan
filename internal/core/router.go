@@ -59,6 +59,12 @@ var directExtensions = map[string]bool{
 	"jar": true,
 }
 
+// imageExtensions are direct only when the server confirms an image: wikis use
+// such names for pages too.
+var imageExtensions = map[string]bool{
+	"png": true, "jpg": true, "jpeg": true, "gif": true, "webp": true,
+}
+
 var archiveProbes = []struct {
 	match   func(string) bool
 	probe   func(context.Context, string) (*engine.ArchivePost, error)
@@ -266,7 +272,7 @@ func InspectTarget(ctx context.Context, rawInput string) (*TargetInspection, err
 	}
 
 	u, err := url.Parse(cleanURL)
-	if err != nil || parsedInput.TimeRange != "" || u.Hostname() == "" || IsKnownSite(cleanURL) {
+	if err != nil || parsedInput.TimeRange != "" || u.Hostname() == "" {
 		return &TargetInspection{
 			Type:      TargetVideo,
 			CleanURL:  cleanURL,
@@ -275,7 +281,8 @@ func InspectTarget(ctx context.Context, rawInput string) (*TargetInspection, err
 	}
 
 	ext := strings.ToLower(strings.TrimPrefix(path.Ext(u.Path), "."))
-	if directExtensions[ext] {
+	// Cloud hosts show a page at such links, so those only count when probed above.
+	if directExtensions[ext] && !engine.IsCloudHostURL(cleanURL) {
 		return &TargetInspection{
 			Type:     TargetDirect,
 			URL:      cleanURL,
@@ -283,13 +290,22 @@ func InspectTarget(ctx context.Context, rawInput string) (*TargetInspection, err
 		}, nil
 	}
 
-	headCtx, cancel := context.WithTimeout(ctx, 1500*time.Millisecond)
+	isImage := imageExtensions[ext]
+	if IsKnownSite(cleanURL) && !isImage {
+		return &TargetInspection{Type: TargetVideo, CleanURL: cleanURL}, nil
+	}
+
+	timeout := 1500 * time.Millisecond
+	if isImage { // yt-dlp is no help with images, so wait for slow hosts
+		timeout = 6 * time.Second
+	}
+	headCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
 	req, err := http.NewRequestWithContext(headCtx, "HEAD", cleanURL, nil)
 	if err == nil {
-		client := &http.Client{Timeout: 1500 * time.Millisecond}
-		resp, err := client.Do(req)
+		req.Header.Set("User-Agent", engine.UserAgent) // image hosts refuse the Go default
+		resp, err := http.DefaultClient.Do(req)
 		if err == nil {
 			defer resp.Body.Close()
 			if resp.StatusCode >= 200 && resp.StatusCode < 300 {
@@ -316,7 +332,7 @@ func InspectTarget(ctx context.Context, rawInput string) (*TargetInspection, err
 					strings.Contains(contentType, "application/zip") ||
 					(!strings.Contains(contentType, "text/html") && !strings.Contains(contentType, "application/xhtml+xml"))
 
-				if (isAttachment || isBinary) && (dispositionFilename != "" || (size != nil && *size > 1_000_000)) {
+				if (isAttachment || isBinary) && (dispositionFilename != "" || (isImage && strings.HasPrefix(contentType, "image/")) || (size != nil && *size > 1_000_000)) {
 					filename := dispositionFilename
 					if filename == "" {
 						filename = extractFilenameFromURL(cleanURL)

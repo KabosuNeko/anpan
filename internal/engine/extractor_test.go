@@ -127,7 +127,7 @@ func TestExtractPortionsVideoCodec(t *testing.T) {
 
 	// Test VP9 preference
 	portionsVP9 := ExtractPortions(meta, &ExtractPortionsOptions{VideoCodec: "vp9"})
-	if len(portionsVP9) == 0 || !strings.Contains(portionsVP9[0].YtdlpArgs[1], "vcodec^=vp09") {
+	if len(portionsVP9) == 0 || !strings.Contains(portionsVP9[0].YtdlpArgs[1], "vcodec~='^vp0?9'") {
 		t.Errorf("expected vp9 selector in args: %v", portionsVP9[0].YtdlpArgs)
 	}
 

@@ -41,30 +41,31 @@ type tiktokPageData struct {
 
 // ProbeTikTokPhotos returns photo-slide posts. yt-dlp solves TikTok's JS challenge,
 // so its saved page dump is the only reliable place to read imagePost data.
-func ProbeTikTokPhotos(ctx context.Context, ytdlpBin, rawURL string) (*ArchivePost, error) {
+func ProbeTikTokPhotos(ctx context.Context, ytdlpBin, rawURL, cookiesBrowser string) (*ArchivePost, error) {
 	fetchURL := tiktokFetchURL(rawURL)
 
-	post, err := probeTikTokPage(ctx, ytdlpBin, fetchURL, rawURL)
+	post, err := probeTikTokPage(ctx, ytdlpBin, fetchURL, rawURL, cookiesBrowser)
 	if post != nil || err == nil {
 		return post, err
 	}
 	if fetchURL != rawURL {
-		if post, rawErr := probeTikTokPage(ctx, ytdlpBin, rawURL, rawURL); rawErr == nil {
+		if post, rawErr := probeTikTokPage(ctx, ytdlpBin, rawURL, rawURL, cookiesBrowser); rawErr == nil {
 			return post, nil
 		}
 	}
 	return nil, err
 }
 
-func probeTikTokPage(ctx context.Context, ytdlpBin, fetchURL, webpageURL string) (*ArchivePost, error) {
+func probeTikTokPage(ctx context.Context, ytdlpBin, fetchURL, webpageURL, cookiesBrowser string) (*ArchivePost, error) {
 	dir, err := os.MkdirTemp("", "anpan-tiktok-*")
 	if err != nil {
 		return nil, err
 	}
 	defer os.RemoveAll(dir)
 
-	cmd := exec.CommandContext(ctx, ytdlpBin,
+	args := append(cookieArgs(cookiesBrowser),
 		"--write-pages", "--skip-download", "--ignore-no-formats-error", "--no-warnings", "--no-playlist", "--", fetchURL)
+	cmd := exec.CommandContext(ctx, ytdlpBin, args...)
 	cmd.Dir = dir
 	cmd.Stdout = io.Discard
 	var stderr bytes.Buffer

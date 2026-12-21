@@ -62,6 +62,14 @@ func (e *PartialPlaylistError) Error() string {
 	return fmt.Sprintf("%d playlist items failed", e.Failed)
 }
 
+// cookieArgs makes yt-dlp use the login of the configured browser, if any.
+func cookieArgs(browser string) []string {
+	if browser == "" || browser == "none" {
+		return nil
+	}
+	return []string{"--cookies-from-browser", browser}
+}
+
 func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers) (string, error) {
 	var outputTemplate string
 	if opts.IsPlaylist {
@@ -76,7 +84,7 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 	}
 
 	portionArgs := opts.Portion.YtdlpArgs
-	isOpusOrOgg := strings.Contains(strings.ToLower(opts.Portion.Label), "opus") || strings.Contains(strings.ToLower(opts.Portion.Label), "ogg")
+	isOpusOrOgg := strings.Contains(strings.ToLower(opts.Portion.Label), "opus") || strings.Contains(strings.ToLower(opts.Portion.Label), "vorbis")
 	if isOpusOrOgg && !HasMutagen(opts.YtdlpBin) {
 		portionArgs = slices.DeleteFunc(slices.Clone(portionArgs), func(a string) bool {
 			return a == "--embed-thumbnail"
@@ -125,9 +133,7 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 	if len(opts.Aria2cArgs) > 0 {
 		args = append(args, opts.Aria2cArgs...)
 	}
-	if opts.CookiesBrowser != "" && opts.CookiesBrowser != "none" {
-		args = append(args, "--cookies-from-browser", opts.CookiesBrowser)
-	}
+	args = append(args, cookieArgs(opts.CookiesBrowser)...)
 	if opts.SponsorBlock == "remove" {
 		args = append(args, "--sponsorblock-remove", "all")
 	} else if opts.SponsorBlock == "mark" {
