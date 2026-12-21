@@ -644,7 +644,6 @@ func (m *Model) startSearch(query, category string, page int) tea.Cmd {
 		}
 		results, err := engine.SearchTorrents(ctx, query, &engine.SearchOptions{
 			Category: category,
-			Limit:    100,
 			SortBy:   sortBy,
 			Page:     page,
 		})

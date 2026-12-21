@@ -130,13 +130,14 @@ func SearchTorrents(ctx context.Context, query string, opts *SearchOptions) ([]T
 	case "anime":
 		collect(searchSubsPlease)
 		collect(searchNyaa)
-		collect(searchPirateBay)
 	case "movies":
 		collect(searchYTS)
 		collect(search1337x)
 		collect(searchPirateBay)
 	case "tv":
-		collect(searchEZTV)
+		if strings.TrimSpace(query) == "" { // its API cannot search
+			collect(searchEZTV)
+		}
 		collect(search1337x)
 		collect(searchPirateBay)
 	case "games":
@@ -148,7 +149,9 @@ func SearchTorrents(ctx context.Context, query string, opts *SearchOptions) ([]T
 		collect(searchSubsPlease)
 		collect(searchNyaa)
 		collect(searchYTS)
-		collect(searchEZTV)
+		if strings.TrimSpace(query) == "" { // its API cannot search
+			collect(searchEZTV)
+		}
 		collect(searchPirateBay)
 		collect(search1337x)
 		collect(searchFitGirl)
@@ -243,6 +246,7 @@ func SortSearchResults(results []TorrentSearchResult, sortBy string) {
 }
 
 func searchSubsPlease(ctx context.Context, query string, cat string, page int) ([]TorrentSearchResult, error) {
+	page-- // the API counts pages from 0
 	var endpoint string
 	if strings.TrimSpace(query) == "" {
 		endpoint = fmt.Sprintf("https://subsplease.org/api/?f=latest&tz=Asia/Tokyo&p=%d", page)
@@ -464,10 +468,6 @@ func containsAllTokens(haystack string, tokens []string) bool {
 }
 
 func searchEZTV(ctx context.Context, query string, cat string, page int) ([]TorrentSearchResult, error) {
-	// The EZTV API has no text search, only a latest-uploads feed, so it is used for browsing only.
-	if strings.TrimSpace(query) != "" {
-		return nil, nil
-	}
 	endpoint := fmt.Sprintf("https://eztvx.to/api/get-torrents?limit=100&page=%d", page)
 	dataBytes, err := fetchHTML(ctx, endpoint, browserUserAgent)
 	if err != nil {
@@ -479,18 +479,12 @@ func searchEZTV(ctx context.Context, query string, cat string, page int) ([]Torr
 		return nil, err
 	}
 
-	qTokens := strings.Fields(strings.ToLower(query))
-
 	var results []TorrentSearchResult
 	for _, t := range data.Torrents {
 		title := t.Title
 		if title == "" {
 			title = t.Filename
 		}
-		if !containsAllTokens(strings.ToLower(title+" "+t.Filename), qTokens) {
-			continue
-		}
-
 		ih := strings.ToLower(t.Hash)
 		mag := t.MagnetURL
 		if mag == "" && ih != "" {
@@ -522,8 +516,7 @@ type apibayItem struct {
 
 func searchPirateBay(ctx context.Context, query string, cat string, page int) ([]TorrentSearchResult, error) {
 	apibayCat := map[string]string{
-		"anime":  "205",
-		"tv":     "208",
+		"tv":     "205,208", // TV shows, HD TV shows
 		"movies": "207",
 		"games":  "400",
 	}
@@ -531,8 +524,11 @@ func searchPirateBay(ctx context.Context, query string, cat string, page int) ([
 	var endpoint string
 	if strings.TrimSpace(query) == "" {
 		code := apibayCat[cat]
-		if code == "" {
+		switch code {
+		case "":
 			code = "all"
+		case "205,208": // top lists exist per single category
+			code = "208"
 		}
 		endpoint = fmt.Sprintf("https://apibay.org/precompiled/data_top100_%s.json", code)
 	} else {
@@ -570,9 +566,7 @@ func searchPirateBay(ctx context.Context, query string, cat string, page int) ([
 			switch {
 			case catNum >= 400 && catNum < 500:
 				resCat = "games"
-			case catNum == 205:
-				resCat = "anime"
-			case catNum == 208 || (catNum >= 200 && catNum < 300 && strings.Contains(strings.ToLower(item.Name), "s0")):
+			case catNum == 205 || catNum == 208 || (catNum >= 200 && catNum < 300 && strings.Contains(strings.ToLower(item.Name), "s0")):
 				resCat = "tv"
 			case catNum >= 200 && catNum < 300:
 				resCat = "movies"
@@ -627,7 +621,7 @@ func searchFitGirl(ctx context.Context, query string, cat string, page int) ([]T
 
 	bodyBytes, err := fetchHTML(reqCtx, endpoint, browserUserAgent)
 	if err != nil {
-		return nil, nil // graceful fail-soft on DDoS-Guard / network timeouts
+		return nil, fmt.Errorf("fitgirl: %w", err)
 	}
 
 	return parseFitGirlRSS(string(bodyBytes), q), nil
@@ -723,12 +717,15 @@ func search1337x(ctx context.Context, query string, cat string, page int) ([]Tor
 		}
 	}
 
+	var lastErr error
+	reached := false
 	for _, host := range mirrors {
 		endpoint := "https://" + host + path
 		reqCtx, cancel := context.WithTimeout(ctx, 4*time.Second)
 		bodyBytes, err := fetchHTML(reqCtx, endpoint, browserUserAgent)
 		cancel()
 		if err != nil {
+			lastErr = fmt.Errorf("1337x: %w", err)
 			continue
 		}
 
@@ -736,9 +733,13 @@ func search1337x(ctx context.Context, query string, cat string, page int) ([]Tor
 		if len(results) > 0 {
 			return results, nil
 		}
+		reached = true
 	}
 
-	return nil, nil
+	if reached {
+		return nil, nil
+	}
+	return nil, lastErr
 }
 
 var leetxLinkRegex = regexp.MustCompile(`href="(/torrent/\d+/[^"]+)"[^>]*>([^<]+)</a>`)

@@ -24,7 +24,10 @@ var (
 
 When a file is detected:
   - Download begins automatically via aria2c in the background
+  - Every link in the file is downloaded, one link per line
   - The completed file is moved to <watch_dir>/.processed/
+  - A failed file is moved to <watch_dir>/.failed/ with the links that failed
+  - A .txt file without any link is left alone
   - A desktop notification is sent upon completion
 
 Examples:
