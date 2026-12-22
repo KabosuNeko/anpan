@@ -52,3 +52,19 @@ func TestUninstallCmd(t *testing.T) {
 		t.Errorf("expected -y/--yes flag")
 	}
 }
+
+func TestRootAcceptsLinksAsArguments(t *testing.T) {
+	for _, args := range [][]string{{"https://youtu.be/x"}, {"-o", "/tmp", "magnet:?xt=urn:btih:x"}, {"a.torrent", "b.torrent"}} {
+		cmd, rest, err := rootCmd.Find(args)
+		if err != nil || cmd != rootCmd {
+			t.Errorf("Find(%q) = %v, %v; want the root command", args, cmd.Name(), err)
+			continue
+		}
+		if err := cmd.ValidateArgs(rest); err != nil {
+			t.Errorf("ValidateArgs(%q) = %v", rest, err)
+		}
+	}
+	if cmd, _, err := rootCmd.Find([]string{"search", "ubuntu"}); err != nil || cmd != searchCmd {
+		t.Errorf("subcommands must still be found, got %v, %v", cmd.Name(), err)
+	}
+}
