@@ -85,6 +85,7 @@ var stageHints = map[StageName][][2]string{
 		{"^c", "quit"},
 	},
 	StageBaking: {
+		{"a", "add link"},
 		{"esc", "cancel"},
 		{"^c", "quit"},
 	},
@@ -266,6 +267,14 @@ type Model struct {
 	processing     bool
 	postSeeding    bool // the torrent is complete and still uploading
 
+	// Links added while a download runs; they follow it into the same folder.
+	queue       []string
+	queueDone   int
+	queueFailed []string // "link: reason"
+	addingLink  bool
+	queueInput  textinput.Model
+	queueNote   string
+
 	// Settings stage
 	settingsTab   int
 	settingsIndex int
@@ -348,6 +357,11 @@ func NewModel(version, initialURL, initialOutDir string) Model {
 	si.Placeholder = "/path/to/folder or file to seed..."
 	si.CharLimit = 512
 
+	qi := textinput.New()
+	qi.Prompt = ""
+	qi.Placeholder = "https://... or magnet:?..."
+	qi.CharLimit = 32768 // many links can be pasted at once
+
 	s := spinner.New()
 	s.Spinner = spinner.Dot
 	s.Style = styleRegular
@@ -373,6 +387,7 @@ func NewModel(version, initialURL, initialOutDir string) Model {
 		settingsDir:      sdi,
 		browseInput:      bi,
 		seedInput:        si,
+		queueInput:       qi,
 		browseCategory:   cfg.DefaultSearchCat,
 		browseRegion:     "content",
 		browseSort:       cfg.DefaultSearchSort,
@@ -546,18 +561,7 @@ func (m Model) startBake() tea.Cmd {
 			outDir = m.outputDir()
 		}
 
-		handlers := engine.BakeHandlers{
-			OnProgress: func(p engine.BakeProgress) {
-				m.sendOp(bakeProgressMsg(p))
-			},
-			OnProcessing: func() {
-				m.sendOp(bakeProcessingMsg{})
-			},
-			OnSeedProgress: func(p engine.BakeProgress) {
-				m.sendOp(bakeSeedingMsg(p))
-			},
-		}
-
+		handlers := m.bakeHandlers()
 		if m.target.Type != core.TargetVideo {
 			target := *m.target
 			if len(m.selectedArchiveFiles) > 0 {
@@ -586,6 +590,100 @@ func (m Model) startBake() tea.Cmd {
 		path, err := engine.BakeVideo(m.ctx, opts, handlers)
 		return bakeDoneMsg{path: path, err: err}
 	})
+}
+
+func (m Model) bakeHandlers() engine.BakeHandlers {
+	return engine.BakeHandlers{
+		OnProgress:     func(p engine.BakeProgress) { m.sendOp(bakeProgressMsg(p)) },
+		OnProcessing:   func() { m.sendOp(bakeProcessingMsg{}) },
+		OnSeedProgress: func(p engine.BakeProgress) { m.sendOp(bakeSeedingMsg(p)) },
+	}
+}
+
+// enqueue adds the links in text to the queue.
+func (m *Model) enqueue(text string) {
+	added := 0
+	for _, link := range strings.Fields(text) {
+		lower := strings.ToLower(link)
+		if strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://") || strings.HasPrefix(lower, "magnet:?") || engine.IsInfoHash(link) {
+			m.queue = append(m.queue, link)
+			system.AddToHistory(link)
+			added++
+		}
+	}
+	m.queueNote = ""
+	if added == 0 {
+		m.queueNote = "not a link"
+	}
+	m.history = system.LoadHistory()
+}
+
+// queueStep records how the running download ended and starts the next link,
+// or shows the result of all of them after the last.
+func (m *Model) queueStep(path string, err error) tea.Cmd {
+	if err != nil {
+		m.queueFailed = append(m.queueFailed, fmt.Sprintf("%s: %v", m.bakeTitle(), err))
+	} else {
+		m.queueDone++
+		if m.FailedItems > 0 {
+			m.queueFailed = append(m.queueFailed, fmt.Sprintf("%s: %d items", m.bakeTitle(), m.FailedItems))
+		}
+	}
+	m.FailedItems = 0
+	if len(m.queue) == 0 {
+		m.FailedItems = len(m.queueFailed)
+		if m.queueDone == 0 {
+			m.stage = StageError
+			m.errText = strings.Join(m.queueFailed, "\n")
+			return nil
+		}
+		m.stage = StageBaked
+		if m.queueDone > 1 || err != nil { // more than one path, or that of an earlier download
+			path = m.chosenDest
+		}
+		m.FinalPath = path
+		return nil
+	}
+
+	link := m.queue[0]
+	m.queue = m.queue[1:]
+	m.setTarget(&core.TargetInspection{})
+	m.destTargetTitle = link
+	m.stage = StageBaking
+	m.processing = false
+	m.postSeeding = false
+	m.bakingProgress = engine.BakeProgress{}
+	ctx, cfg, dest, handlers := m.ctx, m.config, m.chosenDest, m.bakeHandlers()
+	background := m.background
+	return tea.Batch(m.spinner.Tick, m.asOp(func() tea.Msg {
+		background.Add(1)
+		defer background.Done()
+		target, err := core.InspectTarget(ctx, link)
+		if err != nil {
+			return bakeDoneMsg{err: err}
+		}
+		path, err := core.Download(ctx, cfg, target, dest, handlers)
+		return bakeDoneMsg{path: path, err: err}
+	}))
+}
+
+// bakeTitle names the running download.
+func (m Model) bakeTitle() string {
+	if m.destTargetTitle != "" {
+		return m.destTargetTitle
+	}
+	if m.target != nil && m.target.Name != "" {
+		return m.target.Name
+	}
+	if m.probeResult != nil && m.probeResult.Meta.Title != "" {
+		return m.probeResult.Meta.Title
+	}
+	return "Download"
+}
+
+// queueUsed reports whether links were added to the running download.
+func (m Model) queueUsed() bool {
+	return len(m.queue) > 0 || m.queueDone > 0 || len(m.queueFailed) > 0
 }
 
 // startSearch runs a torrent search; only the newest request's results are shown.
@@ -665,6 +763,8 @@ func (m *Model) promptDest(title, sub string) {
 // bakeInto starts baking into dest with the expected number of parts.
 func (m *Model) bakeInto(dest string, parts int) tea.Cmd {
 	m.chosenDest = dest
+	m.queue, m.queueDone, m.queueFailed = nil, 0, nil
+	m.addingLink, m.queueNote = false, ""
 	m.stage = StageBaking
 	m.processing = false
 	m.postSeeding = false
@@ -904,7 +1004,27 @@ func (m *Model) togglePick() {
 
 // updateKey handles key presses; handled is false when the key should reach the focused text input.
 func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) {
+	if m.stage == StageBaking && m.addingLink && msg.String() != "ctrl+c" {
+		switch msg.String() {
+		case "esc":
+			m.addingLink = false
+		case "enter":
+			m.enqueue(m.queueInput.Value())
+			m.addingLink = false
+		default:
+			return m, nil, false
+		}
+		m.queueInput.Reset()
+		return m, nil, true
+	}
 	switch msg.String() {
+	case "a":
+		if m.stage == StageBaking {
+			m.addingLink = true
+			m.queueNote = ""
+			return m, m.queueInput.Focus(), true
+		}
+
 	case "ctrl+c":
 		m.Cancelled = true
 		m.cancelCtx()
@@ -995,6 +1115,14 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		if m.stage == StageProbing || m.stage == StageBaking {
 			m.cancelCtx()
 			m.ctx, m.cancelCtx = context.WithCancel(context.Background())
+			if m.stage == StageBaking && len(m.queue) > 0 {
+				m.opSeq++
+				var err error
+				if !m.postSeeding {
+					err = errors.New("cancelled")
+				}
+				return m, m.queueStep(m.chosenDest, err), true
+			}
 			if m.stage == StageBaking && m.postSeeding {
 				m.opSeq++
 				m.stage = StageBaked
@@ -1455,6 +1583,8 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		case StageBaked:
 			m.stage = StageInput
 			m.urlInput.Reset()
+			m.urlInput.SetValue(m.queueInput.Value()) // typed when the last download ended
+			m.queueInput.Reset()
 			m.urlInput.Focus()
 			return m, nil, true
 
@@ -1644,6 +1774,12 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return next, cmd
 		}
 		m = next.(Model)
+
+	case tea.PasteMsg:
+		if m.stage == StageBaking && !m.addingLink {
+			m.addingLink = true
+			m.queueInput.Focus()
+		}
 
 	case opMsg:
 		if msg.seq != m.opSeq {
@@ -1918,6 +2054,9 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.config.Notifications {
 				system.SendNotification("anpan", fmt.Sprintf("✗ Download failed: %s", msg.err.Error()))
 			}
+			if m.queueUsed() {
+				return m, m.queueStep("", msg.err)
+			}
 			return m, nil
 		}
 		m.stage = StageBaked
@@ -1962,6 +2101,9 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			system.SendNotification("anpan", fmt.Sprintf("✓ Finished: %s", itemTitle))
 		}
+		if m.queueUsed() {
+			return m, m.queueStep(msg.path, nil)
+		}
 		return m, nil
 
 	case spinner.TickMsg:
@@ -1979,6 +2121,9 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.urlInput.Value() != prevVal {
 			m.historyPos = -1
 		}
+		return m, cmd
+	} else if m.stage == StageBaking && m.addingLink {
+		m.queueInput, cmd = m.queueInput.Update(msg)
 		return m, cmd
 	} else if m.stage == StageDest && m.isCustomDest {
 		m.destInput, cmd = m.destInput.Update(msg)
@@ -2213,14 +2358,7 @@ func (m Model) View() tea.View {
 		stageBlock = RenderDestView(panelWidth, m.destTargetTitle, m.destTargetSub, m.isCustomDest, m.destIndex, m.destInput, m.outputDir())
 
 	case StageBaking:
-		title := "Download"
-		if m.destTargetTitle != "" {
-			title = m.destTargetTitle
-		} else if m.target != nil && m.target.Name != "" {
-			title = m.target.Name
-		} else if m.probeResult != nil && m.probeResult.Meta.Title != "" {
-			title = m.probeResult.Meta.Title
-		}
+		title := m.bakeTitle()
 		header := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render(units.Truncate(title, panelWidth)))
 
 		var content string
@@ -2288,6 +2426,26 @@ func (m Model) View() tea.View {
 		}
 
 		stageBlock = fmt.Sprintf("%s\n\n%s", header, content)
+		var queueInfo []string
+		if len(m.queue) > 0 {
+			queueInfo = append(queueInfo, fmt.Sprintf("%d waiting", len(m.queue)))
+		}
+		if m.queueDone > 0 {
+			queueInfo = append(queueInfo, fmt.Sprintf("%d done", m.queueDone))
+		}
+		if len(m.queueFailed) > 0 {
+			queueInfo = append(queueInfo, fmt.Sprintf("%d failed", len(m.queueFailed)))
+		}
+		if m.queueNote != "" {
+			queueInfo = append(queueInfo, m.queueNote)
+		}
+		if len(queueInfo) > 0 {
+			stageBlock += "\n\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(strings.Join(queueInfo, " · ")))
+		}
+		if m.addingLink {
+			m.queueInput.SetWidth(panelWidth - 12)
+			stageBlock += "\n\n" + RenderTrayInput("next link", panelWidth, m.queueInput.View(), "add ", strings.TrimSpace(m.queueInput.Value()) == "")
+		}
 
 	case StageBaked:
 		statusText := "downloaded"
@@ -2297,6 +2455,9 @@ func (m Model) View() tea.View {
 		status := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render(statusText))
 		home, _ := os.UserHomeDir()
 		path := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(units.ShortenPath(m.FinalPath, home, panelWidth)))
+		for _, f := range m.queueFailed[max(len(m.queueFailed)-5, 0):] {
+			path += "\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleError.Render(units.Truncate("✗ "+f, panelWidth)))
+		}
 		again := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render("↵ download another"))
 		stageBlock = fmt.Sprintf("%s\n%s\n\n%s", status, path, again)
 
@@ -2317,7 +2478,10 @@ func (m Model) View() tea.View {
 
 	hints := stageHints[m.stage]
 	if m.stage == StageBaking && m.postSeeding {
-		hints = [][2]string{{"esc", "stop seeding"}, {"^c", "quit"}}
+		hints = [][2]string{{"a", "add link"}, {"esc", "stop seeding"}, {"^c", "quit"}}
+	}
+	if m.stage == StageBaking && m.addingLink {
+		hints = [][2]string{{"↵", "add"}, {"esc", "close"}, {"^c", "quit"}}
 	}
 	if m.stage == StageSelecting && m.pickable() {
 		hints = [][2]string{{"↑↓", "move"}, {"space", "choose"}, {"↵", "download"}, {"esc", "back"}, {"^c", "quit"}}

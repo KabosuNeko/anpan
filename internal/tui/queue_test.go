@@ -1,0 +1,73 @@
+package tui
+
+import (
+	"errors"
+	"strings"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/KabosuNeko/anpan/internal/core"
+)
+
+func bakingModel(t *testing.T) Model {
+	t.Helper()
+	t.Setenv("HOME", t.TempDir())
+	m := NewModel("test", "", "")
+	m.width, m.height = 80, 40
+	m.config.Notifications = false
+	m.setTarget(&core.TargetInspection{Type: core.TargetDirect, URL: "https://x/first", Name: "first"})
+	m.bakeInto("/dl", 1)
+	return m
+}
+
+func TestQueueRunsLinksOneAfterAnother(t *testing.T) {
+	enter := tea.KeyPressMsg{Code: tea.KeyEnter}
+	m := bakingModel(t)
+	// Letters that are shortcuts elsewhere must reach the input, and a paste opens it.
+	m = send(m, tea.KeyPressMsg{Code: 'a', Text: "a"}, tea.KeyPressMsg{Code: 's', Text: "s"}, enter)
+	if len(m.queue) != 0 || !strings.Contains(m.View().Content, "not a link") {
+		t.Errorf("queue %v, want plain text to be refused", m.queue)
+	}
+	m = send(m, tea.PasteMsg{Content: "https://x/second\nhttps://x/third --conf-path=/x"}, enter)
+	if len(m.queue) != 2 || !strings.Contains(m.View().Content, "2 waiting") {
+		t.Fatalf("queue %v, want both links", m.queue)
+	}
+
+	m = send(m, bakeDoneMsg{path: "/dl/first"})
+	if m.stage != StageBaking || m.bakeTitle() != "https://x/second" || m.chosenDest != "/dl" {
+		t.Fatalf("stage %s, title %q, folder %q; want the second link in the same folder", m.stage, m.bakeTitle(), m.chosenDest)
+	}
+	m = send(m, bakeDoneMsg{err: errors.New("HTTP 404")}, bakeDoneMsg{path: "/dl/third"})
+	if m.stage != StageBaked || m.FinalPath != "/dl" || m.FailedItems != 1 {
+		t.Errorf("stage %s, path %q, failed %d", m.stage, m.FinalPath, m.FailedItems)
+	}
+	if out := m.View().Content; !strings.Contains(out, "https://x/second: HTTP 404") {
+		t.Errorf("the failed link is not named:\n%s", out)
+	}
+}
+
+func TestEscSkipsToTheNextLink(t *testing.T) {
+	m := bakingModel(t)
+	m.enqueue("https://x/second")
+	old := m.opSeq
+	m = send(m, tea.KeyPressMsg{Code: tea.KeyEscape})
+	if m.stage != StageBaking || m.bakeTitle() != "https://x/second" {
+		t.Fatalf("stage %s, title %q; want the next link", m.stage, m.bakeTitle())
+	}
+	m = send(m, opMsg{seq: old, msg: bakeDoneMsg{err: errors.New("download cancelled")}})
+	if m.stage != StageBaking {
+		t.Error("the late result of the cancelled download ended the next one")
+	}
+	m = send(m, opMsg{seq: m.opSeq, msg: bakeDoneMsg{err: errors.New("HTTP 500")}})
+	if out := m.View().Content; m.stage != StageError || !strings.Contains(out, "first: cancelled") || !strings.Contains(out, "HTTP 500") {
+		t.Errorf("stage %s, want both reasons:\n%s", m.stage, out)
+	}
+}
+
+func TestLinkTypedAtTheEndIsKept(t *testing.T) {
+	m := bakingModel(t)
+	m = send(m, tea.PasteMsg{Content: "https://x/late"}, bakeDoneMsg{path: "/dl/first"}, tea.KeyPressMsg{Code: tea.KeyEnter})
+	if m.stage != StageInput || m.urlInput.Value() != "https://x/late" {
+		t.Errorf("stage %s, input %q; want the link kept", m.stage, m.urlInput.Value())
+	}
+}
