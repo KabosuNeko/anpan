@@ -4,10 +4,25 @@ import (
 	"context"
 	"fmt"
 	"html"
+	"os"
 	"os/exec"
 	"runtime"
 	"sync"
 	"time"
+)
+
+// The title and message reach PowerShell through the environment: titles come
+// from web sites, and as part of the script a $(...) in one would be run.
+const (
+	toastText = `$template = '<toast><visual><binding template="ToastGeneric"><text>' + $env:ANPAN_TITLE + '</text><text>' + $env:ANPAN_MESSAGE + '</text></binding></visual></toast>'
+`
+	toastShow = `[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
+$xml = New-Object Windows.Data.Xml.Dom.XmlDocument
+$xml.LoadXml($template)
+$toast = [Windows.UI.Notifications.ToastNotification]::new($xml)
+[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("anpan").Show($toast)
+`
 )
 
 var pendingNotifications sync.WaitGroup
@@ -37,25 +52,9 @@ func SendNotification(title, message string) {
 			_ = exec.CommandContext(ctx, "osascript", "-e", script).Run()
 
 		case "windows":
-			psScript := fmt.Sprintf(`
-[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
-[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
-$template = @"
-<toast>
-    <visual>
-        <binding template="ToastGeneric">
-            <text>%s</text>
-            <text>%s</text>
-        </binding>
-    </visual>
-</toast>
-"@
-$xml = New-Object Windows.Data.Xml.Dom.XmlDocument
-$xml.LoadXml($template)
-$toast = [Windows.UI.Notifications.ToastNotification]::new($xml)
-[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("anpan").Show($toast)
-`, html.EscapeString(title), html.EscapeString(message))
-			_ = exec.CommandContext(ctx, "powershell", "-NoProfile", "-NonInteractive", "-Command", psScript).Run()
+			cmd := exec.CommandContext(ctx, "powershell", "-NoProfile", "-NonInteractive", "-Command", toastText+toastShow)
+			cmd.Env = append(os.Environ(), "ANPAN_TITLE="+html.EscapeString(title), "ANPAN_MESSAGE="+html.EscapeString(message))
+			_ = cmd.Run()
 		}
 	}()
 }

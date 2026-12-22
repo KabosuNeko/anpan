@@ -20,6 +20,16 @@ $TempExtract = Join-Path ([System.IO.Path]::GetTempPath()) "anpan-install-$([Sys
 Write-Host "→ Downloading $Asset from $DownloadUrl ..." -ForegroundColor Cyan
 Invoke-WebRequest -Uri $DownloadUrl -OutFile $TempZip -UseBasicParsing
 
+$Sums = [System.IO.Path]::GetTempFileName()
+Invoke-WebRequest -Uri "https://github.com/$Repo/releases/latest/download/sha256sums.txt" -OutFile $Sums -UseBasicParsing
+$Line = Get-Content $Sums | Where-Object { ($_ -split '\s+')[1] -in $Asset, "*$Asset" } | Select-Object -First 1
+$Actual = (Get-FileHash -Path $TempZip -Algorithm SHA256).Hash
+Remove-Item -Path $Sums -Force -ErrorAction SilentlyContinue
+if (-not $Line -or ($Line -split '\s+')[0] -ne $Actual) {
+    Remove-Item -Path $TempZip -Force -ErrorAction SilentlyContinue
+    throw "Checksum mismatch for $Asset, nothing was installed."
+}
+
 Write-Host "→ Extracting..." -ForegroundColor Cyan
 Expand-Archive -Path $TempZip -DestinationPath $TempExtract -Force
 

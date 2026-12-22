@@ -34,12 +34,31 @@ trap cleanup EXIT
 
 echo "→ Downloading $BIN_NAME ($ASSET) ..."
 ARCHIVE="$TMP_DIR/$ASSET"
-if command -v curl >/dev/null 2>&1; then
-  curl -fsSL "$DOWNLOAD_URL" -o "$ARCHIVE"
-elif command -v wget >/dev/null 2>&1; then
-  wget -qO "$ARCHIVE" "$DOWNLOAD_URL"
+fetch() {
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$1" -o "$2"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO "$2" "$1"
+  else
+    echo "Error: curl or wget is required." >&2
+    exit 1
+  fi
+}
+fetch "$DOWNLOAD_URL" "$ARCHIVE"
+fetch "https://github.com/$REPO/releases/latest/download/sha256sums.txt" "$TMP_DIR/sha256sums.txt"
+
+echo "→ Verifying checksum ..."
+EXPECTED="$(awk -v f="$ASSET" '$2 == f || $2 == "*" f { print $1 }' "$TMP_DIR/sha256sums.txt")"
+if command -v sha256sum >/dev/null 2>&1; then
+  ACTUAL="$(sha256sum "$ARCHIVE" | cut -d' ' -f1)"
+elif command -v shasum >/dev/null 2>&1; then
+  ACTUAL="$(shasum -a 256 "$ARCHIVE" | cut -d' ' -f1)"
 else
-  echo "Error: curl or wget is required." >&2
+  echo "Error: sha256sum or shasum is required to verify the download." >&2
+  exit 1
+fi
+if [ -z "$EXPECTED" ] || [ "$EXPECTED" != "$ACTUAL" ]; then
+  echo "Error: checksum mismatch for $ASSET, nothing was installed." >&2
   exit 1
 fi
 
