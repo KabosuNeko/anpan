@@ -732,6 +732,19 @@ func (m *Model) saveConfig() {
 	}
 }
 
+// seedStats is the seeding status line; parts with nothing to show yet are left out.
+func seedStats(p engine.BakeProgress) string {
+	var parts []string
+	if p.Speed > 0 {
+		parts = append(parts, units.FormatSpeed(p.Speed)+" UL")
+	}
+	if p.DownloadedBytes > 0 {
+		parts = append(parts, units.FormatBytes(p.DownloadedBytes)+" uploaded")
+	}
+	parts = append(parts, fmt.Sprintf("%d peers", p.Connections))
+	return strings.Join(parts, "  ·  ")
+}
+
 // copyMagnet copies magnet and returns the line telling the user whether it worked.
 func copyMagnet(magnet string) string {
 	if err := system.WriteClipboard(magnet); err != nil {
@@ -1981,13 +1994,7 @@ func (m Model) View() tea.View {
 			title = "Seeding Active"
 		}
 		header := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render(units.Truncate(title, panelWidth)))
-		speedStr := ""
-		if m.seedingProgress.Speed > 0 {
-			speedStr = units.FormatSpeed(m.seedingProgress.Speed) + " UL"
-		}
-		bytesStr := units.FormatBytes(m.seedingProgress.DownloadedBytes) + " uploaded"
-		peersStr := fmt.Sprintf("%d peers", m.seedingProgress.Connections)
-		statsLine := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleSuccess.Render(fmt.Sprintf("%s  ·  %s  ·  %s", speedStr, bytesStr, peersStr)))
+		statsLine := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleSuccess.Render(seedStats(m.seedingProgress)))
 		magLine := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(m.seedingCopyNote + " (press y to copy again)"))
 		stageBlock = fmt.Sprintf("%s\n\n%s\n\n%s", header, statsLine, magLine)
 
@@ -2113,7 +2120,7 @@ func (m Model) View() tea.View {
 			if m.bakingProgress.PlaylistItem > 0 && m.bakingProgress.PlaylistTotal > 0 {
 				partTag = fmt.Sprintf("[%d/%d] ", m.bakingProgress.PlaylistItem, m.bakingProgress.PlaylistTotal)
 			} else if m.bakingProgress.TotalParts > 1 {
-				partTag = fmt.Sprintf("[%d/%d] ", m.bakingProgress.Part, m.bakingProgress.TotalParts)
+				partTag = fmt.Sprintf("[%d/%d] ", m.bakingProgress.Part+1, m.bakingProgress.TotalParts)
 			}
 
 			var extraConn string

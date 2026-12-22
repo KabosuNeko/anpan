@@ -49,7 +49,8 @@ func BuildAria2cArgs(aria2cPath string, connections int) []string {
 	c := min(max(connections, 1), maxAriaConnections)
 	return []string{
 		"--downloader", "aria2c",
-		"--downloader-args", fmt.Sprintf("aria2c:-x %d -s %d -k 1M -j %d", c, c, c),
+		// Off a terminal aria2c reports progress once a minute unless asked.
+		"--downloader-args", fmt.Sprintf("aria2c:-x %d -s %d -k 1M -j %d --summary-interval=1", c, c, c),
 	}
 }
 

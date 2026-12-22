@@ -949,3 +949,13 @@ func TestAppNewSeedStopsPreviousSeeder(t *testing.T) {
 	}
 	m.seedingCancel()
 }
+
+func TestSeedStatsLeavesOutEmptyParts(t *testing.T) {
+	if got := seedStats(engine.BakeProgress{}); got != "0 peers" {
+		t.Errorf("seedStats before any upload = %q, want %q", got, "0 peers")
+	}
+	got := seedStats(engine.BakeProgress{Speed: 2048, DownloadedBytes: 3 << 20, Connections: 4})
+	if !strings.Contains(got, "uploaded") || !strings.HasSuffix(got, "  ·  4 peers") || strings.HasPrefix(got, " ") {
+		t.Errorf("seedStats = %q", got)
+	}
+}

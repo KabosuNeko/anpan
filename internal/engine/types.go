@@ -5,7 +5,7 @@ type BakeProgress struct {
 	TotalBytes      *float64
 	Speed           float64
 	ETA             float64
-	Part            int
+	Part            int // counted from 0
 	TotalParts      int
 	PlaylistItem    int
 	PlaylistTotal   int

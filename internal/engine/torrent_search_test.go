@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"sort"
@@ -305,5 +306,24 @@ func TestSearchRequests(t *testing.T) {
 		if !strings.Contains(all, tc.want) || strings.Contains(all, tc.not) {
 			t.Errorf("%s %q: want %q and not %q in:\n%s", tc.cat, tc.query, tc.want, tc.not, all)
 		}
+	}
+}
+
+func TestParse1337xRowsKeepsOnlyMatchingTitles(t *testing.T) {
+	row := func(id, title string, seeds int) string {
+		return fmt.Sprintf(`<tr><td><a href="/torrent/%s/x/">%s</a></td><td class="coll-2 seeds">%d</td></tr>`, id, title, seeds)
+	}
+	page := `<table class="table-list">` +
+		row("1", "The Big Bang Theory S12E01", 3978) +
+		row("2", "Big.Buck.Bunny.1080p.Surround", 1) +
+		row("3", "Dust Bunny 2025", 3278) +
+		row("4", "Big Buck Bunny (2008) 720p", 5) + `</table>`
+
+	rows := parse1337xRows(page, "big buck bunny")
+	if len(rows) != 2 || rows[0].path != "/torrent/4/x/" || rows[1].path != "/torrent/2/x/" {
+		t.Errorf("rows = %+v, want the two Big Buck Bunny rows, most seeded first", rows)
+	}
+	if rows := parse1337xRows(page, ""); len(rows) != 4 {
+		t.Errorf("browsing without a query must keep every row, got %d", len(rows))
 	}
 }

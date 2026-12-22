@@ -108,4 +108,7 @@ func TestAria2cConnectionsStayWithinLimit(t *testing.T) {
 	if args := strings.Join(BuildAria2cArgs("aria2c", 32), " "); !strings.Contains(args, "-x 16 ") {
 		t.Errorf("BuildAria2cArgs(32) = %q, want -x 16", args)
 	}
+	if args := strings.Join(BuildAria2cArgs("aria2c", 8), " "); !strings.Contains(args, "--summary-interval=1") {
+		t.Errorf("BuildAria2cArgs = %q, want progress every second", args)
+	}
 }

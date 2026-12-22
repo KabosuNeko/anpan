@@ -721,7 +721,7 @@ func search1337x(ctx context.Context, query string, cat string, page int) ([]Tor
 			continue
 		}
 
-		results := parse1337xHTML(ctx, host, string(bodyBytes), cat)
+		results := parse1337xHTML(ctx, host, string(bodyBytes), cat, q)
 		if len(results) > 0 {
 			return results, nil
 		}
@@ -748,57 +748,11 @@ type leetxRow struct {
 	leechers  int
 }
 
-func parse1337xHTML(ctx context.Context, host string, htmlContent string, cat string) []TorrentSearchResult {
-	tableStart := strings.Index(htmlContent, "table-list")
-	if tableStart < 0 {
-		return nil
-	}
-
-	rawRows := strings.Split(htmlContent[tableStart:], "<tr")
-	if len(rawRows) <= 1 {
-		return nil
-	}
-
-	var rows []leetxRow
-	for _, tr := range rawRows[1:] {
-		linkM := leetxLinkRegex.FindStringSubmatch(tr)
-		if len(linkM) < 3 {
-			continue
-		}
-		path := linkM[1]
-		title := html.UnescapeString(strings.TrimSpace(linkM[2]))
-
-		seeds := 0
-		if sM := leetxSeedsRegex.FindStringSubmatch(tr); len(sM) >= 2 {
-			seeds, _ = strconv.Atoi(sM[1])
-		}
-
-		leechs := 0
-		if lM := leetxLeechsRegex.FindStringSubmatch(tr); len(lM) >= 2 {
-			leechs, _ = strconv.Atoi(lM[1])
-		}
-
-		var sizeBytes int64
-		if szM := leetxSizeRegex.FindStringSubmatch(tr); len(szM) >= 2 {
-			sizeBytes = units.ParseBytes(szM[1])
-		}
-
-		rows = append(rows, leetxRow{
-			title:     title,
-			path:      path,
-			sizeBytes: sizeBytes,
-			seeders:   seeds,
-			leechers:  leechs,
-		})
-	}
-
+func parse1337xHTML(ctx context.Context, host string, htmlContent string, cat string, query string) []TorrentSearchResult {
+	rows := parse1337xRows(htmlContent, query)
 	if len(rows) == 0 {
 		return nil
 	}
-
-	sort.Slice(rows, func(i, j int) bool {
-		return rows[i].seeders > rows[j].seeders
-	})
 
 	// Concurrently resolve magnets for top rows (up to 8)
 	maxFetch := min(len(rows), 8)
@@ -858,4 +812,60 @@ func parse1337xHTML(ctx context.Context, host string, htmlContent string, cat st
 
 	wg.Wait()
 	return results
+}
+
+// parse1337xRows reads the result table, keeps the titles holding every word of
+// query, and sorts them by seeders.
+func parse1337xRows(htmlContent, query string) []leetxRow {
+	tableStart := strings.Index(htmlContent, "table-list")
+	if tableStart < 0 {
+		return nil
+	}
+
+	rawRows := strings.Split(htmlContent[tableStart:], "<tr")
+	if len(rawRows) <= 1 {
+		return nil
+	}
+
+	qTokens := strings.Fields(strings.ToLower(query))
+	var rows []leetxRow
+	for _, tr := range rawRows[1:] {
+		linkM := leetxLinkRegex.FindStringSubmatch(tr)
+		if len(linkM) < 3 {
+			continue
+		}
+		path := linkM[1]
+		title := html.UnescapeString(strings.TrimSpace(linkM[2]))
+		if !containsAllTokens(strings.ToLower(title), qTokens) {
+			continue // 1337x also returns titles that share only one word
+		}
+
+		seeds := 0
+		if sM := leetxSeedsRegex.FindStringSubmatch(tr); len(sM) >= 2 {
+			seeds, _ = strconv.Atoi(sM[1])
+		}
+
+		leechs := 0
+		if lM := leetxLeechsRegex.FindStringSubmatch(tr); len(lM) >= 2 {
+			leechs, _ = strconv.Atoi(lM[1])
+		}
+
+		var sizeBytes int64
+		if szM := leetxSizeRegex.FindStringSubmatch(tr); len(szM) >= 2 {
+			sizeBytes = units.ParseBytes(szM[1])
+		}
+
+		rows = append(rows, leetxRow{
+			title:     title,
+			path:      path,
+			sizeBytes: sizeBytes,
+			seeders:   seeds,
+			leechers:  leechs,
+		})
+	}
+
+	sort.Slice(rows, func(i, j int) bool {
+		return rows[i].seeders > rows[j].seeders
+	})
+	return rows
 }
