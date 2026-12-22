@@ -1073,3 +1073,42 @@ func TestRetryKeepsTheLink(t *testing.T) {
 		t.Errorf("link from the search became %q", got)
 	}
 }
+
+func TestChooseTorrentFiles(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	space, down, enter := tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}, tea.KeyPressMsg{Code: tea.KeyDown}, tea.KeyPressMsg{Code: tea.KeyEnter}
+	open := func() Model {
+		m := NewModel("test", "", "")
+		m.config.AskSaveDir = false
+		next, _ := m.Update(inspectMsg{target: &core.TargetInspection{Type: core.TargetTorrent, Target: "magnet:?xt=a", Name: "show"}})
+		m = press(t, next.(Model), down, enter)
+		if m.stage != StageProbing {
+			t.Fatalf("stage %s, want the file list to be fetched", m.stage)
+		}
+		next, _ = m.Update(opMsg{seq: m.opSeq, msg: torrentFilesMsg{files: []engine.TorrentFile{{Index: 1, Path: "show/e1.mkv"}, {Index: 2, Path: "show/e2.mkv"}, {Index: 3, Path: "show/e3.mkv"}}}})
+		return next.(Model)
+	}
+	for _, tc := range []struct {
+		keys []tea.KeyPressMsg
+		want []int
+	}{
+		{nil, nil},
+		{[]tea.KeyPressMsg{down, down}, []int{2}},
+		{[]tea.KeyPressMsg{down, space, down, space}, []int{1, 3}},
+	} {
+		m := press(t, open(), append(tc.keys, enter)...)
+		if m.stage != StageBaking || !slices.Equal(m.target.SelectFiles, tc.want) {
+			t.Errorf("stage %s, files %v; want %v", m.stage, m.target.SelectFiles, tc.want)
+		}
+	}
+}
+
+func TestChooseFilesFromSearch(t *testing.T) {
+	m := NewModel("test", "", "")
+	m.stage, m.browseRegion = StageSearch, "content"
+	m.browseResults = []engine.TorrentSearchResult{{Title: "show", Magnet: "magnet:?xt=a", Seeders: 1}}
+	m = press(t, m, tea.KeyPressMsg{Code: 'c', Text: "c"})
+	if m.stage != StageProbing || m.target == nil || m.target.Target != "magnet:?xt=a" {
+		t.Errorf("stage %s, target %+v; want the file list of the result", m.stage, m.target)
+	}
+}

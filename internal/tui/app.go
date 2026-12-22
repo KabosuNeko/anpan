@@ -157,6 +157,11 @@ type seedCreatedMsg struct {
 	err         error
 }
 
+type torrentFilesMsg struct {
+	files []engine.TorrentFile
+	err   error
+}
+
 type toastClearMsg struct{}
 
 type statusMsg string
@@ -244,6 +249,7 @@ type Model struct {
 	selectedArchiveFiles []engine.ArchiveFile
 	portions             []engine.Portion
 	selectedPortion      int
+	torrentFiles         []engine.TorrentFile
 	picked               map[int]bool // rows marked with space in a list of files
 	promptChoice         int          // 0: download/full, 1: cancel/single
 
@@ -439,6 +445,21 @@ func (m *Model) beginInspect(val string) tea.Cmd {
 	return tea.Batch(m.spinner.Tick, m.startInspect(val))
 }
 
+// listTorrentFiles fetches the file list of the target, to choose from.
+func (m *Model) listTorrentFiles() tea.Cmd {
+	m.stage = StageProbing
+	m.statusText = "reading the file list…"
+	target, ctx := m.target.Target, m.ctx
+	return tea.Batch(m.spinner.Tick, m.asOp(func() tea.Msg {
+		aria2c, err := engine.FindAria2c()
+		if err != nil {
+			return torrentFilesMsg{err: err}
+		}
+		files, err := engine.ListTorrentFiles(ctx, aria2c, target)
+		return torrentFilesMsg{files: files, err: err}
+	}))
+}
+
 // asOp tags the message cmd returns with the current operation.
 func (m Model) asOp(cmd tea.Cmd) tea.Cmd {
 	return func() tea.Msg { return opMsg{seq: m.opSeq, msg: cmd()} }
@@ -462,6 +483,7 @@ func (m *Model) setTarget(t *core.TargetInspection) {
 	m.portions = nil
 	m.selectedPortion = 0
 	m.picked = nil
+	m.torrentFiles = nil
 	m.destTargetTitle, m.destTargetSub = "", ""
 }
 
@@ -611,15 +633,19 @@ func (m Model) selectedTorrent() (engine.TorrentSearchResult, bool) {
 	return engine.TorrentSearchResult{}, false
 }
 
-// beginTorrentDownload targets r and either prompts for a save folder or bakes
-// straight into the configured output directory.
-func (m *Model) beginTorrentDownload(r engine.TorrentSearchResult, forceDest bool) tea.Cmd {
+func (m *Model) targetTorrent(r engine.TorrentSearchResult) {
 	m.urlInput.Reset() // an older link, not the one to retry
 	m.setTarget(&core.TargetInspection{
 		Type:   core.TargetTorrent,
 		Target: r.Magnet,
 		Name:   r.Title,
 	})
+}
+
+// beginTorrentDownload targets r and either prompts for a save folder or bakes
+// straight into the configured output directory.
+func (m *Model) beginTorrentDownload(r engine.TorrentSearchResult, forceDest bool) tea.Cmd {
+	m.targetTorrent(r)
 	if forceDest || (m.config.AskSaveDir && m.initialOutDir == "") {
 		m.promptDest(r.Title, fmt.Sprintf("BitTorrent · %s", r.Source))
 		return nil
@@ -854,7 +880,7 @@ func (m *Model) startSeedingProcess(torrentPath, dataDir string) tea.Cmd {
 
 // pickable reports whether the open list holds files, of which several can be chosen.
 func (m Model) pickable() bool {
-	return m.target != nil && m.target.Type == core.TargetArchive
+	return m.target != nil && (m.target.Type == core.TargetArchive || len(m.torrentFiles) > 0)
 }
 
 // togglePick marks the row under the cursor and moves on; the first row, "all files", clears the marks.
@@ -1025,6 +1051,14 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		if m.stage == StageSearch {
 			if r, ok := m.selectedTorrent(); ok {
 				return m, m.beginTorrentDownload(r, false), true
+			}
+		}
+
+	case "c":
+		if m.stage == StageSearch {
+			if r, ok := m.selectedTorrent(); ok {
+				m.targetTorrent(r)
+				return m, m.listTorrentFiles(), true
 			}
 		}
 
@@ -1328,6 +1362,9 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 				}
 				return m, m.bakeInto(m.outputDir(), 1), true
 			}
+			if m.promptChoice == 1 {
+				return m, m.listTorrentFiles(), true
+			}
 			m.stage = StageInput
 			return m, nil, true
 
@@ -1352,6 +1389,21 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			return m, tea.Batch(m.spinner.Tick, m.startProbeVideo(m.target, false)), true
 
 		case StageSelecting:
+			if len(m.torrentFiles) > 0 {
+				target := *m.target
+				target.SelectFiles = nil
+				for i, f := range m.torrentFiles {
+					if m.picked[i+1] || (len(m.picked) == 0 && m.selectedPortion == i+1) {
+						target.SelectFiles = append(target.SelectFiles, f.Index)
+					}
+				}
+				m.target = &target
+				if m.config.AskSaveDir && m.initialOutDir == "" {
+					m.promptDest(target.Name, "BitTorrent P2P transfer · aria2c")
+					return m, nil, true
+				}
+				return m, m.bakeInto(m.outputDir(), 1), true
+			}
 			if m.target != nil && m.target.Type == core.TargetArchive && m.archivePost != nil {
 				if m.selectedPortion == 0 {
 					// Download all files
@@ -1497,7 +1549,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			return m, nil, true
 		}
 		if m.stage == StageDirectPrompt || m.stage == StageTorrentPrompt || m.stage == StagePlaylistPrompt {
-			if m.promptChoice < 1 {
+			if m.promptChoice < 1 || (m.stage == StageTorrentPrompt && m.promptChoice < 2) {
 				m.promptChoice++
 			}
 			return m, nil, true
@@ -1757,6 +1809,26 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.seedingActive = false
 		m.stage = StageError
 		m.errText = "seeding stopped: " + msg.err.Error()
+		return m, nil
+
+	case torrentFilesMsg:
+		if msg.err != nil {
+			m.stage = StageError
+			m.errText = msg.err.Error()
+			return m, nil
+		}
+		m.torrentFiles = msg.files
+		m.portions = []engine.Portion{{Label: fmt.Sprintf("📦 all files (%d items)", len(msg.files)), Kind: engine.PortionKindVideo}}
+		for _, f := range msg.files {
+			// The end of a path tells more than its start.
+			name := []rune(strings.TrimPrefix(f.Path, m.target.Name+"/"))
+			if len(name) > 44 {
+				name = append([]rune("…"), name[len(name)-43:]...)
+			}
+			m.portions = append(m.portions, engine.Portion{Label: fmt.Sprintf("📄 %s · %s", string(name), units.FormatBytes(f.Size)), Kind: engine.PortionKindVideo})
+		}
+		m.selectedPortion = 0
+		m.stage = StageSelecting
 		return m, nil
 
 	case toastClearMsg:
@@ -2045,6 +2117,7 @@ func (m Model) View() tea.View {
 
 		choices := []string{
 			"start BitTorrent download (P2P)",
+			"choose files",
 			"cancel",
 		}
 		var choiceLines []string
@@ -2091,6 +2164,9 @@ func (m Model) View() tea.View {
 		} else if m.target != nil && m.target.Type == core.TargetArchive && m.archivePost != nil {
 			title = m.archivePost.Title
 			sub = fmt.Sprintf("%d files · %s", len(m.archivePost.Files), m.archivePost.Service)
+		} else if len(m.torrentFiles) > 0 {
+			title = m.target.Name
+			sub = fmt.Sprintf("%d files · BitTorrent", len(m.torrentFiles))
 		}
 		header := styleRegular.Render(units.Truncate(title, panelWidth))
 		info := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(fmt.Sprintf("%s\n%s", header, styleDim.Render(sub)))

@@ -75,3 +75,20 @@ func TestCancelInterruptsAria2c(t *testing.T) {
 		t.Error("aria2c must get SIGINT on cancel, or it does not save how far it got")
 	}
 }
+
+func TestSelectedTorrentFilesReachAria2c(t *testing.T) {
+	dir := t.TempDir()
+	fake := filepath.Join(dir, "aria2c")
+	if err := os.WriteFile(fake, []byte("#!/bin/sh\nprintf '%s\\n' \"$@\" > '"+dir+"/args'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, files := range [][]int{nil, {2, 5}} {
+		if _, err := BakeTorrentDownload(t.Context(), TorrentDownloadOptions{Aria2cBin: fake, Target: "/t.torrent", OutputDir: dir, SelectFiles: files}, BakeHandlers{}); err != nil {
+			t.Fatal(err)
+		}
+		args, _ := os.ReadFile(filepath.Join(dir, "args"))
+		if got := strings.Contains(string(args), "\n--select-file=2,5\n"); got != (files != nil) || (files == nil && strings.Contains(string(args), "--select-file")) {
+			t.Errorf("files %v: args %q", files, args)
+		}
+	}
+}

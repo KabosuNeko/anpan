@@ -33,8 +33,9 @@ type TargetInspection struct {
 	Type TargetType
 
 	// For torrent
-	Target string
-	Name   string
+	Target      string
+	Name        string
+	SelectFiles []int // indexes of the wanted files; empty means all
 
 	// For search
 	SearchQuery string

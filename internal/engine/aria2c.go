@@ -204,6 +204,8 @@ type TorrentDownloadOptions struct {
 	OutputDir  string
 	SpeedLimit string
 	SeedRatio  string
+	// SelectFiles are the indexes of the files to download; empty means all.
+	SelectFiles []int
 }
 
 // btStopTimeout is how many seconds a torrent may receive no data before aria2c gives up (exit code 7).
@@ -227,6 +229,14 @@ func BakeTorrentDownload(ctx context.Context, opts TorrentDownloadOptions, handl
 	}
 	if limitSet(opts.SpeedLimit) {
 		args = append(args, fmt.Sprintf("--max-overall-download-limit=%s", opts.SpeedLimit))
+	}
+	if len(opts.SelectFiles) > 0 {
+		var indexes []string
+		for _, i := range opts.SelectFiles {
+			indexes = append(indexes, strconv.Itoa(i))
+		}
+		// Without --bt-remove-unselected-file: that would also delete files of an earlier download.
+		args = append(args, "--select-file="+strings.Join(indexes, ","))
 	}
 	args = append(args, "--", EnrichMagnetWithTrackers(opts.Target))
 	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, "", 1, handlers)

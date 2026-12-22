@@ -232,7 +232,7 @@ func RenderBrowseView(state BrowseViewState) string {
 			contentLines = append(contentLines, styleDim.Render("Magnet:  ")+styleSelected.Render(units.Truncate(r.Magnet, rightWidth-14)))
 		}
 		contentLines = append(contentLines, "")
-		contentLines = append(contentLines, styleTitle.Render("↵/d")+styleRegular.Render(" Download   ")+styleTitle.Render("D")+styleRegular.Render(" Folder   ")+styleTitle.Render("y")+styleRegular.Render(" Copy   ")+styleDim.Render("esc/i Close"))
+		contentLines = append(contentLines, styleTitle.Render("↵/d")+styleRegular.Render(" Download   ")+styleTitle.Render("D")+styleRegular.Render(" Folder   ")+styleTitle.Render("c")+styleRegular.Render(" Files   ")+styleTitle.Render("y")+styleRegular.Render(" Copy   ")+styleDim.Render("esc/i Close"))
 		contentLines = append(contentLines, make([]string, max(targetContentLines-len(contentLines), 0))...)
 	} else {
 		count := len(state.Results)
@@ -394,6 +394,7 @@ func RenderBrowseView(state BrowseViewState) string {
 			{"↑↓←→", "move"},
 			{"↵/d", "download"},
 			{"D", "folder"},
+			{"c", "files"},
 			{"i", "info"},
 			{"f", "filter"},
 			{"s", "sort"},
@@ -407,6 +408,7 @@ func RenderBrowseView(state BrowseViewState) string {
 			{"↑↓", "move"},
 			{"↵", "dl"},
 			{"D", "folder"},
+			{"c", "files"},
 			{"i", "info"},
 			{"f", "filter"},
 			{"s", "sort"},
