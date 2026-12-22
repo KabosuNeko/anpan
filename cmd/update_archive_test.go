@@ -10,21 +10,6 @@ import (
 	"testing"
 )
 
-func TestChecksumForAsset(t *testing.T) {
-	sums := []byte("abc123  other.tar.gz\n" +
-		"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  anpan-linux-amd64.tar.gz\n")
-	got, err := checksumForAsset(sums, "anpan-linux-amd64.tar.gz")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got != "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" {
-		t.Fatalf("unexpected checksum %q", got)
-	}
-	if _, err := checksumForAsset(sums, "missing.tar.gz"); err == nil {
-		t.Fatal("expected an error for a missing asset")
-	}
-}
-
 func TestExtractTarGzBinary(t *testing.T) {
 	var buf bytes.Buffer
 	gz := gzip.NewWriter(&buf)

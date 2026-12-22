@@ -13,10 +13,12 @@ import (
 	"sync"
 	"time"
 
+	"github.com/KabosuNeko/anpan/internal/system"
 	"github.com/KabosuNeko/anpan/internal/units"
 )
 
-const releaseBase = "https://github.com/yt-dlp/yt-dlp/releases/latest/download"
+// releaseBase is a variable for the tests.
+var releaseBase = "https://github.com/yt-dlp/yt-dlp/releases/latest/download"
 
 func AnpanBinDir() string {
 	home, _ := os.UserHomeDir()
@@ -185,6 +187,11 @@ func ensureYtDlpBinary(ctx context.Context, onStatus func(msg string)) (string, 
 	if err != nil {
 		_ = os.Remove(tmpPath)
 		return fallback(err)
+	}
+
+	if err := system.VerifySHA256(ctx, tmpPath, releaseBase+"/SHA2-256SUMS", ytDlpAssetName(), UserAgent); err != nil {
+		_ = os.Remove(tmpPath)
+		return fallback(fmt.Errorf("could not verify the downloaded yt-dlp: %w", err))
 	}
 
 	if err := safeReplaceBinary(tmpPath, localBin); err != nil {

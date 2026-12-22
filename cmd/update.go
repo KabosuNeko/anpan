@@ -81,7 +81,7 @@ var updateCmd = &cobra.Command{
 		tmpArchive.Close()
 
 		sumsURL := fmt.Sprintf("https://github.com/KabosuNeko/anpan/releases/download/v%s/sha256sums.txt", res.LatestVersion)
-		if err := verifySHA256(tmpArchive.Name(), sumsURL, assetName, "anpan/"+Version); err != nil {
+		if err := system.VerifySHA256(context.Background(), tmpArchive.Name(), sumsURL, assetName, "anpan/"+Version); err != nil {
 			return err
 		}
 
