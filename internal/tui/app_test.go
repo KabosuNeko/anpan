@@ -1051,9 +1051,10 @@ func TestMagnetInSearchBoxStarts(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	m := NewModel("test", "", "")
 	m.stage, m.browseRegion = StageSearch, "search"
-	m.browseInput.SetValue("magnet:?xt=urn:btih:d540fc48eb12f2833163eed6421d449dd8f1ce1f")
-	if m = press(t, m, tea.KeyPressMsg{Code: tea.KeyEnter}); m.stage != StageProbing {
-		t.Errorf("stage %s, want the magnet to be opened, not searched for", m.stage)
+	magnet := "magnet:?xt=urn:btih:d540fc48eb12f2833163eed6421d449dd8f1ce1f&dn=" + strings.Repeat("x", 1000)
+	m.browseInput.SetValue(magnet)
+	if m = press(t, m, tea.KeyPressMsg{Code: tea.KeyEnter}); m.stage != StageProbing || m.urlInput.Value() != magnet {
+		t.Errorf("stage %s, input of %d characters; want the whole magnet to be opened, not searched for", m.stage, len(m.urlInput.Value()))
 	}
 }
 
