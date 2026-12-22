@@ -456,41 +456,26 @@ func (m Model) sendStatus(s string) {
 // startProbeVideo probes target with yt-dlp; allowPlaylist=false skips the playlist check (single track chosen).
 func (m Model) startProbeVideo(target *core.TargetInspection, allowPlaylist bool) tea.Cmd {
 	return m.asOp(func() tea.Msg {
-		if engine.IsInstagramPostURL(target.CleanURL) {
-			if post, igErr := engine.ProbeInstagramPost(m.ctx, target.CleanURL); igErr == nil && post != nil && len(post.Files) > 0 {
-				return inspectMsg{target: &core.TargetInspection{Type: core.TargetArchive, ArchivePost: post}}
-			}
-		}
-
-		ytdlp, err := engine.EnsureYtDlpBinary(m.ctx, m.sendStatus)
-		if err != nil {
-			return probeResultMsg{err: err}
-		}
-		m.sendStatus("extracting formats with yt-dlp…")
-
 		if allowPlaylist && core.IsPlaylistURL(target.CleanURL) {
+			ytdlp, err := engine.EnsureYtDlpBinary(m.ctx, m.sendStatus)
+			if err != nil {
+				return probeResultMsg{err: err}
+			}
+			m.sendStatus("extracting formats with yt-dlp…")
 			plMeta, plErr := engine.ProbePlaylist(m.ctx, ytdlp, target.CleanURL, m.config.CookiesBrowser)
 			if plErr == nil && plMeta != nil {
 				return probePlaylistMsg{meta: plMeta}
 			}
 		}
 
-		res, err := engine.ProbeVideo(m.ctx, ytdlp, target.CleanURL, m.config.CookiesBrowser)
+		post, res, err := core.ProbeVideo(m.ctx, m.config, target.CleanURL, m.sendStatus)
 		if err != nil {
-			if core.IsTikTokURL(target.CleanURL) {
-				if post, photoErr := engine.ProbeTikTokPhotos(m.ctx, ytdlp, target.CleanURL, m.config.CookiesBrowser); photoErr == nil && post != nil && len(post.Files) > 0 {
-					return inspectMsg{target: &core.TargetInspection{Type: core.TargetArchive, ArchivePost: post}}
-				}
-			}
 			return probeResultMsg{err: err}
 		}
-		opts := &engine.ExtractPortionsOptions{
-			VideoContainer: m.config.VideoContainer,
-			VideoCodec:     m.config.VideoCodec,
-			AudioFormat:    m.config.AudioFormat,
-			EmbedMetadata:  &m.config.EmbedMetadata,
+		if post != nil {
+			return inspectMsg{target: post}
 		}
-		portions := engine.ExtractPortions(res.Meta, opts)
+		portions := engine.ExtractPortions(res.Meta, core.PortionOptions(m.config))
 		return probeResultMsg{probeResult: res, portions: portions}
 	})
 }
@@ -531,99 +516,32 @@ func (m Model) startBake() tea.Cmd {
 			},
 		}
 
-		if m.target.Type == core.TargetDirect {
-			aria2c, err := engine.FindAria2c()
-			if err != nil {
-				return bakeDoneMsg{err: fmt.Errorf("aria2c required for direct downloads: %w", err)}
+		if m.target.Type != core.TargetVideo {
+			target := *m.target
+			if len(m.selectedArchiveFiles) > 0 {
+				post := *m.archivePost
+				post.Files = m.selectedArchiveFiles
+				target.ArchivePost = &post
 			}
-			path, err := engine.BakeDirectDownload(m.ctx, engine.DirectDownloadOptions{
-				Aria2cBin:   aria2c,
-				URL:         m.target.URL,
-				Filename:    m.target.Filename,
-				OutputDir:   outDir,
-				Connections: m.config.Connections,
-				SpeedLimit:  m.config.SpeedLimit,
-			}, handlers)
+			path, err := core.Download(m.ctx, m.config, &target, outDir, handlers)
 			return bakeDoneMsg{path: path, err: err}
 		}
 
-		if m.target.Type == core.TargetTorrent {
-			aria2c, err := engine.FindAria2c()
-			if err != nil {
-				return bakeDoneMsg{err: fmt.Errorf("aria2c required for torrents: %w", err)}
-			}
-			path, err := engine.BakeTorrentDownload(m.ctx, engine.TorrentDownloadOptions{
-				Aria2cBin:  aria2c,
-				Target:     m.target.Target,
-				OutputDir:  outDir,
-				SpeedLimit: m.config.SpeedLimit,
-				SeedRatio:  m.config.TorrentSeedRatio,
-			}, handlers)
-			return bakeDoneMsg{path: path, err: err}
-		}
-
-		if m.target.Type == core.TargetArchive {
-			aria2c, err := engine.FindAria2c()
-			if err != nil {
-				return bakeDoneMsg{err: fmt.Errorf("aria2c required for archive batch: %w", err)}
-			}
-			filesToDownload := m.selectedArchiveFiles
-			if len(filesToDownload) == 0 && m.archivePost != nil {
-				filesToDownload = m.archivePost.Files
-			}
-			folder := outDir
-			if len(filesToDownload) > 1 && m.archivePost != nil {
-				folder = filepath.Join(outDir, units.Truncate(m.archivePost.Title, 60))
-			}
-			path, err := engine.BakeArchive(m.ctx, filesToDownload, engine.BatchDownloadOptions{
-				Aria2cBin:   aria2c,
-				OutputDir:   folder,
-				Connections: m.config.Connections,
-				SpeedLimit:  m.config.SpeedLimit,
-			}, handlers)
-			return bakeDoneMsg{path: path, err: err}
-		}
-
-		// Video / Playlist bake
 		ytdlp, err := engine.EnsureYtDlpBinary(m.ctx, m.sendStatus)
 		if err != nil {
 			return bakeDoneMsg{err: err}
 		}
-		ffmpegDir := engine.FindFfmpeg()
-		portion := m.portions[m.selectedPortion]
-
-		cachedPath := ""
-		if m.probeResult != nil {
-			cachedPath = m.probeResult.CachedJSONPath
+		opts := core.VideoOptions(m.config, ytdlp)
+		opts.URL = m.target.CleanURL
+		opts.TimeRange = m.target.TimeRange
+		opts.Portion = m.portions[m.selectedPortion]
+		opts.OutputDir = outDir
+		opts.IsPlaylist = m.isPlaylistMode
+		if m.probeResult != nil && m.probeResult.CachedJSONPath != "" {
+			opts.CachedJSONPath = m.probeResult.CachedJSONPath
+			defer os.Remove(opts.CachedJSONPath)
 		}
-		if cachedPath != "" {
-			defer os.Remove(cachedPath)
-		}
-
-		var aria2cArgs []string
-		if m.config.Aria2c {
-			if ariaBin, aErr := engine.FindAria2c(); aErr == nil {
-				aria2cArgs = engine.BuildAria2cArgs(ariaBin, m.config.Connections)
-			}
-		}
-
-		path, err := engine.BakeVideo(m.ctx, engine.BakeVideoOptions{
-			YtdlpBin:       ytdlp,
-			FfmpegLocation: ffmpegDir,
-			Aria2cArgs:     aria2cArgs,
-			URL:            m.target.CleanURL,
-			CachedJSONPath: cachedPath,
-			Portion:        portion,
-			OutputDir:      outDir,
-			TimeRange:      m.target.TimeRange,
-			IsPlaylist:     m.isPlaylistMode,
-			CookiesBrowser: m.config.CookiesBrowser,
-			Subtitles:      m.config.Subtitles,
-			SubLangs:       m.config.SubLangs,
-			SponsorBlock:   m.config.SponsorBlock,
-			WriteThumbnail: m.config.WriteThumbnail,
-			SpeedLimit:     m.config.SpeedLimit,
-		}, handlers)
+		path, err := engine.BakeVideo(m.ctx, opts, handlers)
 		return bakeDoneMsg{path: path, err: err}
 	})
 }

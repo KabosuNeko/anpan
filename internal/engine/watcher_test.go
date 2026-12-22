@@ -2,13 +2,16 @@ package engine
 
 import (
 	"context"
-	"net/http"
-	"net/http/httptest"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func TestIsWatchCandidate(t *testing.T) {
@@ -73,7 +76,7 @@ func TestScanWaitsUntilFileStopsChanging(t *testing.T) {
 	seen := map[string]watchedFile{}
 	missing := filepath.Join(dir, "no-such-dir") // so the bad file cannot be moved away
 	scan := func() int {
-		if err := scanWatchDir(context.Background(), cfg, missing, missing, &inFlight, &wg, seen); err != nil {
+		if err := scanWatchDir(context.Background(), cfg, missing, missing, &inFlight, &wg, make(chan struct{}, 1), seen); err != nil {
 			t.Fatal(err)
 		}
 		wg.Wait()
@@ -95,37 +98,30 @@ func TestScanWaitsUntilFileStopsChanging(t *testing.T) {
 }
 
 func TestWatcherDownloadsEveryLink(t *testing.T) {
-	if _, err := FindAria2c(); err != nil {
-		t.Skip("aria2c not installed")
-	}
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/missing" {
-			http.NotFound(w, r)
-			return
+	var got []string
+	download := func(_ context.Context, target, _ string) error {
+		if strings.HasSuffix(target, "/missing") {
+			return errors.New("404")
 		}
-		_, _ = w.Write([]byte("data"))
-	}))
-	defer srv.Close()
-
+		got = append(got, target)
+		return nil
+	}
 	dir := t.TempDir()
-	out := filepath.Join(dir, "done")
 	list := filepath.Join(dir, "links.txt")
-	if err := os.WriteFile(list, []byte("# mine\n"+srv.URL+"/a\n"+srv.URL+"/missing\n"+srv.URL+"/b\n"), 0o644); err != nil {
+	if err := os.WriteFile(list, []byte("# mine\n"+"https://x"+"/a\n"+"https://x"+"/missing\n"+"https://x"+"/b\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	failedDir := t.TempDir()
-	processWatchFile(context.Background(), WatcherConfig{WatchDir: dir, OutDir: out}, dir, failedDir, "links.txt", list)
+	processWatchFile(context.Background(), WatcherConfig{WatchDir: dir, Download: download}, dir, failedDir, "links.txt", list)
 
-	for _, name := range []string{"a", "b"} {
-		if _, err := os.Stat(filepath.Join(out, name)); err != nil {
-			t.Errorf("link %s was not downloaded: %v", name, err)
-		}
+	if !slices.Equal(got, []string{"https://x/a", "https://x/b"}) {
+		t.Errorf("downloaded %v, want a and b", got)
 	}
 	left, _ := filepath.Glob(filepath.Join(failedDir, "*_links.txt"))
 	if len(left) != 1 {
 		t.Fatalf("want one failed file, got %v", left)
 	}
-	if body, _ := os.ReadFile(left[0]); string(body) != "# mine\n"+srv.URL+"/missing\n" {
+	if body, _ := os.ReadFile(left[0]); string(body) != "# mine\n"+"https://x"+"/missing\n" {
 		t.Errorf("failed file = %q, want only the finished links removed", body)
 	}
 }
@@ -157,4 +153,51 @@ func TestProcessWatchFileQuarantinesBadFile(t *testing.T) {
 	if err != nil || len(entries) != 1 {
 		t.Fatalf("expected one quarantined file, got %d (err %v)", len(entries), err)
 	}
+}
+
+// watchFiles runs the watcher on n dropped files and returns the most jobs seen at once and how many finished.
+func watchFiles(tb testing.TB, n int32) (int32, int32) {
+	dir := tb.TempDir()
+	for i := range n {
+		if err := os.WriteFile(filepath.Join(dir, fmt.Sprintf("%d.link", i)), []byte("https://x/a"), 0o644); err != nil {
+			tb.Fatal(err)
+		}
+	}
+	var running, peak, done atomic.Int32
+	ctx, cancel := context.WithTimeout(tb.Context(), 20*time.Second)
+	defer cancel()
+	_ = StartWatcher(ctx, WatcherConfig{
+		WatchDir:      dir,
+		CheckInterval: 10 * time.Millisecond,
+		Download: func(context.Context, string, string) error {
+			r := running.Add(1)
+			defer running.Add(-1)
+			for p := peak.Load(); r > p && !peak.CompareAndSwap(p, r); p = peak.Load() {
+			}
+			time.Sleep(20 * time.Millisecond)
+			return nil
+		},
+		OnDownloadDone: func(string, string) {
+			if done.Add(1) == n {
+				cancel()
+			}
+		},
+	})
+	return peak.Load(), done.Load()
+}
+
+func TestWatcherLimitsParallelJobs(t *testing.T) {
+	if peak, done := watchFiles(t, 12); peak != maxWatchJobs || done != 12 {
+		t.Errorf("%d jobs at once and %d finished, want %d and 12", peak, done, maxWatchJobs)
+	}
+}
+
+// BenchmarkWatcherManyFiles reports how many of 30 dropped files are handled at once.
+func BenchmarkWatcherManyFiles(b *testing.B) {
+	var peak int32
+	for b.Loop() {
+		p, _ := watchFiles(b, 30)
+		peak = max(peak, p)
+	}
+	b.ReportMetric(float64(peak), "peak-jobs")
 }

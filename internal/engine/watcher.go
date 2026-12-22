@@ -14,14 +14,17 @@ import (
 
 // WatcherConfig specifies configuration for the directory watcher.
 type WatcherConfig struct {
-	WatchDir       string
-	OutDir         string
-	CheckInterval  time.Duration
-	Aria2cLimit    string
-	Connections    int
+	WatchDir      string
+	OutDir        string
+	CheckInterval time.Duration
+	// Download fetches one link or local .torrent file into dir.
+	Download       func(ctx context.Context, target, dir string) error
 	OnDownloadDone func(file string, target string)
 	OnError        func(file string, err error)
 }
+
+// maxWatchJobs is how many dropped files are handled at once.
+const maxWatchJobs = 3
 
 // StartWatcher periodically scans the watch directory for .torrent, .magnet, or link files and triggers downloads.
 func StartWatcher(ctx context.Context, cfg WatcherConfig) error {
@@ -50,9 +53,10 @@ func StartWatcher(ctx context.Context, cfg WatcherConfig) error {
 
 	var wg sync.WaitGroup
 	var inFlight sync.Map
+	slots := make(chan struct{}, maxWatchJobs)
 	seen := map[string]watchedFile{}
 	scan := func() {
-		scanWatchDir(ctx, cfg, processedDir, failedDir, &inFlight, &wg, seen)
+		scanWatchDir(ctx, cfg, processedDir, failedDir, &inFlight, &wg, slots, seen)
 	}
 
 	scan()
@@ -77,7 +81,7 @@ type watchedFile struct {
 	started bool
 }
 
-func scanWatchDir(ctx context.Context, cfg WatcherConfig, processedDir, failedDir string, inFlight *sync.Map, wg *sync.WaitGroup, seen map[string]watchedFile) error {
+func scanWatchDir(ctx context.Context, cfg WatcherConfig, processedDir, failedDir string, inFlight *sync.Map, wg *sync.WaitGroup, slots chan struct{}, seen map[string]watchedFile) error {
 	entries, err := os.ReadDir(cfg.WatchDir)
 	if err != nil {
 		return err
@@ -120,6 +124,12 @@ func scanWatchDir(ctx context.Context, cfg WatcherConfig, processedDir, failedDi
 		go func(name, filePath string) {
 			defer wg.Done()
 			defer inFlight.Delete(name)
+			select {
+			case slots <- struct{}{}:
+				defer func() { <-slots }()
+			case <-ctx.Done():
+				return
+			}
 			processWatchFile(ctx, cfg, processedDir, failedDir, name, filePath)
 		}(name, filePath)
 	}
@@ -155,16 +165,9 @@ func processWatchFile(ctx context.Context, cfg WatcherConfig, processedDir, fail
 		dest = cfg.WatchDir
 	}
 
-	ariaBin, err := FindAria2c()
-	if err != nil {
-		reportError(fmt.Errorf("aria2c missing: %w", err))
-		quarantine()
-		return
-	}
-
 	var done []string
 	for _, target := range targets {
-		err := downloadWatchTarget(ctx, cfg, ariaBin, dest, target)
+		err := cfg.Download(ctx, target, dest)
 		if err == nil {
 			done = append(done, target)
 			continue
@@ -190,31 +193,6 @@ func processWatchFile(ctx context.Context, cfg WatcherConfig, processedDir, fail
 	if cfg.OnDownloadDone != nil {
 		cfg.OnDownloadDone(name, strings.Join(targets, "\n"))
 	}
-}
-
-func downloadWatchTarget(ctx context.Context, cfg WatcherConfig, ariaBin, dest, target string) error {
-	lower := strings.ToLower(target)
-	if strings.HasPrefix(lower, "magnet:") || strings.HasSuffix(lower, ".torrent") {
-		_, err := BakeTorrentDownload(ctx, TorrentDownloadOptions{
-			Aria2cBin:  ariaBin,
-			Target:     target,
-			OutputDir:  dest,
-			SpeedLimit: cfg.Aria2cLimit,
-		}, BakeHandlers{})
-		return err
-	}
-	conns := cfg.Connections
-	if conns <= 0 {
-		conns = 8
-	}
-	_, err := BakeDirectDownload(ctx, DirectDownloadOptions{
-		Aria2cBin:   ariaBin,
-		URL:         target,
-		OutputDir:   dest,
-		Connections: conns,
-		SpeedLimit:  cfg.Aria2cLimit,
-	}, BakeHandlers{})
-	return err
 }
 
 // dropWatchLinks removes the finished links from a link file, so handling the
