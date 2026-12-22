@@ -147,6 +147,9 @@ func ParseAriaProgressLine(line string) *AriaProgress {
 	}
 }
 
+// autoSaveArg bounds what a killed aria2c loses (Windows, a crash); on a cancel it saves by itself.
+const autoSaveArg = "--auto-save-interval=5"
+
 type DirectDownloadOptions struct {
 	Aria2cBin   string
 	URL         string
@@ -156,39 +159,43 @@ type DirectDownloadOptions struct {
 	SpeedLimit  string
 }
 
-// directArgs builds the shared aria2c argument list for direct and batch downloads.
-func directArgs(outputDir string, connections int, extra ...string) []string {
+// directArgs builds the shared aria2c argument list for downloading files over HTTP.
+// connections is the total, shared by the files that run at the same time.
+func directArgs(outputDir string, connections, files int, extra ...string) []string {
 	c := connections
 	if c < 1 {
 		c = 16
 	}
 	c = min(c, maxAriaConnections)
+	parallel := min(max(files, 1), c)
+	perFile := strconv.Itoa(c / parallel)
 	args := append([]string{"-d", outputDir}, extra...)
 	return append(args,
-		"-x", strconv.Itoa(c),
-		"-s", strconv.Itoa(c),
+		"-x", perFile,
+		"-s", perFile,
 		"-k", "1M",
-		"-j", strconv.Itoa(c),
+		"-j", strconv.Itoa(parallel),
 		"--connect-timeout=6",
 		"--timeout=10",
-		"--max-tries=2",
+		"--max-tries=5",
 		"--retry-wait=1",
+		autoSaveArg,
 		"--summary-interval=1",
 		"--seed-time=0", // the link may turn out to serve a .torrent
 	)
 }
 
 func BakeDirectDownload(ctx context.Context, opts DirectDownloadOptions, handlers BakeHandlers) (string, error) {
-	args := directArgs(opts.OutputDir, opts.Connections)
+	args := directArgs(opts.OutputDir, opts.Connections, 1)
 	if limitSet(opts.SpeedLimit) {
-		args = append(args, fmt.Sprintf("--max-download-limit=%s", opts.SpeedLimit))
+		args = append(args, fmt.Sprintf("--max-overall-download-limit=%s", opts.SpeedLimit))
 	}
 	if opts.Filename != "" {
 		args = append(args, "-o", opts.Filename)
 	}
 	args = append(args, "--", opts.URL)
 
-	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, opts.Filename, handlers)
+	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, opts.Filename, 1, handlers)
 }
 
 type TorrentDownloadOptions struct {
@@ -207,6 +214,7 @@ func BakeTorrentDownload(ctx context.Context, opts TorrentDownloadOptions, handl
 	args := []string{
 		"-d", opts.OutputDir,
 		"--summary-interval=1",
+		autoSaveArg,
 		fmt.Sprintf("--bt-stop-timeout=%d", btStopTimeout),
 		"--dht-entry-point=dht.transmissionbt.com:6881",
 	}
@@ -218,10 +226,10 @@ func BakeTorrentDownload(ctx context.Context, opts TorrentDownloadOptions, handl
 		args = append(args, fmt.Sprintf("--seed-ratio=%s", opts.SeedRatio))
 	}
 	if limitSet(opts.SpeedLimit) {
-		args = append(args, fmt.Sprintf("--max-download-limit=%s", opts.SpeedLimit))
+		args = append(args, fmt.Sprintf("--max-overall-download-limit=%s", opts.SpeedLimit))
 	}
 	args = append(args, "--", EnrichMagnetWithTrackers(opts.Target))
-	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, "", handlers)
+	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, "", 1, handlers)
 }
 
 // limitSet reports whether a speed-limit setting actually limits anything.
@@ -262,7 +270,7 @@ func BakeTorrentSeed(ctx context.Context, opts TorrentSeedOptions, handlers Bake
 		args = append(args, "--bt-tracker="+strings.Join(trackers, ","))
 	}
 	args = append(args, "--", opts.TorrentPath)
-	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, "", handlers)
+	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, "", 1, handlers)
 }
 
 type BatchItem struct {
@@ -288,7 +296,8 @@ func BakeBatchDownload(ctx context.Context, opts BatchDownloadOptions, handlers 
 	defer os.Remove(tmpFile.Name())
 
 	var sb strings.Builder
-	for _, item := range opts.Items {
+	names := uniqueNames(opts.Items)
+	for i, item := range opts.Items {
 		// A line break in remote data would inject aria2c input-file options such as dir= or out=.
 		fields := append([]string{item.URL, item.Filename}, item.Mirrors...)
 		if strings.ContainsAny(strings.Join(append(fields, item.Headers...), ""), "\r\n") {
@@ -299,8 +308,8 @@ func BakeBatchDownload(ctx context.Context, opts BatchDownloadOptions, handlers 
 			uris = strings.Join(item.Mirrors, "\t")
 		}
 		sb.WriteString(fmt.Sprintf("%s\n", uris))
-		if item.Filename != "" {
-			sb.WriteString(fmt.Sprintf("  out=%s\n", item.Filename))
+		if names[i] != "" {
+			sb.WriteString(fmt.Sprintf("  out=%s\n", names[i]))
 		}
 		for _, h := range item.Headers {
 			sb.WriteString(fmt.Sprintf("  header=%s\n", h))
@@ -311,12 +320,85 @@ func BakeBatchDownload(ctx context.Context, opts BatchDownloadOptions, handlers 
 	}
 	tmpFile.Close()
 
-	args := directArgs(opts.OutputDir, opts.Connections, "-i", tmpFile.Name())
+	args := directArgs(opts.OutputDir, opts.Connections, len(opts.Items), "-i", tmpFile.Name())
 	if limitSet(opts.SpeedLimit) {
-		args = append(args, fmt.Sprintf("--max-download-limit=%s", opts.SpeedLimit))
+		args = append(args, fmt.Sprintf("--max-overall-download-limit=%s", opts.SpeedLimit))
 	}
 
-	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, "", handlers)
+	path, err := runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, "", len(opts.Items), handlers)
+	if err == nil && len(opts.Items) > 1 {
+		return opts.OutputDir, nil
+	}
+	return path, err
+}
+
+// uniqueNames returns the file name of every item, numbering repeats: aria2c
+// downloads in parallel and lets two files of one name overwrite each other.
+// Case is ignored, as macOS and Windows do.
+func uniqueNames(items []BatchItem) []string {
+	taken := make(map[string]bool, len(items))
+	for _, item := range items {
+		taken[strings.ToLower(item.Filename)] = true
+	}
+	names := make([]string, len(items))
+	used := make(map[string]bool, len(items))
+	for i, item := range items {
+		name := item.Filename
+		ext := filepath.Ext(name)
+		for n := 2; name != "" && used[strings.ToLower(name)]; n++ {
+			next := fmt.Sprintf("%s (%d)%s", strings.TrimSuffix(item.Filename, ext), n, ext)
+			if !taken[strings.ToLower(next)] {
+				name = next
+			}
+		}
+		used[strings.ToLower(name)] = true
+		names[i] = name
+	}
+	return names
+}
+
+// batchProgress merges the progress of the files of a batch into one value.
+// aria2c reports in rounds: a summary header, one line per running file, a blank line.
+type batchProgress struct {
+	total, done int
+	active      []*AriaProgress
+	fraction    float64
+}
+
+// line takes one output line and returns the new overall progress, or nil when it did not change.
+func (b *batchProgress) line(line string) *BakeProgress {
+	switch {
+	case strings.HasPrefix(line, "*** Download Progress Summary"):
+		b.active = nil
+		return nil
+	case ariaNoticeFileRegex.MatchString(line):
+		b.done++
+		b.active = nil
+	case line == "":
+		if len(b.active) == 0 {
+			return nil
+		}
+	default:
+		if p := ParseAriaProgressLine(line); p != nil {
+			b.active = append(b.active, p)
+		}
+		return nil
+	}
+
+	sum := float64(b.done)
+	p := &BakeProgress{FilesDone: b.done, FilesTotal: b.total}
+	for _, a := range b.active {
+		if a.TotalBytes != nil {
+			sum += min(a.DownloadedBytes / *a.TotalBytes, 1)
+		}
+		p.Speed += a.Speed
+		p.Connections += a.Connections
+	}
+	b.active = nil
+	// A finished file leaves the round, so without this the bar would step back.
+	b.fraction = max(b.fraction, min(sum/float64(b.total), 1))
+	p.Fraction = b.fraction
+	return p
 }
 
 var (
@@ -331,13 +413,16 @@ func runAria2Process(
 	args []string,
 	outputDir string,
 	fallbackFilename string,
+	files int,
 	handlers BakeHandlers,
 ) (string, error) {
 	if err := os.MkdirAll(outputDir, 0o755); err != nil {
 		return "", err
 	}
 
-	cmd := exec.CommandContext(ctx, aria2cBin, args...)
+	// The finished-file notices are matched as text, so no color codes in them.
+	cmd := exec.CommandContext(ctx, aria2cBin, append([]string{"--enable-color=false"}, args...)...)
+	interruptOnCancel(cmd) // killed, aria2c would not save how far it got
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return "", err
@@ -355,9 +440,15 @@ func runAria2Process(
 	}
 	var lastAriaError string
 
+	batch := batchProgress{total: files}
 	scanner := bufio.NewScanner(stdout)
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
+		if files > 1 {
+			if p := batch.line(line); p != nil && handlers.OnProgress != nil {
+				handlers.OnProgress(*p)
+			}
+		}
 		if line == "" {
 			continue
 		}
@@ -366,7 +457,7 @@ func runAria2Process(
 			lastAriaError = errMatch[1]
 		}
 
-		if aria := ParseAriaProgressLine(line); aria != nil {
+		if aria := ParseAriaProgressLine(line); aria != nil && files <= 1 {
 			etaVal := float64(0)
 			if aria.ETA != nil {
 				etaVal = *aria.ETA
@@ -433,6 +524,8 @@ func formatAriaError(code int, rawErr string) string {
 		return "Not enough disk space available."
 	case 19:
 		return "DNS error: failed to resolve server hostname."
+	case 29:
+		return "The server is overloaded or down for maintenance (HTTP 503). Try again later."
 	case 24:
 		return "HTTP authorization failed (HTTP 403 Forbidden)."
 	}

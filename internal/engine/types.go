@@ -11,6 +11,10 @@ type BakeProgress struct {
 	PlaylistTotal   int
 	Connections     int
 	Seeders         *int
+	// For a batch of files: how many are finished, and the overall progress from 0 to 1.
+	FilesDone  int
+	FilesTotal int
+	Fraction   float64
 }
 
 type BakeHandlers struct {

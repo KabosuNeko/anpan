@@ -62,7 +62,7 @@ func TestParseAriaProgressLine(t *testing.T) {
 }
 
 func TestDirectArgsDoesNotOverwrite(t *testing.T) {
-	args := directArgs("/tmp", 0)
+	args := directArgs("/tmp", 0, 1)
 	if !slices.Contains(args, "--seed-time=0") {
 		t.Errorf("a link that serves a torrent would seed forever: %v", args)
 	}
@@ -102,7 +102,7 @@ func TestBatchRejectsLineBreakInjection(t *testing.T) {
 
 func TestAria2cConnectionsStayWithinLimit(t *testing.T) {
 	// aria2c exits with an error for -x above 16.
-	if args := directArgs("/tmp", 32); !slices.Contains(args, "16") || slices.Contains(args, "32") {
+	if args := directArgs("/tmp", 32, 1); !slices.Contains(args, "16") || slices.Contains(args, "32") {
 		t.Errorf("directArgs(32) = %v, want 16 connections", args)
 	}
 	if args := strings.Join(BuildAria2cArgs("aria2c", 32), " "); !strings.Contains(args, "-x 16 ") {

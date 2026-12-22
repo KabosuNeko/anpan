@@ -70,6 +70,17 @@ func cookieArgs(browser string) []string {
 	return []string{"--cookies-from-browser", browser}
 }
 
+// interruptOnCancel lets cmd clean up when its context is cancelled; WaitDelay kills it if it hangs.
+func interruptOnCancel(cmd *exec.Cmd) {
+	cmd.Cancel = func() error {
+		if err := cmd.Process.Signal(os.Interrupt); err != nil {
+			return cmd.Process.Kill() // Windows has no SIGINT for child processes.
+		}
+		return nil
+	}
+	cmd.WaitDelay = 5 * time.Second
+}
+
 func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers) (string, error) {
 	var outputTemplate string
 	if opts.IsPlaylist {
@@ -164,14 +175,7 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 	}
 
 	cmd := exec.CommandContext(ctx, opts.YtdlpBin, args...)
-	// Interrupt instead of kill so yt-dlp stops its aria2c/ffmpeg children; WaitDelay kills it if it hangs.
-	cmd.Cancel = func() error {
-		if err := cmd.Process.Signal(os.Interrupt); err != nil {
-			return cmd.Process.Kill() // Windows has no SIGINT for child processes.
-		}
-		return nil
-	}
-	cmd.WaitDelay = 5 * time.Second
+	interruptOnCancel(cmd) // yt-dlp then stops its aria2c/ffmpeg children
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return "", err

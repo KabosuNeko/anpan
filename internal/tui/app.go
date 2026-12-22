@@ -511,6 +511,10 @@ func (m *Model) cleanupProbeCache() {
 
 func (m Model) startBake() tea.Cmd {
 	return m.asOp(func() tea.Msg {
+		// On quit the process must outlive the download, which saves or cleans up its files.
+		m.background.Add(1)
+		defer m.background.Done()
+
 		outDir := m.chosenDest
 		if outDir == "" {
 			outDir = m.outputDir()
@@ -2115,9 +2119,11 @@ func (m Model) View() tea.View {
 		if m.processing {
 			spin := m.spinner.View() + " " + styleDim.Render("processing / merging…")
 			content = lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(spin)
-		} else if m.bakingProgress.DownloadedBytes > 0 || m.bakingProgress.TotalBytes != nil {
+		} else if m.bakingProgress.DownloadedBytes > 0 || m.bakingProgress.TotalBytes != nil || m.bakingProgress.FilesTotal > 0 {
 			var partTag string
-			if m.bakingProgress.PlaylistItem > 0 && m.bakingProgress.PlaylistTotal > 0 {
+			if m.bakingProgress.FilesTotal > 0 {
+				partTag = fmt.Sprintf("[%d/%d files] ", m.bakingProgress.FilesDone, m.bakingProgress.FilesTotal)
+			} else if m.bakingProgress.PlaylistItem > 0 && m.bakingProgress.PlaylistTotal > 0 {
 				partTag = fmt.Sprintf("[%d/%d] ", m.bakingProgress.PlaylistItem, m.bakingProgress.PlaylistTotal)
 			} else if m.bakingProgress.TotalParts > 1 {
 				partTag = fmt.Sprintf("[%d/%d] ", m.bakingProgress.Part+1, m.bakingProgress.TotalParts)
@@ -2130,8 +2136,11 @@ func (m Model) View() tea.View {
 				extraConn = fmt.Sprintf("  · aria2c (%d)", m.config.Connections)
 			}
 
-			if m.bakingProgress.TotalBytes != nil && *m.bakingProgress.TotalBytes > 0 {
-				pct := m.bakingProgress.DownloadedBytes / *m.bakingProgress.TotalBytes
+			if m.bakingProgress.FilesTotal > 0 || (m.bakingProgress.TotalBytes != nil && *m.bakingProgress.TotalBytes > 0) {
+				pct := m.bakingProgress.Fraction
+				if m.bakingProgress.FilesTotal == 0 {
+					pct = m.bakingProgress.DownloadedBytes / *m.bakingProgress.TotalBytes
+				}
 				bar := RenderCrustBar(pct, min(40, panelWidth-10))
 				barCentered := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(bar)
 

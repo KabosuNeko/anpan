@@ -3,6 +3,7 @@
 package engine
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -39,5 +40,38 @@ func TestAriaTargetIsNeverAnOption(t *testing.T) {
 		if !strings.HasSuffix(string(args), "\n--\n"+target+"\n") {
 			t.Errorf("%s: target not passed after --: %q", name, args)
 		}
+	}
+}
+
+func TestSpeedLimitIsOverall(t *testing.T) {
+	dir := t.TempDir()
+	fake := filepath.Join(dir, "aria2c")
+	if err := os.WriteFile(fake, []byte("#!/bin/sh\nprintf '%s\\n' \"$@\" > '"+dir+"/args'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	opts := BatchDownloadOptions{Aria2cBin: fake, Items: []BatchItem{{URL: "https://x/a"}, {URL: "https://x/b"}}, OutputDir: dir, SpeedLimit: "1M"}
+	if _, err := BakeBatchDownload(t.Context(), opts, BakeHandlers{}); err != nil {
+		t.Fatal(err)
+	}
+	args, _ := os.ReadFile(filepath.Join(dir, "args"))
+	if !strings.Contains(string(args), "\n--max-overall-download-limit=1M\n") {
+		t.Errorf("the limit must cover all files together, got %q", args)
+	}
+}
+
+func TestCancelInterruptsAria2c(t *testing.T) {
+	dir := t.TempDir()
+	fake := filepath.Join(dir, "aria2c")
+	script := "#!/bin/sh\ntrap 'echo > \"" + dir + "/saved\"; exit 7' INT\necho '[#2089b0 1MiB/10MiB(10%) CN:1 DL:1MiB]'\nwhile :; do sleep 0.1; done\n"
+	if err := os.WriteFile(fake, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	if _, err := BakeDirectDownload(ctx, DirectDownloadOptions{Aria2cBin: fake, URL: "https://x/a", OutputDir: dir}, cancelOnProgress(cancel)); err == nil {
+		t.Fatal("expected cancellation error")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "saved")); err != nil {
+		t.Error("aria2c must get SIGINT on cancel, or it does not save how far it got")
 	}
 }

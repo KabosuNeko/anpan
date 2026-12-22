@@ -959,3 +959,13 @@ func TestSeedStatsLeavesOutEmptyParts(t *testing.T) {
 		t.Errorf("seedStats = %q", got)
 	}
 }
+
+func TestBatchDownloadShowsFileCount(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	m := NewModel("test", "", "")
+	m.stage = StageBaking
+	m.bakingProgress = engine.BakeProgress{FilesDone: 7, FilesTotal: 20, Fraction: 0.4}
+	if out := m.View().Content; !strings.Contains(out, "[7/20 files]") || !strings.Contains(out, "40%") {
+		t.Errorf("batch progress not shown:\n%s", out)
+	}
+}
