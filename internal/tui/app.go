@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -170,6 +171,9 @@ type seedProgressMsg engine.BakeProgress
 
 type bakeProcessingMsg struct{}
 
+// bakeSeedingMsg reports a downloaded torrent that is seeding up to the configured ratio.
+type bakeSeedingMsg engine.BakeProgress
+
 type updateCheckMsg struct {
 	latestVersion string
 }
@@ -240,7 +244,8 @@ type Model struct {
 	selectedArchiveFiles []engine.ArchiveFile
 	portions             []engine.Portion
 	selectedPortion      int
-	promptChoice         int // 0: download/full, 1: cancel/single
+	picked               map[int]bool // rows marked with space in a list of files
+	promptChoice         int          // 0: download/full, 1: cancel/single
 
 	// Dest stage
 	destIndex       int
@@ -253,6 +258,7 @@ type Model struct {
 	// Baking stage
 	bakingProgress engine.BakeProgress
 	processing     bool
+	postSeeding    bool // the torrent is complete and still uploading
 
 	// Settings stage
 	settingsTab   int
@@ -329,7 +335,7 @@ func NewModel(version, initialURL, initialOutDir string) Model {
 	bi := textinput.New()
 	bi.Prompt = ""
 	bi.Placeholder = "Search or paste a magnet link…"
-	bi.CharLimit = 256
+	bi.CharLimit = ti.CharLimit // a magnet with many trackers is long
 
 	si := textinput.New()
 	si.Prompt = ""
@@ -423,6 +429,16 @@ func (m Model) startInspect(raw string) tea.Cmd {
 	})
 }
 
+// beginInspect starts work on what the user entered.
+func (m *Model) beginInspect(val string) tea.Cmd {
+	system.AddToHistory(val)
+	m.history = system.LoadHistory()
+	m.historyPos = -1
+	m.stage = StageProbing
+	m.statusText = "probing target…"
+	return tea.Batch(m.spinner.Tick, m.startInspect(val))
+}
+
 // asOp tags the message cmd returns with the current operation.
 func (m Model) asOp(cmd tea.Cmd) tea.Cmd {
 	return func() tea.Msg { return opMsg{seq: m.opSeq, msg: cmd()} }
@@ -445,6 +461,7 @@ func (m *Model) setTarget(t *core.TargetInspection) {
 	m.selectedArchiveFiles = nil
 	m.portions = nil
 	m.selectedPortion = 0
+	m.picked = nil
 	m.destTargetTitle, m.destTargetSub = "", ""
 }
 
@@ -513,6 +530,9 @@ func (m Model) startBake() tea.Cmd {
 			},
 			OnProcessing: func() {
 				m.sendOp(bakeProcessingMsg{})
+			},
+			OnSeedProgress: func(p engine.BakeProgress) {
+				m.sendOp(bakeSeedingMsg(p))
 			},
 		}
 
@@ -594,6 +614,7 @@ func (m Model) selectedTorrent() (engine.TorrentSearchResult, bool) {
 // beginTorrentDownload targets r and either prompts for a save folder or bakes
 // straight into the configured output directory.
 func (m *Model) beginTorrentDownload(r engine.TorrentSearchResult, forceDest bool) tea.Cmd {
+	m.urlInput.Reset() // an older link, not the one to retry
 	m.setTarget(&core.TargetInspection{
 		Type:   core.TargetTorrent,
 		Target: r.Magnet,
@@ -620,6 +641,7 @@ func (m *Model) bakeInto(dest string, parts int) tea.Cmd {
 	m.chosenDest = dest
 	m.stage = StageBaking
 	m.processing = false
+	m.postSeeding = false
 	m.bakingProgress = engine.BakeProgress{TotalParts: parts}
 	return m.startBake()
 }
@@ -830,6 +852,30 @@ func (m *Model) startSeedingProcess(torrentPath, dataDir string) tea.Cmd {
 	}
 }
 
+// pickable reports whether the open list holds files, of which several can be chosen.
+func (m Model) pickable() bool {
+	return m.target != nil && m.target.Type == core.TargetArchive
+}
+
+// togglePick marks the row under the cursor and moves on; the first row, "all files", clears the marks.
+func (m *Model) togglePick() {
+	if m.selectedPortion == 0 {
+		m.picked = nil
+		return
+	}
+	picked := maps.Clone(m.picked)
+	if picked == nil {
+		picked = map[int]bool{}
+	}
+	if picked[m.selectedPortion] {
+		delete(picked, m.selectedPortion)
+	} else {
+		picked[m.selectedPortion] = true
+	}
+	m.picked = picked
+	m.selectedPortion = min(m.selectedPortion+1, len(m.portions)-1)
+}
+
 // updateKey handles key presses; handled is false when the key should reach the focused text input.
 func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) {
 	switch msg.String() {
@@ -923,6 +969,13 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		if m.stage == StageProbing || m.stage == StageBaking {
 			m.cancelCtx()
 			m.ctx, m.cancelCtx = context.WithCancel(context.Background())
+			if m.stage == StageBaking && m.postSeeding {
+				m.opSeq++
+				m.stage = StageBaked
+				m.FailedItems = 0
+				m.FinalPath = m.chosenDest
+				return m, nil, true
+			}
 			if m.ExitWhenDone && m.stage == StageBaking {
 				// The cancelled download reports back once its partial files
 				// are gone; that result moves the batch to its next item.
@@ -1122,6 +1175,10 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		}
 
 	case "pgdown", "ctrl+d":
+		if m.stage == StageSelecting {
+			m.selectedPortion = max(min(m.selectedPortion+10, len(m.portions)-1), 0)
+			return m, nil, true
+		}
 		if m.stage == StageSearch && m.browseRegion == "content" {
 			results := m.getFilteredBrowseResults()
 			m.browseCursor += 10
@@ -1135,6 +1192,10 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		}
 
 	case "pgup", "ctrl+u":
+		if m.stage == StageSelecting {
+			m.selectedPortion = max(m.selectedPortion-10, 0)
+			return m, nil, true
+		}
 		if m.stage == StageSearch && m.browseRegion == "content" {
 			m.browseCursor -= 10
 			if m.browseCursor < 0 {
@@ -1144,12 +1205,20 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		}
 
 	case "home":
+		if m.stage == StageSelecting {
+			m.selectedPortion = 0
+			return m, nil, true
+		}
 		if m.stage == StageSearch && m.browseRegion == "content" {
 			m.browseCursor = 0
 			return m, nil, true
 		}
 
 	case "end":
+		if m.stage == StageSelecting {
+			m.selectedPortion = max(len(m.portions)-1, 0)
+			return m, nil, true
+		}
 		if m.stage == StageSearch && m.browseRegion == "content" {
 			results := m.getFilteredBrowseResults()
 			if len(results) > 0 {
@@ -1170,6 +1239,12 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		case StageSearch:
 			if m.browseRegion == "search" {
 				q := strings.TrimSpace(m.browseInput.Value())
+				if strings.HasPrefix(strings.ToLower(q), "magnet:?") || engine.IsInfoHash(q) {
+					m.browseInput.Reset()
+					m.browseInput.Blur()
+					m.urlInput.SetValue(q)
+					return m, m.beginInspect(q), true
+				}
 				if q != "" {
 					if len(m.searchHistory) == 0 || m.searchHistory[0] != q {
 						m.searchHistory = append([]string{q}, m.searchHistory...)
@@ -1232,12 +1307,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			if val == "" {
 				return m, nil, true
 			}
-			system.AddToHistory(val)
-			m.history = system.LoadHistory()
-			m.historyPos = -1
-			m.stage = StageProbing
-			m.statusText = "probing target…"
-			return m, tea.Batch(m.spinner.Tick, m.startInspect(val)), true
+			return m, m.beginInspect(val), true
 
 		case StageDirectPrompt:
 			if m.promptChoice == 0 {
@@ -1290,6 +1360,14 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 					// Download single file
 					m.selectedArchiveFiles = []engine.ArchiveFile{m.archivePost.Files[m.selectedPortion-1]}
 				}
+				if len(m.picked) > 0 {
+					m.selectedArchiveFiles = nil
+					for i, f := range m.archivePost.Files {
+						if m.picked[i+1] {
+							m.selectedArchiveFiles = append(m.selectedArchiveFiles, f)
+						}
+					}
+				}
 				if m.config.AskSaveDir && m.initialOutDir == "" {
 					m.promptDest(m.archivePost.Title, fmt.Sprintf("Archive batch (%d items)", len(m.selectedArchiveFiles)))
 					return m, nil, true
@@ -1322,9 +1400,17 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 				}
 				return m, m.bakeInto(opt.Path, 1), true
 			}
-		case StageBaked, StageError:
+		case StageBaked:
 			m.stage = StageInput
 			m.urlInput.Reset()
+			m.urlInput.Focus()
+			return m, nil, true
+
+		case StageError:
+			m.stage = StageInput
+			if m.urlInput.Value() == "" && m.target != nil && m.target.Type == core.TargetTorrent {
+				m.urlInput.SetValue(m.target.Target) // it came from the search
+			}
 			m.urlInput.Focus()
 			return m, nil, true
 		}
@@ -1434,6 +1520,10 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		}
 
 	case "right", "l", " ", "space":
+		if m.stage == StageSelecting && msg.Key().Code == tea.KeySpace && m.pickable() {
+			m.togglePick()
+			return m, nil, true
+		}
 		if m.stage == StageSearch && m.browseRegion != "search" {
 			if m.browseRegion == "sidebar" {
 				m.browseRegion = "content"
@@ -1515,6 +1605,11 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case bakeProcessingMsg:
 		m.processing = true
+		return m, nil
+
+	case bakeSeedingMsg:
+		m.postSeeding = true
+		m.bakingProgress = engine.BakeProgress(msg)
 		return m, nil
 
 	case inspectMsg:
@@ -2004,15 +2099,37 @@ func (m Model) View() tea.View {
 			info += "\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(m.probeHint))
 		}
 
+		// 8 lines: the card border, the footer and the blank lines between the blocks.
+		rows := max(vHeight-lipgloss.Height(headerBlock)-lipgloss.Height(info)-8, 3)
+		first := max(min(m.selectedPortion-rows/2, len(m.portions)-rows), 0)
 		var items []string
-		for i, p := range m.portions {
+		for i := first; i < min(first+rows, len(m.portions)); i++ {
+			label := m.portions[i].Label
+			if m.pickable() && i > 0 {
+				mark := "[ ] "
+				if m.picked[i] {
+					mark = "[x] "
+				}
+				label = mark + label
+			}
+			label = units.Truncate(label, max(panelWidth, 30)-8)
 			if i == m.selectedPortion {
-				items = append(items, styleDim.Render("❯ ")+styleRegular.Render(p.Label))
+				items = append(items, styleDim.Render("❯ ")+styleRegular.Render(label))
 			} else {
-				items = append(items, "  "+styleDim.Render(p.Label))
+				items = append(items, "  "+styleDim.Render(label))
 			}
 		}
-		card := RenderBunCard("format", panelWidth, strings.Join(items, "\n"))
+		title = "format"
+		if m.pickable() {
+			title = "files"
+		}
+		if len(m.portions) > rows {
+			title += fmt.Sprintf(" · %d/%d", m.selectedPortion+1, len(m.portions))
+		}
+		if len(m.picked) > 0 {
+			title += fmt.Sprintf(" · %d chosen", len(m.picked))
+		}
+		card := RenderBunCard(title, panelWidth, strings.Join(items, "\n"))
 		stageBlock = fmt.Sprintf("%s\n\n%s", info, card)
 
 	case StageDest:
@@ -2031,7 +2148,9 @@ func (m Model) View() tea.View {
 		header := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render(units.Truncate(title, panelWidth)))
 
 		var content string
-		if m.processing {
+		if m.postSeeding {
+			content = lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render("downloaded, now seeding") + "\n" + styleSuccess.Render(seedStats(m.bakingProgress)))
+		} else if m.processing {
 			spin := m.spinner.View() + " " + styleDim.Render("processing / merging…")
 			content = lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(spin)
 		} else if m.bakingProgress.DownloadedBytes > 0 || m.bakingProgress.TotalBytes != nil || m.bakingProgress.FilesTotal > 0 {
@@ -2121,6 +2240,12 @@ func (m Model) View() tea.View {
 	}
 
 	hints := stageHints[m.stage]
+	if m.stage == StageBaking && m.postSeeding {
+		hints = [][2]string{{"esc", "stop seeding"}, {"^c", "quit"}}
+	}
+	if m.stage == StageSelecting && m.pickable() {
+		hints = [][2]string{{"↑↓", "move"}, {"space", "choose"}, {"↵", "download"}, {"esc", "back"}, {"^c", "quit"}}
+	}
 	if m.stage == StageInput && panelWidth < 70 {
 		hints = [][2]string{
 			{"↵", "bake"},

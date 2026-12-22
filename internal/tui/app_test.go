@@ -2,10 +2,12 @@ package tui
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/KabosuNeko/anpan/internal/core"
 	"github.com/KabosuNeko/anpan/internal/engine"
 	"github.com/KabosuNeko/anpan/internal/system"
@@ -967,5 +969,108 @@ func TestBatchDownloadShowsFileCount(t *testing.T) {
 	m.bakingProgress = engine.BakeProgress{FilesDone: 7, FilesTotal: 20, Fraction: 0.4}
 	if out := m.View().Content; !strings.Contains(out, "[7/20 files]") || !strings.Contains(out, "40%") {
 		t.Errorf("batch progress not shown:\n%s", out)
+	}
+}
+
+func press(t *testing.T, m Model, keys ...tea.KeyPressMsg) Model {
+	t.Helper()
+	for _, k := range keys {
+		next, _ := m.Update(k)
+		m = next.(Model)
+	}
+	return m
+}
+
+func galleryModel(t *testing.T, files int) Model {
+	t.Helper()
+	t.Setenv("HOME", t.TempDir())
+	m := NewModel("test", "", "")
+	m.width, m.height = 80, 40
+	m.config.AskSaveDir = false
+	post := &engine.ArchivePost{Title: "post"}
+	for i := range files {
+		post.Files = append(post.Files, engine.ArchiveFile{Name: fmt.Sprintf("file-%d-%s.jpg", i+1, strings.Repeat("x", 90))})
+	}
+	next, _ := m.Update(inspectMsg{target: &core.TargetInspection{Type: core.TargetArchive, ArchivePost: post}})
+	return next.(Model)
+}
+
+func TestLongFileListFollowsTheCursor(t *testing.T) {
+	m := galleryModel(t, 200)
+	for _, height := range []int{24, 40} {
+		m.height = height
+		for _, at := range []int{0, 1, 100, 200} {
+			m.selectedPortion = at
+			out := m.View().Content
+			if got := lipgloss.Height(out); got > height {
+				t.Errorf("cursor %d: the view has %d lines on a screen of %d", at, got, height)
+			}
+			if !strings.Contains(out, "❯") || (at > 0 && !strings.Contains(out, fmt.Sprintf("file-%d-", at))) {
+				t.Errorf("height %d: row %d is not on the screen", height, at)
+			}
+		}
+	}
+	m = press(t, m, tea.KeyPressMsg{Code: tea.KeyHome}, tea.KeyPressMsg{Code: tea.KeyPgDown})
+	if m.selectedPortion != 10 {
+		t.Errorf("page down moved to %d, want 10", m.selectedPortion)
+	}
+}
+
+func TestChooseSeveralFiles(t *testing.T) {
+	space, down, enter := tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}, tea.KeyPressMsg{Code: tea.KeyDown}, tea.KeyPressMsg{Code: tea.KeyEnter}
+	m := press(t, galleryModel(t, 5), down, space, down, space, space, tea.KeyPressMsg{Code: tea.KeyUp}, space)
+	if !strings.Contains(m.View().Content, "2 chosen") {
+		t.Error("the number of chosen files is not shown")
+	}
+	m = press(t, m, enter)
+	var got []string
+	for _, f := range m.selectedArchiveFiles {
+		got = append(got, f.Name[:6])
+	}
+	if want := []string{"file-1", "file-3"}; !slices.Equal(got, want) {
+		t.Errorf("chose %v, want %v", got, want)
+	}
+}
+
+func TestSeedingAfterDownloadIsShownAndStops(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	m := NewModel("test", "", "")
+	m.stage, m.chosenDest = StageBaking, "/dl"
+	next, _ := m.Update(opMsg{seq: m.opSeq, msg: bakeSeedingMsg{DownloadedBytes: 5 << 20, Connections: 3}})
+	m = next.(Model)
+	if out := m.View().Content; !strings.Contains(out, "now seeding") || !strings.Contains(out, "stop seeding") {
+		t.Errorf("seeding is not shown:\n%s", out)
+	}
+	m = press(t, m, tea.KeyPressMsg{Code: tea.KeyEscape})
+	if m.stage != StageBaked || m.FinalPath != "/dl" {
+		t.Errorf("stage %s, path %q: a complete download must stay complete", m.stage, m.FinalPath)
+	}
+}
+
+func TestMagnetInSearchBoxStarts(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	m := NewModel("test", "", "")
+	m.stage, m.browseRegion = StageSearch, "search"
+	magnet := "magnet:?xt=urn:btih:d540fc48eb12f2833163eed6421d449dd8f1ce1f&dn=" + strings.Repeat("x", 1000)
+	m.browseInput.SetValue(magnet)
+	if m = press(t, m, tea.KeyPressMsg{Code: tea.KeyEnter}); m.stage != StageProbing || m.urlInput.Value() != magnet {
+		t.Errorf("stage %s, input of %d characters; want the whole magnet to be opened, not searched for", m.stage, len(m.urlInput.Value()))
+	}
+}
+
+func TestRetryKeepsTheLink(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	enter := tea.KeyPressMsg{Code: tea.KeyEnter}
+	m := NewModel("test", "", "")
+	m.urlInput.SetValue("https://x/a")
+	m.stage = StageError
+	if got := press(t, m, enter).urlInput.Value(); got != "https://x/a" {
+		t.Errorf("typed link became %q", got)
+	}
+	m.config.AskSaveDir = true
+	m.beginTorrentDownload(engine.TorrentSearchResult{Title: "b", Magnet: "magnet:?xt=b"}, false)
+	m.stage = StageError
+	if got := press(t, m, enter).urlInput.Value(); got != "magnet:?xt=b" {
+		t.Errorf("link from the search became %q", got)
 	}
 }
