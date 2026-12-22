@@ -39,6 +39,8 @@ Examples:
   anpan -i list.txt
   anpan url1 url2 url3
   anpan                 (prompts for input)`,
+		// Without this cobra takes a link for an unknown subcommand.
+		Args: cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			defer system.WaitNotifications()
 			var targets []string
