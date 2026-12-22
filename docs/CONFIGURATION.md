@@ -63,6 +63,16 @@ Opened with `i` or `Space` on any search result:
 
 ---
 
+### Running Download (`StageBaking`)
+| Key | Action |
+| :--- | :--- |
+| `a`, or paste | Add links to the queue (several at once, separated by spaces or lines) |
+| `Esc` | Cancel this download, or stop seeding; the next link in the queue starts |
+
+Queued links run one after another into the folder of the first download, in the `preferQuality` of the settings (`ask` means the best). The queue is gone when anpan quits.
+
+---
+
 ### Destination Folder Picker (`StageDest`)
 | Key | Action |
 | :--- | :--- |

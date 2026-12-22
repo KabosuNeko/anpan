@@ -97,6 +97,7 @@ Any of yt-dlp's 1,800+ sites: every resolution with its size, or audio only as o
 - **Playlists**: the whole list or the one track; a cancel keeps every finished item.
 - **Watch a folder**: `anpan watch` downloads each `.torrent`, `.magnet` or link file dropped into it.
 - **Batch**: `anpan -i links.txt` takes one link per line.
+- **Queue**: press <kbd>A</kbd> or paste while a download runs, and the new links follow it into the same folder.
 - **Updates itself**: `anpan update`; yt-dlp is fetched on first use and updated weekly.
 
 ## Install
