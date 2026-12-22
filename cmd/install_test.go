@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -49,7 +50,9 @@ func TestInstallersVerifyChecksum(t *testing.T) {
 				cmd = exec.Command("powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
 					"function Invoke-WebRequest { param($Uri, $OutFile, [switch]$UseBasicParsing) Copy-Item (Join-Path $env:FROM ($Uri -split '/')[-1]) $OutFile }; "+
 						"Invoke-Expression (Get-Content -Raw -Encoding UTF8 ../install.ps1)")
-				cmd.Env = append(os.Environ(), "FROM="+dir, "LOCALAPPDATA="+dir)
+				// CI starts the tests from PowerShell 7, whose module path hides the modules of this older one.
+				env := slices.DeleteFunc(os.Environ(), func(v string) bool { return strings.HasPrefix(strings.ToLower(v), "psmodulepath=") })
+				cmd.Env = append(env, "FROM="+dir, "LOCALAPPDATA="+dir)
 			} else {
 				write("curl", []byte("#!/bin/sh\ncp \"$FROM/${2##*/}\" \"$4\"\n"), 0o755)
 				cmd = exec.Command("bash", "../install.sh")
