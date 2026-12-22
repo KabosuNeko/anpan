@@ -35,7 +35,7 @@ The torrent search interface utilizes 100% of the terminal viewport with respons
 | `↑` / `↓` or `Ctrl+K` / `Ctrl+J` | Results / Sidebar | Move item cursor |
 | `←` / `→` (`h` / `l`) | Any | Switch focus between Sidebar, Search input, and Results |
 | `Tab` / `Shift + Tab` | Any | Cycle focus between UI regions |
-| `/` | Any | Instantly focus search input field |
+| `/` | Any | Instantly focus search input field (a magnet or info hash entered there is opened) |
 | `Enter` (`↵`) or `d` | Results | Download selected torrent using default settings |
 | `D` (Shift + D) | Results | Choose custom destination folder before downloading |
 | `i` or `Space` | Results | Toggle full Inspector detail view for the selected release |
@@ -60,6 +60,17 @@ Opened with `i` or `Space` on any search result:
 | `D` (Shift + D) | Pick custom destination folder for this download |
 | `y` | Copy full magnet URI to clipboard |
 | `Esc` or `i` | Close inspector and return to search results table |
+
+---
+
+### Format and File List (`StageSelecting`)
+| Key | Action |
+| :--- | :--- |
+| `↑` / `↓` | Move the cursor |
+| `PgUp` / `PgDn`, `Home` / `End` | Jump by 10 rows, or to the first / last row |
+| `Space` | Mark a file; `Enter` then downloads all marked files (file lists only) |
+| `Enter` (`↵`) | Download the marked files, or the row under the cursor |
+| `Esc` | Go back |
 
 ---
 

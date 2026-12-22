@@ -335,7 +335,7 @@ func NewModel(version, initialURL, initialOutDir string) Model {
 	bi := textinput.New()
 	bi.Prompt = ""
 	bi.Placeholder = "Search or paste a magnet link…"
-	bi.CharLimit = 256
+	bi.CharLimit = ti.CharLimit // a magnet with many trackers is long
 
 	si := textinput.New()
 	si.Prompt = ""
