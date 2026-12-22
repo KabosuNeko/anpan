@@ -2,6 +2,9 @@ package engine
 
 import (
 	"context"
+	"io"
+	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -42,5 +45,27 @@ func TestProbePixivPostLive(t *testing.T) {
 	}
 	if post.Service != "pixiv" {
 		t.Errorf("expected service pixiv, got %s", post.Service)
+	}
+}
+
+type fakePixiv map[string]string // path to answer
+
+func (f fakePixiv) RoundTrip(r *http.Request) (*http.Response, error) {
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(f[r.URL.Path]))}, nil
+}
+
+func TestPixivAnimationGetsAllFrames(t *testing.T) {
+	old := http.DefaultTransport
+	defer func() { http.DefaultTransport = old }()
+	http.DefaultTransport = fakePixiv{
+		"/ajax/illust/7":             `{"body":{"title":"dance","userName":"a","illustType":2,"pageCount":1,"urls":{"original":"https://i.pximg.net/7_ugoira0.jpg"}}}`,
+		"/ajax/illust/7/ugoira_meta": `{"body":{"originalSrc":"https://i.pximg.net/7.zip","frames":[{"file":"000000.jpg","delay":125},{"file":"000001.jpg","delay":60}]}}`,
+	}
+	post, err := ProbePixivPost(t.Context(), "https://www.pixiv.net/artworks/7")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(post.Files) != 1 || post.Files[0].URL != "https://i.pximg.net/7.zip" || len(post.Files[0].Frames) != 2 || post.Files[0].Frames[1].DelayMs != 60 {
+		t.Errorf("files = %+v, want the zip with both frames", post.Files)
 	}
 }

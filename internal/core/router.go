@@ -269,6 +269,9 @@ func InspectTarget(ctx context.Context, rawInput string) (*TargetInspection, err
 				Filename: cloudFile.Filename,
 			}, nil
 		}
+		if errors.Is(err, engine.ErrMediafire) {
+			return nil, err
+		}
 	}
 
 	u, err := url.Parse(cleanURL)
@@ -335,7 +338,7 @@ func InspectTarget(ctx context.Context, rawInput string) (*TargetInspection, err
 				if (isAttachment || isBinary) && (dispositionFilename != "" || (isImage && strings.HasPrefix(contentType, "image/")) || (size != nil && *size > 1_000_000)) {
 					filename := dispositionFilename
 					if filename == "" {
-						filename = extractFilenameFromURL(cleanURL)
+						filename = extractFilenameFromURL(resp.Request.URL.String()) // the end of any redirects
 					}
 					return &TargetInspection{
 						Type:     TargetDirect,

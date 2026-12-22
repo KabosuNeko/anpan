@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"mime"
@@ -108,6 +109,9 @@ func ProbePixeldrainList(ctx context.Context, rawURL string) (*ArchivePost, erro
 	}, nil
 }
 
+// ErrMediafire marks a MediaFire link that gave no file. yt-dlp does not know the site, so there is nothing else to try.
+var ErrMediafire = errors.New("could not get the file from mediafire")
+
 func ProbeCloudHost(ctx context.Context, rawURL string) (*CloudDirectFile, error) {
 	trimmed := strings.TrimSpace(rawURL)
 	reqCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
@@ -192,29 +196,33 @@ func ProbeCloudHost(ctx context.Context, rawURL string) (*CloudDirectFile, error
 	}
 
 	if mediafireRegex.MatchString(trimmed) {
-		req, _ := http.NewRequestWithContext(reqCtx, "GET", trimmed, nil)
-		if req != nil {
-			req.Header.Set("User-Agent", browserUserAgent)
-			if resp, err := client.Do(req); err == nil {
-				defer resp.Body.Close()
-				data, _ := io.ReadAll(io.LimitReader(resp.Body, 256*1024))
-				html := string(data)
-				if m := mediafireLinkRegex.FindStringSubmatch(html); len(m) > 1 {
-					directLink := m[1]
-					filename := "mediafire_file"
-					if u, err := url.Parse(directLink); err == nil {
-						parts := strings.Split(u.Path, "/")
-						if len(parts) > 0 && parts[len(parts)-1] != "" {
-							filename = SanitizeFilename(parts[len(parts)-1])
-						}
-					}
-					return &CloudDirectFile{
-						URL:      directLink,
-						Filename: filename,
-					}, nil
-				}
+		req, err := http.NewRequestWithContext(reqCtx, "GET", trimmed, nil)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %w", ErrMediafire, err)
+		}
+		req.Header.Set("User-Agent", browserUserAgent)
+		resp, err := client.Do(req)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %w", ErrMediafire, err)
+		}
+		defer resp.Body.Close()
+		data, _ := io.ReadAll(io.LimitReader(resp.Body, 256*1024))
+		m := mediafireLinkRegex.FindStringSubmatch(string(data))
+		if m == nil {
+			return nil, fmt.Errorf("%w: no download link on the page (removed, private or asking for a captcha)", ErrMediafire)
+		}
+		directLink := m[1]
+		filename := "mediafire_file"
+		if u, err := url.Parse(directLink); err == nil {
+			parts := strings.Split(u.Path, "/")
+			if len(parts) > 0 && parts[len(parts)-1] != "" {
+				filename = SanitizeFilename(parts[len(parts)-1])
 			}
 		}
+		return &CloudDirectFile{
+			URL:      directLink,
+			Filename: filename,
+		}, nil
 	}
 
 	return nil, fmt.Errorf("unsupported cloud host")

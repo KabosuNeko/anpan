@@ -109,7 +109,7 @@ func TestInspectTargetDirectFilename(t *testing.T) {
 type fakeWeb string // the content type it answers with
 
 func (f fakeWeb) RoundTrip(r *http.Request) (*http.Response, error) {
-	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"Content-Type": {string(f)}}, Body: http.NoBody}, nil
+	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"Content-Type": {string(f)}}, Body: http.NoBody, Request: r}, nil
 }
 
 func TestDirectLinksOnKnownSites(t *testing.T) {
@@ -123,7 +123,6 @@ func TestDirectLinksOnKnownSites(t *testing.T) {
 		{"https://i.imgur.com/AbCdE.png", "image/png", TargetDirect},
 		{"https://i.imgur.com/AbCdE.png", "text/html", TargetVideo},
 		{"https://en.wikipedia.org/wiki/File:Cat.jpg", "text/html", TargetVideo},
-		{"https://www.mediafire.com/file/abc/x.zip", "text/html", TargetVideo},
 		{"https://www.youtube.com/watch?v=abc", "video/mp4", TargetVideo},
 	} {
 		http.DefaultTransport = fakeWeb(tc.contentType)
@@ -131,5 +130,31 @@ func TestDirectLinksOnKnownSites(t *testing.T) {
 		if err != nil || got.Type != tc.want {
 			t.Errorf("%s (%s): got %+v, %v; want %s", tc.url, tc.contentType, got, err, tc.want)
 		}
+	}
+}
+
+func TestRedirectedLinkUsesFinalName(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/r/abc" {
+			http.Redirect(w, r, "/files/real-name.dat", http.StatusFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Length", "3000000")
+	}))
+	defer srv.Close()
+	res, err := InspectTarget(t.Context(), srv.URL+"/r/abc")
+	if err != nil || res.Type != TargetDirect || res.Filename != "real-name.dat" {
+		t.Errorf("got %+v, %v; want real-name.dat", res, err)
+	}
+}
+
+func TestMediafireErrorIsShown(t *testing.T) {
+	old := http.DefaultTransport
+	defer func() { http.DefaultTransport = old }()
+	http.DefaultTransport = fakeWeb("text/html")
+	res, err := InspectTarget(t.Context(), "https://www.mediafire.com/file/abc123/a.zip/file")
+	if err == nil || !strings.Contains(err.Error(), "no download link") {
+		t.Errorf("got %+v, %v; want the reason instead of a yt-dlp attempt", res, err)
 	}
 }

@@ -571,22 +571,12 @@ func (m Model) startBake() tea.Cmd {
 			if len(filesToDownload) == 0 && m.archivePost != nil {
 				filesToDownload = m.archivePost.Files
 			}
-			var items []engine.BatchItem
-			for _, f := range filesToDownload {
-				items = append(items, engine.BatchItem{
-					URL:      f.URL,
-					Mirrors:  f.Mirrors,
-					Filename: f.Name,
-					Headers:  f.Headers,
-				})
-			}
 			folder := outDir
 			if len(filesToDownload) > 1 && m.archivePost != nil {
 				folder = filepath.Join(outDir, units.Truncate(m.archivePost.Title, 60))
 			}
-			path, err := engine.BakeBatchDownload(m.ctx, engine.BatchDownloadOptions{
+			path, err := engine.BakeArchive(m.ctx, filesToDownload, engine.BatchDownloadOptions{
 				Aria2cBin:   aria2c,
-				Items:       items,
 				OutputDir:   folder,
 				Connections: m.config.Connections,
 				SpeedLimit:  m.config.SpeedLimit,
