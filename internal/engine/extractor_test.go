@@ -181,3 +181,51 @@ func TestExtractPortionsAudioOnly(t *testing.T) {
 		t.Errorf("expected 0 video portions for soundcloud track, got %d", len(videoPortions))
 	}
 }
+
+// The labels must describe the streams yt-dlp picks. Numbers from a real YouTube
+// video; yt-dlp lists formats from worst to best.
+func TestPortionSizesMatchWhatYtDlpPicks(t *testing.T) {
+	const mb = 1 << 20
+	stream := func(id, vcodec, acodec string, height int, tbr, size float64) RawStream {
+		s := RawStream{FormatID: id, Ext: "mp4", Vcodec: vcodec, Acodec: acodec, TBR: &tbr}
+		if height > 0 {
+			s.Height = &height
+		} else {
+			s.ABR = &tbr
+		}
+		if size > 0 {
+			size *= mb
+			s.Filesize = &size
+		}
+		return s
+	}
+	duration := 634.0
+	meta := VideoMeta{Duration: &duration, Formats: []RawStream{
+		stream("140", "none", "mp4a.40.2", 0, 390, 40),
+		stream("258", "none", "mp4a.40.2", 0, 388, 29),
+		stream("312", "avc1.64002A", "none", 1080, 7206, 0),
+		stream("299", "avc1.64002A", "none", 1080, 3558, 269),
+		stream("303", "vp9", "none", 1080, 3290, 249),
+		stream("399", "av01.0.09M.08", "none", 1080, 1713, 130),
+	}}
+	for codec, want := range map[string]string{"auto": "~159 MB", "av1": "~159 MB", "vp9": "~278 MB", "avc": "~298 MB"} {
+		if got := ExtractPortions(meta, &ExtractPortionsOptions{VideoCodec: codec})[0].Label; !strings.Contains(got, want) {
+			t.Errorf("codec %s: label %q, want %s", codec, got, want)
+		}
+	}
+	for _, p := range ExtractPortions(meta, nil) {
+		if strings.Contains(p.Label, "320kbps") {
+			t.Errorf("--audio-quality 0 is a variable bitrate, not 320 kbps: %q", p.Label)
+		}
+	}
+}
+
+func TestJSRuntimeHint(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	if JSRuntimeHint(VideoMeta{ExtractorKey: "Youtube"}) == "" {
+		t.Error("no hint for YouTube without deno")
+	}
+	if got := JSRuntimeHint(VideoMeta{ExtractorKey: "Vimeo"}); got != "" {
+		t.Errorf("other sites need no deno, got %q", got)
+	}
+}

@@ -233,6 +233,7 @@ type Model struct {
 	// Target & Extracted data
 	target               *core.TargetInspection
 	probeResult          *engine.ProbeResult
+	probeHint            string
 	playlistMeta         *engine.PlaylistMeta
 	isPlaylistMode       bool
 	archivePost          *engine.ArchivePost
@@ -437,6 +438,7 @@ func (m *Model) setTarget(t *core.TargetInspection) {
 	m.cleanupProbeCache()
 	m.target = t
 	m.probeResult = nil
+	m.probeHint = ""
 	m.playlistMeta = nil
 	m.isPlaylistMode = false
 	m.archivePost = nil
@@ -1783,6 +1785,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.cleanupProbeCache()
 		}
 		m.probeResult = msg.probeResult
+		m.probeHint = engine.JSRuntimeHint(msg.probeResult.Meta)
 		m.portions = msg.portions
 		m.selectedPortion = 0
 
@@ -2088,6 +2091,10 @@ func (m Model) View() tea.View {
 		}
 		header := styleRegular.Render(units.Truncate(title, panelWidth))
 		info := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(fmt.Sprintf("%s\n%s", header, styleDim.Render(sub)))
+
+		if m.probeHint != "" {
+			info += "\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(m.probeHint))
+		}
 
 		var items []string
 		for i, p := range m.portions {

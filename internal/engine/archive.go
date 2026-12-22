@@ -7,9 +7,11 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 type ArchiveFile struct {
@@ -56,13 +58,28 @@ func ParseArchiveURL(rawURL string) *ParsedArchiveURL {
 
 var invalidCharRegex = regexp.MustCompile(`[\x00-\x1f\x7f/\\?%*:|"<>]+`)
 
-// SanitizeFilename strips path separators and control characters so name is safe as a single file name.
+// maxNameBytes keeps names, with a suffix such as .aria2, under the 255 bytes file systems allow.
+const maxNameBytes = 200
+
+// SanitizeFilename strips path separators and control characters so name is safe as a single file name,
+// and shortens a too long one, keeping its extension.
 func SanitizeFilename(name string) string {
 	clean := strings.TrimSpace(invalidCharRegex.ReplaceAllString(name, "_"))
 	if clean == "." || clean == ".." {
 		return ""
 	}
-	return clean
+	if len(clean) <= maxNameBytes {
+		return clean
+	}
+	ext := filepath.Ext(clean)
+	if len(ext) > 10 { // a dot in a sentence, not an extension
+		ext = ""
+	}
+	cut := maxNameBytes - len(ext)
+	for !utf8.RuneStart(clean[cut]) {
+		cut--
+	}
+	return strings.TrimSpace(clean[:cut]) + ext
 }
 
 func ProbeArchivePost(ctx context.Context, rawURL string) (*ArchivePost, error) {

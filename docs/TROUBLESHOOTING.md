@@ -12,13 +12,14 @@ A practical guide to resolving common issues with external dependencies, network
 | :--- | :--- | :--- |
 | `aria2c` | Multi-connection chunk acceleration & BitTorrent transfers | **Recommended** (Essential for torrents & fast downloads) |
 | `yt-dlp` | Video/audio stream extraction from 1800+ sites | **Auto-managed** (Anpan automatically downloads standalone binary if missing) |
+| `deno` | JavaScript runtime yt-dlp needs for YouTube | **Recommended** (without it some YouTube formats are missing) |
 | `ffmpeg` | Media transcoding, container remuxing, audio tag embedding | **Recommended** (Required for format conversion & audio extraction) |
 
 ### Installing Dependencies
 
 **Arch Linux / Manjaro:**
 ```sh
-sudo pacman -S aria2 yt-dlp ffmpeg
+sudo pacman -S aria2 yt-dlp ffmpeg deno
 ```
 
 **Debian / Ubuntu:**
@@ -27,18 +28,19 @@ sudo apt update && sudo apt install -y aria2 ffmpeg
 # For the latest yt-dlp:
 sudo wget https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -O /usr/local/bin/yt-dlp
 sudo chmod a+rx /usr/local/bin/yt-dlp
+# Deno is not packaged there: https://docs.deno.com/runtime/getting_started/installation/
 ```
 
 **macOS (Homebrew):**
 ```sh
-brew install aria2 yt-dlp ffmpeg
+brew install aria2 yt-dlp ffmpeg deno
 ```
 
 **Windows (Winget / Scoop):**
 ```powershell
-winget install aria2.aria2 yt-dlp.yt-dlp Gyan.FFmpeg
+winget install aria2.aria2 yt-dlp.yt-dlp Gyan.FFmpeg DenoLand.Deno
 # or via Scoop:
-scoop install aria2 yt-dlp ffmpeg
+scoop install aria2 yt-dlp ffmpeg deno
 ```
 
 ---
