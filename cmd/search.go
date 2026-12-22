@@ -104,7 +104,9 @@ Examples:
 				num, err := strconv.Atoi(numStr)
 				if err == nil && num >= 1 && num <= len(results) {
 					chosen := results[num-1]
-					_ = system.WriteClipboard(chosen.Magnet)
+					if err := system.WriteClipboard(chosen.Magnet); err != nil {
+						return fmt.Errorf("copy to clipboard failed: %w", err)
+					}
 					fmt.Println("✓ Copied magnet link to clipboard!")
 					return nil
 				}

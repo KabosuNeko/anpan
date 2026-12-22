@@ -106,7 +106,6 @@ func ProbeBooruPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 		return nil, fmt.Errorf("could not find high-res image url for post %s", postID)
 	}
 
-	// Handle relative URLs if any
 	if strings.HasPrefix(fileURL, "//") {
 		fileURL = "https:" + fileURL
 	} else if strings.HasPrefix(fileURL, "/") {

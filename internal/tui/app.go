@@ -281,6 +281,7 @@ type Model struct {
 	seedingActive   bool
 	seedingName     string
 	seedingMagnet   string
+	seedingCopyNote string
 	seedingCancel   context.CancelFunc
 	seedingProgress engine.BakeProgress
 
@@ -709,6 +710,36 @@ func (m *Model) bakeInto(dest string, parts int) tea.Cmd {
 	return m.startBake()
 }
 
+// switchSettingsTab moves to the next (dir 1) or previous (dir -1) settings tab.
+func (m *Model) switchSettingsTab(dir int) {
+	m.settingsTab = (m.settingsTab + dir + len(SettingCategories)) % len(SettingCategories)
+	m.settingsIndex = 0
+}
+
+// cycleSetting steps the selected setting to its next (dir 1) or previous (dir -1) value and saves it.
+func (m *Model) cycleSetting(dir int) {
+	if items := SettingCategories[m.settingsTab].Items; m.settingsIndex < len(items) {
+		CycleConfig(&m.config, items[m.settingsIndex].Key, dir)
+		m.saveConfig()
+	}
+}
+
+// saveConfig writes the settings; a failure is shown, since the change would be lost at the next start.
+func (m *Model) saveConfig() {
+	if err := system.SaveConfig(m.config); err != nil {
+		m.stage = StageError
+		m.errText = "could not save settings: " + err.Error()
+	}
+}
+
+// copyMagnet copies magnet and returns the line telling the user whether it worked.
+func copyMagnet(magnet string) string {
+	if err := system.WriteClipboard(magnet); err != nil {
+		return "copy failed: " + err.Error()
+	}
+	return "Magnet copied to clipboard!"
+}
+
 func toastAfter(d time.Duration) tea.Cmd {
 	return tea.Tick(d, func(time.Time) tea.Msg { return toastClearMsg{} })
 }
@@ -987,8 +1018,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 
 	case "tab":
 		if m.stage == StageSettings && !m.editingDir {
-			m.settingsTab = (m.settingsTab + 1) % len(SettingCategories)
-			m.settingsIndex = 0
+			m.switchSettingsTab(1)
 			return m, nil, true
 		}
 		if m.stage == StageSearch {
@@ -1003,8 +1033,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 
 	case "shift+tab":
 		if m.stage == StageSettings && !m.editingDir {
-			m.settingsTab = (m.settingsTab - 1 + len(SettingCategories)) % len(SettingCategories)
-			m.settingsIndex = 0
+			m.switchSettingsTab(-1)
 			return m, nil, true
 		}
 		if m.stage == StageSearch {
@@ -1090,18 +1119,16 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			results := m.getFilteredBrowseResults()
 			if m.browseRegion == "content" && len(results) > m.browseCursor {
 				r := results[m.browseCursor]
-				_ = system.WriteClipboard(r.Magnet)
-				m.browseStatus = "Magnet copied to clipboard!"
+				m.browseStatus = copyMagnet(r.Magnet)
 				return m, toastAfter(2 * time.Second), true
 			}
 			if m.browseRegion == "detail" && m.browseDetail != nil {
-				_ = system.WriteClipboard(m.browseDetail.Magnet)
-				m.browseStatus = "Magnet copied to clipboard!"
+				m.browseStatus = copyMagnet(m.browseDetail.Magnet)
 				return m, toastAfter(2 * time.Second), true
 			}
 		}
 		if m.stage == StageSeeding && m.seedingMagnet != "" {
-			_ = system.WriteClipboard(m.seedingMagnet)
+			m.seedingCopyNote = copyMagnet(m.seedingMagnet)
 			return m, nil, true
 		}
 
@@ -1130,8 +1157,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 
 	case "[", "<", "p":
 		if m.stage == StageSettings && !m.editingDir {
-			m.settingsTab = (m.settingsTab - 1 + len(SettingCategories)) % len(SettingCategories)
-			m.settingsIndex = 0
+			m.switchSettingsTab(-1)
 			return m, nil, true
 		}
 		if m.stage == StageSearch && m.browseRegion != "search" {
@@ -1147,8 +1173,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 
 	case "]", ">", "n":
 		if m.stage == StageSettings && !m.editingDir {
-			m.settingsTab = (m.settingsTab + 1) % len(SettingCategories)
-			m.settingsIndex = 0
+			m.switchSettingsTab(1)
 			return m, nil, true
 		}
 		if m.stage == StageSearch && m.browseRegion != "search" {
@@ -1261,26 +1286,18 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 				val := strings.TrimSpace(m.settingsDir.Value())
 				if val != "" {
 					m.config.OutDir = units.ResolveUserPath(val)
-					_ = system.SaveConfig(m.config)
+					m.saveConfig()
 				}
 				m.editingDir = false
 				return m, nil, true
 			}
-			if m.settingsTab < 0 || m.settingsTab >= len(SettingCategories) {
-				m.settingsTab = 0
+			if items := SettingCategories[m.settingsTab].Items; m.settingsIndex < len(items) && items[m.settingsIndex].Key == "outDir" {
+				m.editingDir = true
+				m.settingsDir.SetValue(m.config.OutDir)
+				m.settingsDir.Focus()
+				return m, nil, true
 			}
-			cat := SettingCategories[m.settingsTab]
-			if m.settingsIndex >= 0 && m.settingsIndex < len(cat.Items) {
-				item := cat.Items[m.settingsIndex]
-				if item.Key == "outDir" {
-					m.editingDir = true
-					m.settingsDir.SetValue(m.config.OutDir)
-					m.settingsDir.Focus()
-					return m, nil, true
-				}
-				CycleConfig(&m.config, item.Key, 1)
-				_ = system.SaveConfig(m.config)
-			}
+			m.cycleSetting(1)
 			return m, nil, true
 
 		case StageInput:
@@ -1460,9 +1477,6 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			return m, nil, true
 		}
 		if m.stage == StageSettings {
-			if m.settingsTab < 0 || m.settingsTab >= len(SettingCategories) {
-				m.settingsTab = 0
-			}
 			cat := SettingCategories[m.settingsTab]
 			if !m.editingDir && m.settingsIndex < len(cat.Items)-1 {
 				m.settingsIndex++
@@ -1488,15 +1502,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			}
 		}
 		if m.stage == StageSettings && !m.editingDir {
-			if m.settingsTab < 0 || m.settingsTab >= len(SettingCategories) {
-				m.settingsTab = 0
-			}
-			cat := SettingCategories[m.settingsTab]
-			if m.settingsIndex >= 0 && m.settingsIndex < len(cat.Items) {
-				item := cat.Items[m.settingsIndex]
-				CycleConfig(&m.config, item.Key, -1)
-				_ = system.SaveConfig(m.config)
-			}
+			m.cycleSetting(-1)
 			return m, nil, true
 		}
 
@@ -1522,15 +1528,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			}
 		}
 		if m.stage == StageSettings && !m.editingDir {
-			if m.settingsTab < 0 || m.settingsTab >= len(SettingCategories) {
-				m.settingsTab = 0
-			}
-			cat := SettingCategories[m.settingsTab]
-			if m.settingsIndex >= 0 && m.settingsIndex < len(cat.Items) {
-				item := cat.Items[m.settingsIndex]
-				CycleConfig(&m.config, item.Key, 1)
-				_ = system.SaveConfig(m.config)
-			}
+			m.cycleSetting(1)
 			return m, nil, true
 		}
 	}
@@ -1709,10 +1707,10 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.errText = msg.err.Error()
 			return m, nil
 		}
-		_ = system.WriteClipboard(msg.magnet)
+		m.seedingCopyNote = copyMagnet(msg.magnet)
 		if _, err := engine.FindAria2c(); err != nil {
 			m.stage = StageError
-			m.errText = fmt.Sprintf("torrent created at %s and magnet copied, but aria2c was not found; install aria2c to seed", msg.torrentPath)
+			m.errText = fmt.Sprintf("torrent created at %s (%s), but aria2c was not found; install aria2c to seed", msg.torrentPath, m.seedingCopyNote)
 			return m, nil
 		}
 		m.seedingActive = true
@@ -1990,7 +1988,7 @@ func (m Model) View() tea.View {
 		bytesStr := units.FormatBytes(m.seedingProgress.DownloadedBytes) + " uploaded"
 		peersStr := fmt.Sprintf("%d peers", m.seedingProgress.Connections)
 		statsLine := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleSuccess.Render(fmt.Sprintf("%s  ·  %s  ·  %s", speedStr, bytesStr, peersStr)))
-		magLine := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render("Magnet copied to clipboard! (press y to re-copy)"))
+		magLine := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(m.seedingCopyNote + " (press y to copy again)"))
 		stageBlock = fmt.Sprintf("%s\n\n%s\n\n%s", header, statsLine, magLine)
 
 	case StageInput:

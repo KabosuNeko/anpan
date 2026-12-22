@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -187,5 +189,21 @@ func TestRenderSettingsViewTabbed(t *testing.T) {
 	}
 	if !strings.Contains(outTor, "torrent seed ratio") {
 		t.Errorf("expected torrent seed ratio in Torrent tab")
+	}
+}
+
+func TestSettingSaveFailureIsShown(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	m := NewModel("0.0.0-test", "", "")
+	// A file where the config folder belongs makes every save fail.
+	if err := os.WriteFile(filepath.Join(home, ".config"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m.stage = StageSettings
+	m.cycleSetting(1)
+	if m.stage != StageError || !strings.HasPrefix(m.errText, "could not save settings") {
+		t.Errorf("stage = %v, errText = %q; want the save error shown", m.stage, m.errText)
 	}
 }

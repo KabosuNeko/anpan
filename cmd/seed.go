@@ -65,8 +65,11 @@ Examples:
 			fmt.Println(" ", created.Magnet)
 			fmt.Println()
 
-			_ = system.WriteClipboard(created.Magnet)
-			fmt.Println("✓ Copied magnet link to clipboard!")
+			if err := system.WriteClipboard(created.Magnet); err != nil {
+				fmt.Fprintln(os.Stderr, "copy to clipboard failed:", err)
+			} else {
+				fmt.Println("✓ Copied magnet link to clipboard!")
+			}
 
 			if seedOnlyMeta {
 				return nil

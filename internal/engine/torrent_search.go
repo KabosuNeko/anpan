@@ -36,7 +36,7 @@ type TorrentSearchResult struct {
 type SearchOptions struct {
 	Category string // "all", "anime", "movies", "tv", "games"
 	Limit    int
-	SortBy   string // "seeds", "size", "name"
+	SortBy   string // see SortSearchResults
 	Page     int    // 1-based page number
 }
 
@@ -65,15 +65,7 @@ func fetchHTML(ctx context.Context, endpoint string, userAgent string) ([]byte, 
 }
 
 func parseFlexibleInt(val interface{}) int {
-	switch v := val.(type) {
-	case float64:
-		return int(v)
-	case string:
-		n, _ := strconv.Atoi(strings.TrimSpace(v))
-		return n
-	default:
-		return 0
-	}
+	return int(parseFlexibleInt64(val))
 }
 
 func parseFlexibleInt64(val interface{}) int64 {
