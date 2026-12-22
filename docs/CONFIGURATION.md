@@ -38,6 +38,7 @@ The torrent search interface utilizes 100% of the terminal viewport with respons
 | `/` | Any | Instantly focus search input field (a magnet or info hash entered there is opened) |
 | `Enter` (`↵`) or `d` | Results | Download selected torrent using default settings |
 | `D` (Shift + D) | Results | Choose custom destination folder before downloading |
+| `c` | Results | List the files of the torrent and choose which to download |
 | `i` or `Space` | Results | Toggle full Inspector detail view for the selected release |
 | `y` | Results | Copy magnet link of selected release to system clipboard |
 | `s` | Results | Cycle sort mode: `seeds ↓` → `size ↓` → `size ↑` → `peers ↓` → `name A–Z` → `source A–Z` |

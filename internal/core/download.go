@@ -40,11 +40,12 @@ func Download(ctx context.Context, cfg system.AnpanConfig, t *TargetInspection, 
 		}, handlers)
 	case TargetTorrent:
 		return engine.BakeTorrentDownload(ctx, engine.TorrentDownloadOptions{
-			Aria2cBin:  aria2c,
-			Target:     t.Target,
-			OutputDir:  outDir,
-			SpeedLimit: cfg.SpeedLimit,
-			SeedRatio:  cfg.TorrentSeedRatio,
+			Aria2cBin:   aria2c,
+			Target:      t.Target,
+			OutputDir:   outDir,
+			SpeedLimit:  cfg.SpeedLimit,
+			SeedRatio:   cfg.TorrentSeedRatio,
+			SelectFiles: t.SelectFiles,
 		}, handlers)
 	}
 	if len(t.ArchivePost.Files) > 1 {
