@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -85,5 +86,22 @@ exit 1
 	_, err = bakeFakePlaylist(t, context.Background(), dir, "echo 'ERROR: [youtube] abc: Private video' >&2\nexit 1\n", BakeHandlers{})
 	if err == nil || errors.As(err, &partial) {
 		t.Errorf("a playlist with nothing saved must fail, got %v", err)
+	}
+}
+
+func TestBakeVideoLimitsNameLength(t *testing.T) {
+	dir := t.TempDir()
+	for _, playlist := range []bool{false, true} {
+		fake := filepath.Join(t.TempDir(), "yt-dlp")
+		if err := os.WriteFile(fake, []byte("#!/bin/sh\nprintf '%s\\n' \"$@\" > '"+dir+"/args'\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := BakeVideo(t.Context(), BakeVideoOptions{YtdlpBin: fake, URL: "https://x/v", OutputDir: dir, IsPlaylist: playlist}, BakeHandlers{}); err != nil {
+			t.Fatal(err)
+		}
+		args, _ := os.ReadFile(filepath.Join(dir, "args"))
+		if !strings.Contains(string(args), "%(title).180B") || strings.Contains(string(args), "%(title)s") {
+			t.Errorf("playlist=%t: a long title would exceed the file name limit: %q", playlist, args)
+		}
 	}
 }

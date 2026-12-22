@@ -1,7 +1,9 @@
 package engine
 
 import (
+	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 func TestIsArchivePostURL(t *testing.T) {
@@ -93,5 +95,18 @@ func TestSanitizeFilenameControls(t *testing.T) {
 	}
 	if got := SanitizeFilename(".."); got != "" {
 		t.Errorf("dot-dot must be rejected, got %q", got)
+	}
+}
+
+func TestSanitizeFilenameShortensLongNames(t *testing.T) {
+	long := strings.Repeat("dài đầy đủ ", 40)
+	for _, name := range []string{long + ".png", long, long + ". a sentence, not an extension"} {
+		got := SanitizeFilename(name)
+		if len(got) > maxNameBytes || !utf8.ValidString(got) || !strings.HasPrefix(got, "dài đầy đủ dài") {
+			t.Errorf("SanitizeFilename gave %d bytes: %q", len(got), got)
+		}
+	}
+	if got := SanitizeFilename(long + ".png"); !strings.HasSuffix(got, ".png") {
+		t.Errorf("the extension must stay: %q", got)
 	}
 }

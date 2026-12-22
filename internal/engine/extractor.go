@@ -11,7 +11,6 @@ import (
 	"os/exec"
 	"regexp"
 	"slices"
-	"sort"
 	"strings"
 
 	"github.com/KabosuNeko/anpan/internal/units"
@@ -60,6 +59,19 @@ type ExtractPortionsOptions struct {
 	VideoContainer string // "mp4" | "mkv" | "webm"
 	VideoCodec     string // "auto" | "av1" | "vp9" | "avc"
 	AudioFormat    string // "mp3" | "m4a" | "opus" | "flac" | "wav"
+}
+
+// JSRuntimeHint returns advice when meta comes from YouTube and Deno is missing:
+// yt-dlp then finds fewer formats, and only says so in a warning.
+// Deno is the one runtime yt-dlp uses without being told to.
+func JSRuntimeHint(meta VideoMeta) string {
+	if !strings.HasPrefix(meta.ExtractorKey, "Youtube") {
+		return ""
+	}
+	if _, err := exec.LookPath("deno"); err == nil {
+		return ""
+	}
+	return "some formats may be missing: install deno for full YouTube support"
 }
 
 type ProbeResult struct {
@@ -120,38 +132,23 @@ func ProbeVideo(ctx context.Context, ytdlpBin, rawURL, cookiesBrowser string) (*
 	}, nil
 }
 
-func scoreStream(s RawStream, preferredContainer string, preferredCodec string) float64 {
-	score := float64(0)
-	if s.TBR != nil {
-		score = *s.TBR
-	}
-	if s.Ext == preferredContainer {
-		score += 1000
-	}
-	switch preferredCodec {
-	case "av1":
-		if strings.HasPrefix(s.Vcodec, "av01") {
-			score += 50000
-		}
-	case "vp9":
-		if strings.HasPrefix(s.Vcodec, "vp09") || strings.HasPrefix(s.Vcodec, "vp9") {
-			score += 50000
-		}
-	case "avc":
-		if strings.HasPrefix(s.Vcodec, "avc") || strings.HasPrefix(s.Vcodec, "h264") {
-			score += 50000
-		}
-	default:
-		// "auto": prioritize quality-per-bitrate: AV1 > VP9 > AVC
-		if strings.HasPrefix(s.Vcodec, "av01") {
-			score += 3000
-		} else if strings.HasPrefix(s.Vcodec, "vp09") || strings.HasPrefix(s.Vcodec, "vp9") {
-			score += 2000
-		} else if strings.HasPrefix(s.Vcodec, "avc") || strings.HasPrefix(s.Vcodec, "h264") {
-			score += 1000
+// pickStream returns the stream yt-dlp will choose for a height: it lists formats
+// from worst to best, and the selectors take the last one, of the preferred codec if there is one.
+func pickStream(streams []RawStream, codec string) RawStream {
+	best := streams[len(streams)-1]
+	for _, s := range streams {
+		if codecRegex[codec] != nil && codecRegex[codec].MatchString(s.Vcodec) {
+			best = s
 		}
 	}
-	return score
+	return best
+}
+
+// codecRegex matches the same codecs as the format selectors in ExtractPortions.
+var codecRegex = map[string]*regexp.Regexp{
+	"av1": regexp.MustCompile(`^av01`),
+	"vp9": regexp.MustCompile(`^vp0?9`),
+	"avc": regexp.MustCompile(`^avc1`),
 }
 
 // estimateBytes converts a bitrate in kbps and a duration in seconds to an estimated byte count.
@@ -218,27 +215,8 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 	}
 
 	var bestAudio *RawStream
-	for i := range audioStreams {
-		s := &audioStreams[i]
-		if bestAudio == nil {
-			bestAudio = s
-			continue
-		}
-		sRate := float64(0)
-		if s.ABR != nil {
-			sRate = *s.ABR
-		} else if s.TBR != nil {
-			sRate = *s.TBR
-		}
-		bestRate := float64(0)
-		if bestAudio.ABR != nil {
-			bestRate = *bestAudio.ABR
-		} else if bestAudio.TBR != nil {
-			bestRate = *bestAudio.TBR
-		}
-		if sRate > bestRate {
-			bestAudio = s
-		}
+	if len(audioStreams) > 0 {
+		bestAudio = &audioStreams[len(audioStreams)-1] // what the "ba" selector takes
 	}
 
 	var audioSize *float64
@@ -285,10 +263,7 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 		if len(candidates) == 0 {
 			continue
 		}
-		sort.Slice(candidates, func(i, j int) bool {
-			return scoreStream(candidates[i], container, codec) > scoreStream(candidates[j], container, codec)
-		})
-		best := candidates[0]
+		best := pickStream(candidates, codec)
 		isMuxed := best.Acodec != "" && best.Acodec != "none"
 
 		var videoBytes *float64
@@ -386,22 +361,7 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 		}
 
 		if key != "" {
-			existing, exists := nativeAudioMap[key]
-			sRate := float64(0)
-			if s.ABR != nil {
-				sRate = *s.ABR
-			} else if s.TBR != nil {
-				sRate = *s.TBR
-			}
-			exRate := float64(0)
-			if existing.ABR != nil {
-				exRate = *existing.ABR
-			} else if existing.TBR != nil {
-				exRate = *existing.TBR
-			}
-			if !exists || sRate > exRate {
-				nativeAudioMap[key] = s
-			}
+			nativeAudioMap[key] = s // the last one is the best
 		}
 	}
 
@@ -468,14 +428,6 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 	}
 
 	if !addedAudioFormats[audioFmt] {
-		audioSizeTag := ""
-		if audioSize != nil {
-			audioSizeTag = fmt.Sprintf(" · ~%s", units.FormatBytes(*audioSize))
-		}
-		audioBitrateTag := ""
-		if bestAudio != nil && bestAudio.ABR != nil {
-			audioBitrateTag = fmt.Sprintf(" · %.0fkbps", math.Round(*bestAudio.ABR))
-		}
 		audioArgs := []string{"-f", "ba/b", "-x", "--audio-format", audioFmt, "--audio-quality", "0"}
 		if embedMetadata {
 			if audioFmt != "wav" {
@@ -485,24 +437,20 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 		}
 		portions = append(portions, Portion{
 			Kind:      PortionKindAudio,
-			Label:     fmt.Sprintf("audio only · %s%s%s", audioFmt, audioBitrateTag, audioSizeTag),
+			Label:     fmt.Sprintf("audio only · %s (converted)", audioFmt),
 			YtdlpArgs: audioArgs,
 		})
 		addedAudioFormats[audioFmt] = true
 	}
 
 	if !addedAudioFormats["mp3"] {
-		mp3SizeTag := ""
-		if audioSize != nil {
-			mp3SizeTag = fmt.Sprintf(" · ~%s", units.FormatBytes(*audioSize))
-		}
 		mp3Args := []string{"-f", "ba/b", "-x", "--audio-format", "mp3", "--audio-quality", "0"}
 		if embedMetadata {
 			mp3Args = append(mp3Args, "--embed-thumbnail", "--add-metadata")
 		}
 		portions = append(portions, Portion{
 			Kind:      PortionKindAudio,
-			Label:     fmt.Sprintf("audio only · mp3 · 320kbps%s", mp3SizeTag),
+			Label:     "audio only · mp3 (converted)",
 			YtdlpArgs: mp3Args,
 		})
 		addedAudioFormats["mp3"] = true

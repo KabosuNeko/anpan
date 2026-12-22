@@ -82,16 +82,17 @@ func interruptOnCancel(cmd *exec.Cmd) {
 }
 
 func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers) (string, error) {
+	// File systems allow 255 bytes per name; 180 leaves room for the ID and suffixes like .f137.mp4.part.aria2.
 	var outputTemplate string
 	if opts.IsPlaylist {
-		outputTemplate = filepath.Join(opts.OutputDir, "%(playlist_title,playlist)s", "%(playlist_index)02d - %(title)s.%(ext)s")
+		outputTemplate = filepath.Join(opts.OutputDir, "%(playlist_title,playlist).180B", "%(playlist_index)02d - %(title).180B.%(ext)s")
 	} else {
 		trimSuffix := ""
 		if opts.TimeRange != "" {
 			cleanRange := strings.ReplaceAll(strings.ReplaceAll(opts.TimeRange, ":", "."), "*", ".")
 			trimSuffix = fmt.Sprintf(" [%s]", cleanRange)
 		}
-		outputTemplate = filepath.Join(opts.OutputDir, fmt.Sprintf("%%(title)s [%%(id)s]%s.%%(ext)s", trimSuffix))
+		outputTemplate = filepath.Join(opts.OutputDir, fmt.Sprintf("%%(title).180B [%%(id)s]%s.%%(ext)s", trimSuffix))
 	}
 
 	portionArgs := opts.Portion.YtdlpArgs
