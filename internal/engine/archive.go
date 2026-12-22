@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -19,6 +20,8 @@ type ArchiveFile struct {
 	URL     string   `json:"url"`
 	Mirrors []string `json:"mirrors,omitempty"`
 	Headers []string `json:"headers,omitempty"`
+	// Frames is set when the file is a zip of animation frames, to be turned into a video.
+	Frames []AnimationFrame `json:"frames,omitempty"`
 }
 
 type ArchivePost struct {
@@ -28,6 +31,30 @@ type ArchivePost struct {
 	ID         string        `json:"id"`
 	Files      []ArchiveFile `json:"files"`
 	WebpageURL string        `json:"webpage_url"`
+}
+
+// BakeArchive downloads files of a post and turns zipped animations into videos.
+func BakeArchive(ctx context.Context, files []ArchiveFile, opts BatchDownloadOptions, handlers BakeHandlers) (string, error) {
+	opts.Items = nil
+	for _, f := range files {
+		opts.Items = append(opts.Items, BatchItem{URL: f.URL, Mirrors: f.Mirrors, Filename: f.Name, Headers: f.Headers})
+	}
+	path, err := BakeBatchDownload(ctx, opts, handlers)
+	if err != nil || len(files) != 1 || len(files[0].Frames) == 0 { // an animation is always the only file of its post
+		return path, err
+	}
+	if handlers.OnProcessing != nil {
+		handlers.OnProcessing()
+	}
+	video, err := renderAnimation(ctx, path, files[0].Frames)
+	if ctx.Err() != nil {
+		return "", fmt.Errorf("download cancelled")
+	}
+	if err != nil {
+		return path, nil // without ffmpeg the zip with all frames is still the full work
+	}
+	_ = os.Remove(path)
+	return video, nil
 }
 
 var archivePostRegex = regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?(kemono\.(?:cr|su|party)|coomer\.(?:su|party|st)|pawchive\.(?:st|pw))/(?:api/v1/)?([^/?#]+)/user/([^/?#]+)/post/([^/?#]+)`)

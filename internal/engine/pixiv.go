@@ -25,6 +25,41 @@ func ParsePixivID(rawURL string) string {
 	return ""
 }
 
+// pixivAnimation is the illustType of an animation ("ugoira"); its picture URL is only the first frame.
+const pixivAnimation = 2
+
+func probePixivAnimation(ctx context.Context, client *http.Client, id, title string) (*ArchiveFile, error) {
+	req, err := http.NewRequestWithContext(ctx, "GET", fmt.Sprintf("https://www.pixiv.net/ajax/illust/%s/ugoira_meta", id), nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", browserUserAgent)
+	req.Header.Set("Referer", "https://www.pixiv.net/")
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	var meta struct {
+		Body struct {
+			OriginalSrc string           `json:"originalSrc"`
+			Frames      []AnimationFrame `json:"frames"`
+		} `json:"body"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&meta); err != nil {
+		return nil, fmt.Errorf("pixiv animation (HTTP %d): %w", resp.StatusCode, err)
+	}
+	if meta.Body.OriginalSrc == "" || len(meta.Body.Frames) == 0 {
+		return nil, fmt.Errorf("pixiv animation has no frames: HTTP %d", resp.StatusCode)
+	}
+	return &ArchiveFile{
+		Name:    title + "_ugoira.zip",
+		URL:     meta.Body.OriginalSrc,
+		Headers: []string{"Referer: https://www.pixiv.net/", "User-Agent: " + browserUserAgent},
+		Frames:  meta.Body.Frames,
+	}, nil
+}
+
 func ProbePixivPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	id := ParsePixivID(rawURL)
 	if id == "" {
@@ -61,6 +96,7 @@ func ProbePixivPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 			Title     string `json:"title"`
 			UserName  string `json:"userName"`
 			PageCount int    `json:"pageCount"`
+			Type      int    `json:"illustType"`
 			Urls      struct {
 				Original string `json:"original"`
 			} `json:"urls"`
@@ -85,7 +121,15 @@ func ProbePixivPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 
 	var files []ArchiveFile
 
-	if illustData.Body.PageCount > 1 {
+	if illustData.Body.Type == pixivAnimation {
+		file, err := probePixivAnimation(reqCtx, client, id, title)
+		if err != nil {
+			return nil, err
+		}
+		files = append(files, *file)
+	}
+
+	if len(files) == 0 && illustData.Body.PageCount > 1 {
 		pagesURL := fmt.Sprintf("https://www.pixiv.net/ajax/illust/%s/pages", id)
 		pReq, err := http.NewRequestWithContext(reqCtx, "GET", pagesURL, nil)
 		if err != nil {
