@@ -90,7 +90,7 @@ Any of yt-dlp's 1,800+ sites: every resolution with its size, or audio only as o
 
 - **Links it understands**: magnets, bare info hashes, `.torrent` files and URLs, playlists, Pixiv, Imgur, booru posts,
   Instagram carousels, TikTok photo slides, Kemono and Coomer posts, archive.org items. Multi-file posts list every
-  file: take them all or mark some with <kbd>Space</kbd>.
+  file: take them all or mark some with <kbd>Space</kbd>. Torrents can be opened the same way.
 - **Video**: mp4, mkv or webm; AV1, VP9 or H.264; subtitles embedded or beside the file; SponsorBlock; your browser's
   cookies for videos behind a login. Add a range to take a part: `https://youtu.be/... 01:20-03:45`.
 - **Music**: tags and cover art embedded, synced `.lrc` lyrics from LRCLIB.
