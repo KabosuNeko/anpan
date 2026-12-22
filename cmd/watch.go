@@ -1,10 +1,13 @@
 package cmd
 
 import (
+	"context"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"time"
 
+	"github.com/KabosuNeko/anpan/internal/core"
 	"github.com/KabosuNeko/anpan/internal/engine"
 	"github.com/KabosuNeko/anpan/internal/system"
 	"github.com/KabosuNeko/anpan/internal/units"
@@ -23,7 +26,8 @@ var (
 		Long: `Watch a directory (default: ~/Downloads/watch) for incoming .torrent, .magnet, or link files.
 
 When a file is detected:
-  - Download begins automatically via aria2c in the background
+  - Download begins automatically in the background, at most 3 files at once
+  - Video and gallery links work as in the app, in the quality set in the settings
   - Every link in the file is downloaded, one link per line
   - The completed file is moved to <watch_dir>/.processed/
   - A failed file is moved to <watch_dir>/.failed/ with the links that failed
@@ -56,12 +60,18 @@ Examples:
 			ctx, cancel := signalContext("\n✦ Stopping watch daemon…")
 			defer cancel()
 
+			config := system.LoadConfig()
+			config.SpeedLimit = watchLimit
+			config.Connections = watchConnections
+			config.TorrentSeedRatio = "off" // a seeding torrent would keep its place in the queue
+
 			cfg := engine.WatcherConfig{
 				WatchDir:      resolvedWatchDir,
 				OutDir:        resolvedOutDir,
 				CheckInterval: time.Duration(watchIntervalSec) * time.Second,
-				Aria2cLimit:   watchLimit,
-				Connections:   watchConnections,
+				Download: func(ctx context.Context, target, dir string) error {
+					return watchDownload(ctx, config, target, dir)
+				},
 				OnDownloadDone: func(file string, target string) {
 					fmt.Printf("✓ Finished: %s\n", file)
 					system.SendNotification("anpan", fmt.Sprintf("Download complete: %s", filepath.Base(file)))
@@ -79,6 +89,23 @@ Examples:
 		},
 	}
 )
+
+func watchDownload(ctx context.Context, config system.AnpanConfig, link, dir string) error {
+	direct := &core.TargetInspection{Type: core.TargetDirect, URL: link}
+	target := direct
+	if !strings.HasPrefix(strings.ToLower(link), "ftp://") {
+		var err error
+		if target, err = core.InspectTarget(ctx, link); err != nil {
+			return err
+		}
+	}
+	_, err := core.Download(ctx, config, target, dir, engine.BakeHandlers{})
+	if err != nil && target.Type == core.TargetVideo && strings.Contains(err.Error(), "Unsupported URL") {
+		// Not a video page: a plain file whose link does not look like one.
+		_, err = core.Download(ctx, config, direct, dir, engine.BakeHandlers{})
+	}
+	return err
+}
 
 func init() {
 	watchCmd.Flags().StringVarP(&watchOutDir, "out-dir", "o", "", "Destination directory for downloaded content (default <watch_dir>/done)")
