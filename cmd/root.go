@@ -71,7 +71,14 @@ Examples:
 				printf("anpan — batch queue (%d items)\n", total)
 			}
 
-			failed := 0
+			failed, incomplete := 0, 0
+			batchErr := func() error {
+				if failed+incomplete == 0 {
+					return nil
+				}
+				cmd.SilenceUsage = true
+				return fmt.Errorf("%d of %d items failed or are incomplete", failed+incomplete, total)
+			}
 			for i, target := range targets {
 				if batch {
 					printf("\n[%d/%d] → %s\n", i+1, total, target)
@@ -79,10 +86,7 @@ Examples:
 
 				model := tui.NewModel(Version, target, outputDir)
 				model.ExitWhenDone = batch
-				p := tea.NewProgram(model)
-				model.SetProgram(p)
-
-				finalModel, err := p.Run()
+				finalModel, err := runModel(model)
 				m, ok := finalModel.(tui.Model)
 				if ok {
 					m.Stop()
@@ -99,8 +103,9 @@ Examples:
 					continue
 				}
 				switch {
-				case m.FinalPath != "" && m.FailedItems > 0:
-					printf("done → %s (%d failed)\n", m.FinalPath, m.FailedItems)
+				case m.FinalPath != "" && len(m.Failures()) > 0:
+					incomplete++
+					printf("done → %s (%d failed)\n", m.FinalPath, max(m.FailedItems, len(m.Failures())))
 					for _, reason := range m.Failures() {
 						printf("  ✗ %s\n", reason)
 					}
@@ -111,15 +116,27 @@ Examples:
 				case batch && m.Failed != "":
 					failed++
 					printf("✗ failed: %s\n", m.Failed)
+				case batch && len(m.Failures()) > 0: // stopped while its queue ran
+					failed++
+					for _, reason := range m.Failures() {
+						printf("✗ failed: %s\n", reason)
+					}
 				}
 				if batch && (m.Cancelled || !m.Finished()) { // ctrl+c or a signal
 					printf("\n✗ batch stopped (%d of %d items not run)\n", total-i-1, total)
-					return nil
+					return batchErr()
 				}
 			}
 
 			if batch {
-				printf("\n✓ batch queue completed (%d items, %d failed)\n", total, failed)
+				mark, note := "✓", ""
+				if failed+incomplete > 0 {
+					mark = "✗"
+				}
+				if incomplete > 0 {
+					note = fmt.Sprintf(", %d incomplete", incomplete)
+				}
+				printf("\n%s batch queue completed (%d items, %d failed%s)\n", mark, total, failed, note)
 			}
 
 			check := system.CheckUpdate(context.Background(), Version, nil)
@@ -127,10 +144,20 @@ Examples:
 				printf("\033[33m✦ update available:\033[0m %s → \033[32mv%s\033[0m (run: \033[1manpan update\033[0m)\n", Version, check.LatestVersion)
 			}
 
+			if batch {
+				return batchErr()
+			}
 			return nil
 		},
 	}
 )
+
+// runModel is a variable for the tests.
+var runModel = func(m tui.Model) (tea.Model, error) {
+	p := tea.NewProgram(m)
+	m.SetProgram(p)
+	return p.Run()
+}
 
 func init() {
 	engine.UserAgent = "anpan/" + Version

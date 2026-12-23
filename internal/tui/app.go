@@ -1764,6 +1764,11 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 
 // Update applies msg and, in batch mode, quits once the target has finished.
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if m.ExitWhenDone && m.Finished() { // the program is about to quit: only ctrl+c still counts
+		if key, ok := msg.(tea.KeyPressMsg); !ok || key.String() != "ctrl+c" {
+			return m, nil
+		}
+	}
 	next, cmd := m.update(msg)
 	nm := next.(Model)
 	if nm.ExitWhenDone && (nm.stage == StageBaked || nm.stage == StageError) {
