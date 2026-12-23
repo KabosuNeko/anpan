@@ -81,3 +81,15 @@ func TestQueueKeepsTheTimeRange(t *testing.T) {
 		t.Errorf("queue %q, want %q", m.queue, want)
 	}
 }
+
+// A signal can end the program between two links; the batch must not take that for the end.
+func TestQueueIsNotFinishedBetweenLinks(t *testing.T) {
+	m := bakingModel(t)
+	m.enqueue("https://x/second")
+	if m = send(m, bakeDoneMsg{path: "/dl/first"}); m.Finished() {
+		t.Error("finished while the second link runs")
+	}
+	if m = send(m, bakeDoneMsg{path: "/dl/second"}); !m.Finished() {
+		t.Error("not finished after the last link")
+	}
+}

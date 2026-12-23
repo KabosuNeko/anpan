@@ -313,8 +313,6 @@ type Model struct {
 	FailedItems int
 	// Failed holds the error text when the run ended in StageError.
 	Failed string
-	// Cancelled is set when the user quit with ctrl+c.
-	Cancelled bool
 	// ExitWhenDone quits the program once the target is baked or has failed (batch mode).
 	ExitWhenDone bool
 
@@ -464,8 +462,10 @@ func (m *Model) beginInspect(val string) tea.Cmd {
 func (m *Model) listTorrentFiles() tea.Cmd {
 	m.stage = StageProbing
 	m.statusText = "reading the file list…"
-	target, ctx := m.target.Target, m.ctx
+	target, ctx, background := m.target.Target, m.ctx, m.background
 	return tea.Batch(m.spinner.Tick, m.asOp(func() tea.Msg {
+		background.Add(1)
+		defer background.Done()
 		aria2c, err := engine.FindAria2c()
 		if err != nil {
 			return torrentFilesMsg{err: err}
@@ -1041,7 +1041,6 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		}
 
 	case "ctrl+c":
-		m.Cancelled = true
 		return m, tea.Quit, true
 
 	case "ctrl+s":
@@ -1755,6 +1754,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return nm, tea.Batch(cmd, tea.Quit)
 	}
 	return nm, cmd
+}
+
+// Finished reports whether the run ended with a result, not by a signal or ctrl+c.
+func (m Model) Finished() bool {
+	return m.stage == StageBaked || m.stage == StageError
 }
 
 // Stop cancels what still runs and waits until it has saved or cleaned up its files.

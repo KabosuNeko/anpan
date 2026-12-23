@@ -108,10 +108,8 @@ Examples:
 				case batch && m.Failed != "":
 					failed++
 					fmt.Printf("✗ failed: %s\n", m.Failed)
-				case batch:
-					m.Cancelled = true // no result: a signal ended the run
 				}
-				if batch && m.Cancelled {
+				if batch && !m.Finished() { // ctrl+c or a signal
 					fmt.Printf("\n✗ batch stopped (%d of %d items not run)\n", total-i-1, total)
 					return nil
 				}
