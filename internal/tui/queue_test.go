@@ -156,3 +156,31 @@ func TestBatchItemStaysFinished(t *testing.T) {
 		t.Error("ctrl+c was ignored")
 	}
 }
+
+func TestSeedingIsNotBlamedForAnEarlierDownload(t *testing.T) {
+	esc := tea.KeyPressMsg{Code: tea.KeyEsc}
+	m := send(bakingModel(t), bakeDoneMsg{path: "/dl/list", err: &engine.PartialPlaylistError{Failed: 2, Reason: "private video"}})
+	m.setTarget(&core.TargetInspection{Type: core.TargetTorrent, Name: "torrent"})
+	m.bakeInto("/dl", 1)
+	m.enqueue("https://x/second")
+	m = send(m, bakeSeedingMsg{}, esc)
+	if m.stage != StageBaking || m.queueDone != 1 || len(m.queueFailed) != 0 {
+		t.Errorf("stage %s, done %d, failed %q", m.stage, m.queueDone, m.queueFailed)
+	}
+}
+
+func TestEndingTheLastSeedKeepsTheFailures(t *testing.T) {
+	m := bakingModel(t)
+	m.enqueue("https://x/torrent")
+	m = send(m, bakeDoneMsg{err: errors.New("disk full")}, bakeSeedingMsg{}, tea.KeyPressMsg{Code: tea.KeyEsc})
+	out := m.View().Content
+	if m.stage != StageBaked || m.FinalPath != "/dl" || m.FailedItems != 1 || !strings.Contains(out, "1 failed") || !strings.Contains(out, "first: disk full") {
+		t.Errorf("stage %s, path %q, failed %d:\n%s", m.stage, m.FinalPath, m.FailedItems, out)
+	}
+
+	// Without a queue there is nothing to count.
+	m = send(bakingModel(t), bakeSeedingMsg{}, tea.KeyPressMsg{Code: tea.KeyEsc})
+	if m.stage != StageBaked || m.FinalPath != "/dl" || m.FailedItems != 0 {
+		t.Errorf("stage %s, path %q, failed %d", m.stage, m.FinalPath, m.FailedItems)
+	}
+}
