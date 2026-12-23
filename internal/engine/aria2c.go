@@ -412,7 +412,8 @@ func (b *batchProgress) line(line string) *BakeProgress {
 }
 
 var (
-	ariaErrorLineRegex    = regexp.MustCompile(`^\[ERROR\]\s*(.+)$`)
+	// aria2c prints the cause of an error as the last of several "[file:line] errorCode=n text" lines.
+	ariaErrorLineRegex    = regexp.MustCompile(`\berrorCode=\d+ (.+)$`)
 	ariaNoticeFileRegex   = regexp.MustCompile(`\[NOTICE\] Download complete:\s*(.+)$`)
 	ariaTableSuccessRegex = regexp.MustCompile(`^[0-9a-fA-F]+\|OK\s*\|\s*[^|]+\|(.+)$`)
 )
@@ -500,8 +501,8 @@ func runAria2Process(
 
 	err = cmd.Wait()
 	for _, line := range strings.Split(stderrBuf.String(), "\n") {
-		if strings.Contains(line, "[ERROR]") {
-			lastAriaError = strings.TrimSpace(line)
+		if m := ariaErrorLineRegex.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+			lastAriaError = m[1]
 		}
 	}
 	if ctx.Err() != nil {
@@ -513,6 +514,10 @@ func runAria2Process(
 			return resolvedFile, nil
 		}
 		return outputDir, nil
+	}
+
+	if files > 1 && batch.done > 0 && batch.done < files {
+		return outputDir, &PartialPlaylistError{Failed: files - batch.done}
 	}
 
 	exitCode := 1

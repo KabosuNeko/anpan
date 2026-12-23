@@ -54,12 +54,12 @@ var (
 	extractAudioTargetRegex = regexp.MustCompile(`^\[ExtractAudio\] Destination: (.+)$`)
 )
 
-// PartialPlaylistError reports a playlist that finished with some items missing.
-// BakeVideo returns it together with the output path.
+// PartialPlaylistError reports a playlist or a batch of files that finished with some items missing.
+// It is returned together with the output path.
 type PartialPlaylistError struct{ Failed int }
 
 func (e *PartialPlaylistError) Error() string {
-	return fmt.Sprintf("%d playlist items failed", e.Failed)
+	return fmt.Sprintf("%d items failed", e.Failed)
 }
 
 // cookieArgs makes yt-dlp use the login of the configured browser, if any.
