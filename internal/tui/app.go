@@ -313,6 +313,8 @@ type Model struct {
 	FailedItems int
 	// partialErr says why FailedItems are missing.
 	partialErr error
+	// Cancelled is set when the user quit with ctrl+c.
+	Cancelled bool
 	// Failed holds the error text when the run ended in StageError.
 	Failed string
 	// ExitWhenDone quits the program once the target is baked or has failed (batch mode).
@@ -1049,6 +1051,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		}
 
 	case "ctrl+c":
+		m.Cancelled = true
 		return m, tea.Quit, true
 
 	case "ctrl+s":

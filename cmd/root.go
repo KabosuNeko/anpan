@@ -109,7 +109,7 @@ Examples:
 					failed++
 					fmt.Printf("✗ failed: %s\n", m.Failed)
 				}
-				if batch && !m.Finished() { // ctrl+c or a signal
+				if batch && (m.Cancelled || !m.Finished()) { // ctrl+c or a signal
 					fmt.Printf("\n✗ batch stopped (%d of %d items not run)\n", total-i-1, total)
 					return nil
 				}
