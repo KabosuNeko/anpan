@@ -46,16 +46,11 @@ Examples:
 			var targets []string
 
 			if inputFile != "" {
-				data, err := os.ReadFile(inputFile)
+				links, err := readLinks(inputFile)
 				if err != nil {
 					return fmt.Errorf("could not read input file: %w", err)
 				}
-				for _, line := range strings.Split(string(data), "\n") {
-					trimmed := strings.TrimSpace(line)
-					if trimmed != "" && !strings.HasPrefix(trimmed, "#") {
-						targets = append(targets, trimmed)
-					}
-				}
+				targets = links
 			}
 
 			for _, arg := range args {
@@ -137,6 +132,23 @@ func init() {
 	rootCmd.Flags().StringVarP(&inputFile, "input", "i", "", "batch download from a text file (one URL per line)")
 	rootCmd.Flags().StringVarP(&inputFile, "file", "f", "", "batch download from a text file (alias for -i)")
 	rootCmd.Version = Version
+}
+
+// readLinks returns the lines of a link file without blank lines, comments
+// and the byte order mark of Windows editors.
+func readLinks(path string) ([]string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var links []string
+	for _, line := range strings.Split(strings.TrimPrefix(string(data), "\ufeff"), "\n") {
+		trimmed := strings.TrimSpace(line)
+		if trimmed != "" && !strings.HasPrefix(trimmed, "#") {
+			links = append(links, trimmed)
+		}
+	}
+	return links, nil
 }
 
 func Execute() {
