@@ -8,6 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/KabosuNeko/anpan/internal/core"
+	"github.com/KabosuNeko/anpan/internal/engine"
 )
 
 func bakingModel(t *testing.T) Model {
@@ -91,5 +92,19 @@ func TestQueueIsNotFinishedBetweenLinks(t *testing.T) {
 	}
 	if m = send(m, bakeDoneMsg{path: "/dl/second"}); !m.Finished() {
 		t.Error("not finished after the last link")
+	}
+}
+
+func TestQueueNamesTheFailedFirstDownload(t *testing.T) {
+	for name, target := range map[string]*core.TargetInspection{
+		"file.zip": {Type: core.TargetDirect, Filename: "file.zip"},
+		"my post":  {Type: core.TargetArchive, ArchivePost: &engine.ArchivePost{Title: "my post"}},
+	} {
+		m := bakingModel(t)
+		m.setTarget(target)
+		m.archivePost = target.ArchivePost
+		if got := m.bakeTitle(); got != name {
+			t.Errorf("title = %q, want %q", got, name)
+		}
 	}
 }

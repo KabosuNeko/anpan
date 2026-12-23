@@ -309,7 +309,7 @@ type Model struct {
 
 	// Final outcome
 	FinalPath string
-	// FailedItems counts the playlist items missing from a finished download.
+	// FailedItems counts the playlist items or files missing from a finished download.
 	FailedItems int
 	// Failed holds the error text when the run ended in StageError.
 	Failed string
@@ -687,6 +687,12 @@ func (m Model) bakeTitle() string {
 	}
 	if m.target != nil && m.target.Name != "" {
 		return m.target.Name
+	}
+	if m.target != nil && m.target.Filename != "" {
+		return m.target.Filename
+	}
+	if m.archivePost != nil && m.archivePost.Title != "" {
+		return m.archivePost.Title
 	}
 	if m.probeResult != nil && m.probeResult.Meta.Title != "" {
 		return m.probeResult.Meta.Title
