@@ -814,6 +814,7 @@ func (m *Model) promptDest(title, sub string) {
 func (m *Model) bakeInto(dest string, parts int) tea.Cmd {
 	m.chosenDest = dest
 	m.queue, m.queueDone, m.queueFailed = nil, 0, nil
+	m.FailedItems, m.partialErr = 0, nil
 	m.addingLink, m.queueNote = false, ""
 	m.stage = StageBaking
 	m.processing = false

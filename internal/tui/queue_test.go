@@ -156,3 +156,15 @@ func TestBatchItemStaysFinished(t *testing.T) {
 		t.Error("ctrl+c was ignored")
 	}
 }
+
+func TestSeedingIsNotBlamedForAnEarlierDownload(t *testing.T) {
+	esc := tea.KeyPressMsg{Code: tea.KeyEsc}
+	m := send(bakingModel(t), bakeDoneMsg{path: "/dl/list", err: &engine.PartialPlaylistError{Failed: 2, Reason: "private video"}})
+	m.setTarget(&core.TargetInspection{Type: core.TargetTorrent, Name: "torrent"})
+	m.bakeInto("/dl", 1)
+	m.enqueue("https://x/second")
+	m = send(m, bakeSeedingMsg{}, esc)
+	if m.stage != StageBaking || m.queueDone != 1 || len(m.queueFailed) != 0 {
+		t.Errorf("stage %s, done %d, failed %q", m.stage, m.queueDone, m.queueFailed)
+	}
+}
