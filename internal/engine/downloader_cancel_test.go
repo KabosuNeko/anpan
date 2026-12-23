@@ -57,6 +57,7 @@ echo "$PWD/1.mp4"
 echo "[download] Downloading item 2 of 2"
 echo "[download] Destination: $PWD/2.mp4"
 echo partial > 2.mp4.part
+echo control > 2.mp4.part.aria2
 echo 'ANPAN|1|2|2|1|1'
 exec sleep 5
 `, cancelOnProgress(cancel))
@@ -66,8 +67,8 @@ exec sleep 5
 	if _, err := os.Stat(filepath.Join(dir, "1.mp4")); err != nil {
 		t.Errorf("finished item must survive a cancel: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "2.mp4.part")); !os.IsNotExist(err) {
-		t.Errorf("unfinished item should be cleaned up, stat err = %v", err)
+	if left, _ := filepath.Glob(filepath.Join(dir, "2.mp4*")); len(left) > 0 {
+		t.Errorf("unfinished item should be cleaned up, left %v", left)
 	}
 }
 
@@ -79,7 +80,7 @@ echo "ERROR: [youtube] abc: Private video" >&2
 exit 1
 `, BakeHandlers{})
 	var partial *PartialPlaylistError
-	if !errors.As(err, &partial) || partial.Failed != 1 || path != dir {
+	if !errors.As(err, &partial) || partial.Failed != 1 || !strings.Contains(err.Error(), "Private video") || path != dir {
 		t.Errorf("path = %q, err = %v; want %q and 1 failed item", path, err, dir)
 	}
 

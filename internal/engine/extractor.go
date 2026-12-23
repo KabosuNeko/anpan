@@ -39,6 +39,10 @@ type VideoMeta struct {
 	WebpageURL   string      `json:"webpage_url,omitempty"`
 	ExtractorKey string      `json:"extractor_key,omitempty"`
 	Formats      []RawStream `json:"formats,omitempty"`
+	// Entries are the videos of a post that holds several; the post itself then has no formats.
+	Entries []struct {
+		Formats []RawStream `json:"formats"`
+	} `json:"entries,omitempty"`
 }
 
 type PortionKind string
@@ -247,6 +251,10 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 				heightMap[*s.Height] = true
 			}
 		}
+	}
+
+	for _, e := range meta.Entries {
+		hasVideo = hasVideo || slices.ContainsFunc(e.Formats, RawStream.hasVideo)
 	}
 
 	var heights = slices.SortedFunc(maps.Keys(heightMap), func(a, b int) int {

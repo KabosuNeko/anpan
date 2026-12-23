@@ -2,6 +2,7 @@ package system
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -117,5 +118,18 @@ func TestLoadConfigReplacesUnsupportedConnections(t *testing.T) {
 	}
 	if got := LoadConfig().Connections; got != 16 {
 		t.Errorf("connections = %d, want 16", got)
+	}
+}
+
+func TestLoadConfigExpandsHomeInOutDir(t *testing.T) {
+	isolateTestHome(t)
+	cfg := DefaultConfig()
+	want := filepath.Join(filepath.Dir(cfg.OutDir), "Videos")
+	cfg.OutDir = "~/Videos"
+	if err := SaveConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+	if got := LoadConfig().OutDir; got != want {
+		t.Errorf("outDir = %q, want %q", got, want)
 	}
 }

@@ -309,16 +309,18 @@ type Model struct {
 
 	// Final outcome
 	FinalPath string
-	// FailedItems counts the playlist items missing from a finished download.
+	// FailedItems counts the playlist items or files missing from a finished download.
 	FailedItems int
-	// Failed holds the error text when the run ended in StageError.
-	Failed string
+	// partialErr says why FailedItems are missing.
+	partialErr error
 	// Cancelled is set when the user quit with ctrl+c.
 	Cancelled bool
+	// Failed holds the error text when the run ended in StageError.
+	Failed string
 	// ExitWhenDone quits the program once the target is baked or has failed (batch mode).
 	ExitWhenDone bool
 
-	// background tracks work (lyrics) that must finish before the process exits.
+	// background tracks work (downloads, seeding, lyrics) that must finish before the process exits.
 	background *sync.WaitGroup
 
 	ctx       context.Context
@@ -464,8 +466,10 @@ func (m *Model) beginInspect(val string) tea.Cmd {
 func (m *Model) listTorrentFiles() tea.Cmd {
 	m.stage = StageProbing
 	m.statusText = "reading the file list…"
-	target, ctx := m.target.Target, m.ctx
+	target, ctx, background := m.target.Target, m.ctx, m.background
 	return tea.Batch(m.spinner.Tick, m.asOp(func() tea.Msg {
+		background.Add(1)
+		defer background.Done()
 		aria2c, err := engine.FindAria2c()
 		if err != nil {
 			return torrentFilesMsg{err: err}
@@ -600,12 +604,25 @@ func (m Model) bakeHandlers() engine.BakeHandlers {
 	}
 }
 
+func isQueueLink(word string) bool {
+	lower := strings.ToLower(word)
+	return strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://") || strings.HasPrefix(lower, "magnet:?") || engine.IsInfoHash(word)
+}
+
 // enqueue adds the links in text to the queue.
 func (m *Model) enqueue(text string) {
 	added := 0
-	for _, link := range strings.Fields(text) {
-		lower := strings.ToLower(link)
-		if strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://") || strings.HasPrefix(lower, "magnet:?") || engine.IsInfoHash(link) {
+	words := strings.Fields(text)
+	for i, link := range words {
+		if isQueueLink(link) {
+			end := i + 1
+			for end < len(words) && !isQueueLink(words[end]) {
+				end++
+			}
+			// "link 01:20-03:45" takes a part, as in the main input.
+			if p := core.ParseURLInput(strings.Join(words[i:end], " ")); p.CleanURL == link && p.TimeRange != "" && strings.Contains(link, "://") {
+				link += " " + p.TimeRange
+			}
 			m.queue = append(m.queue, link)
 			system.AddToHistory(link)
 			added++
@@ -626,7 +643,7 @@ func (m *Model) queueStep(path string, err error) tea.Cmd {
 	} else {
 		m.queueDone++
 		if m.FailedItems > 0 {
-			m.queueFailed = append(m.queueFailed, fmt.Sprintf("%s: %d items", m.bakeTitle(), m.FailedItems))
+			m.queueFailed = append(m.queueFailed, fmt.Sprintf("%s: %v", m.bakeTitle(), m.partialErr))
 		}
 	}
 	m.FailedItems = 0
@@ -675,10 +692,24 @@ func (m Model) bakeTitle() string {
 	if m.target != nil && m.target.Name != "" {
 		return m.target.Name
 	}
+	if m.target != nil && m.target.Filename != "" {
+		return m.target.Filename
+	}
+	if m.archivePost != nil && m.archivePost.Title != "" {
+		return m.archivePost.Title
+	}
 	if m.probeResult != nil && m.probeResult.Meta.Title != "" {
 		return m.probeResult.Meta.Title
 	}
 	return "Download"
+}
+
+// Failures says what is missing from a finished download, and why.
+func (m Model) Failures() []string {
+	if len(m.queueFailed) == 0 && m.FailedItems > 0 && m.partialErr != nil {
+		return []string{m.partialErr.Error()}
+	}
+	return m.queueFailed
 }
 
 // queueUsed reports whether links were added to the running download.
@@ -956,6 +987,8 @@ func (m *Model) startSeedingProcess(torrentPath, dataDir string) tea.Cmd {
 	m.seedingProgress = engine.BakeProgress{}
 
 	return func() tea.Msg {
+		m.background.Add(1)
+		defer m.background.Done()
 		aria2c, err := engine.FindAria2c()
 		if err != nil {
 			return seedFailedMsg{err: err}
@@ -1027,11 +1060,6 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 
 	case "ctrl+c":
 		m.Cancelled = true
-		m.cancelCtx()
-		m.cleanupProbeCache()
-		if m.seedingCancel != nil {
-			m.seedingCancel()
-		}
 		return m, tea.Quit, true
 
 	case "ctrl+s":
@@ -1747,11 +1775,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return nm, cmd
 }
 
-// WaitBackground blocks until background work such as lyrics saving has finished.
-func (m Model) WaitBackground() {
-	if m.background != nil {
-		m.background.Wait()
+// Finished reports whether the run ended with a result, not by a signal or ctrl+c.
+func (m Model) Finished() bool {
+	return m.stage == StageBaked || m.stage == StageError
+}
+
+// Stop cancels what still runs and waits until it has saved or cleaned up its files.
+// Call it after every run: a signal ends the program without the model hearing of it.
+func (m Model) Stop() {
+	m.cancelCtx()
+	if m.seedingCancel != nil {
+		m.seedingCancel()
 	}
+	m.background.Wait()
+	m.cleanupProbeCache()
 }
 
 func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -2044,10 +2081,10 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case bakeDoneMsg:
-		m.FailedItems = 0
+		m.FailedItems, m.partialErr = 0, nil
 		var partial *engine.PartialPlaylistError
 		if errors.As(msg.err, &partial) {
-			m.FailedItems = partial.Failed
+			m.FailedItems, m.partialErr = partial.Failed, partial
 		} else if msg.err != nil {
 			m.stage = StageError
 			m.errText = msg.err.Error()
@@ -2455,8 +2492,9 @@ func (m Model) View() tea.View {
 		status := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render(statusText))
 		home, _ := os.UserHomeDir()
 		path := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(units.ShortenPath(m.FinalPath, home, panelWidth)))
-		for _, f := range m.queueFailed[max(len(m.queueFailed)-5, 0):] {
-			path += "\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleError.Render(units.Truncate("✗ "+f, panelWidth)))
+		failures := m.Failures()
+		for _, f := range failures[max(len(failures)-5, 0):] {
+			path += "\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleError.Render(units.Truncate("✗ "+f, 2*panelWidth)))
 		}
 		again := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render("↵ download another"))
 		stageBlock = fmt.Sprintf("%s\n%s\n\n%s", status, path, again)

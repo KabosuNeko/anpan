@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
@@ -112,5 +113,25 @@ func TestCreateTorrentSkipsSymlinks(t *testing.T) {
 	}
 	if created.TotalBytes != 5 {
 		t.Errorf("expected only the regular file (5 bytes), got %d", created.TotalBytes)
+	}
+}
+
+func TestCreateTorrentKeepsForeignTorrentFile(t *testing.T) {
+	src := filepath.Join(t.TempDir(), "disk.iso")
+	foreign := []byte("d8:announce10:http://x/ae")
+	for path, body := range map[string][]byte{src: []byte("data"), src + ".torrent": foreign} {
+		if err := os.WriteFile(path, body, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := src + " (2).torrent"
+	for range 2 { // the second time it replaces our own file
+		created, err := CreateTorrent(src, "", nil)
+		if err != nil || created.TorrentPath != want {
+			t.Fatalf("got %+v, %v; want %s", created, err, want)
+		}
+	}
+	if got, _ := os.ReadFile(src + ".torrent"); !bytes.Equal(got, foreign) {
+		t.Errorf("the torrent the user already had was overwritten: %q", got)
 	}
 }

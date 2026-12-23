@@ -54,12 +54,18 @@ var (
 	extractAudioTargetRegex = regexp.MustCompile(`^\[ExtractAudio\] Destination: (.+)$`)
 )
 
-// PartialPlaylistError reports a playlist that finished with some items missing.
-// BakeVideo returns it together with the output path.
-type PartialPlaylistError struct{ Failed int }
+// PartialPlaylistError reports a playlist or a batch of files that finished with some items missing.
+// It is returned together with the output path.
+type PartialPlaylistError struct {
+	Failed int
+	Reason string // of the last failure
+}
 
 func (e *PartialPlaylistError) Error() string {
-	return fmt.Sprintf("%d playlist items failed", e.Failed)
+	if e.Reason == "" {
+		return fmt.Sprintf("%d items failed", e.Failed)
+	}
+	return fmt.Sprintf("%d items failed: %s", e.Failed, e.Reason)
 }
 
 // cookieArgs makes yt-dlp use the login of the configured browser, if any.
@@ -299,6 +305,7 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 		for _, d := range destinations {
 			_ = os.Remove(d)
 			_ = os.Remove(d + ".part")
+			_ = os.Remove(d + ".part.aria2")
 			_ = os.Remove(d + ".ytdl")
 		}
 		return "", fmt.Errorf("download cancelled")
@@ -308,7 +315,7 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 		// yt-dlp exits 1 when any item failed, even if the rest were saved.
 		failed := strings.Count("\n"+stderrBuf.String(), "\nERROR:")
 		if opts.IsPlaylist && finalFilepath != "" && failed > 0 && cmd.ProcessState.ExitCode() == 1 {
-			return filepath.Dir(finalFilepath), &PartialPlaylistError{Failed: failed}
+			return filepath.Dir(finalFilepath), &PartialPlaylistError{Failed: failed, Reason: CleanErrorOutput(stderrBuf.String())}
 		}
 		clean := CleanErrorOutput(stderrBuf.String())
 		if clean != "" {

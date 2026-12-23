@@ -2,6 +2,9 @@ package cmd
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -66,5 +69,16 @@ func TestRootAcceptsLinksAsArguments(t *testing.T) {
 	}
 	if cmd, _, err := rootCmd.Find([]string{"search", "ubuntu"}); err != nil || cmd != searchCmd {
 		t.Errorf("subcommands must still be found, got %v, %v", cmd.Name(), err)
+	}
+}
+
+func TestReadLinksSkipsByteOrderMark(t *testing.T) {
+	list := filepath.Join(t.TempDir(), "links.txt")
+	if err := os.WriteFile(list, []byte("\ufeffhttps://x/a\r\n# note\n\nhttps://x/b"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := readLinks(list)
+	if want := []string{"https://x/a", "https://x/b"}; err != nil || !slices.Equal(got, want) {
+		t.Errorf("readLinks = %q, %v; want %q", got, err, want)
 	}
 }

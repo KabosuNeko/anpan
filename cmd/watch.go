@@ -99,8 +99,8 @@ func watchDownload(ctx context.Context, config system.AnpanConfig, link, dir str
 			return err
 		}
 	}
-	_, err := core.Download(ctx, config, target, dir, engine.BakeHandlers{})
-	if err != nil && target.Type == core.TargetVideo && strings.Contains(err.Error(), "Unsupported URL") {
+	saved, err := core.Download(ctx, config, target, dir, engine.BakeHandlers{})
+	if err != nil && saved == "" && target.Type == core.TargetVideo && strings.Contains(err.Error(), "Unsupported URL") {
 		// Not a video page: a plain file whose link does not look like one.
 		_, err = core.Download(ctx, config, direct, dir, engine.BakeHandlers{})
 	}

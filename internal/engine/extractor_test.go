@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"encoding/json"
 	"regexp"
 	"strings"
 	"testing"
@@ -227,5 +228,24 @@ func TestJSRuntimeHint(t *testing.T) {
 	}
 	if got := JSRuntimeHint(VideoMeta{ExtractorKey: "Vimeo"}); got != "" {
 		t.Errorf("other sites need no deno, got %q", got)
+	}
+}
+
+// yt-dlp describes a post with several videos as a list: the formats are in its entries.
+func TestPostWithSeveralVideosOffersVideo(t *testing.T) {
+	for _, tc := range []struct {
+		json string
+		want PortionKind
+	}{
+		{`{"_type":"playlist","entries":[null,{"formats":[{"vcodec":"avc1","acodec":"mp4a","height":720}]}]}`, PortionKindVideo},
+		{`{"_type":"playlist","entries":[{"formats":[{"vcodec":"none","acodec":"mp3"}]}]}`, PortionKindAudio},
+	} {
+		var meta VideoMeta
+		if err := json.Unmarshal([]byte(tc.json), &meta); err != nil {
+			t.Fatal(err)
+		}
+		if got := ExtractPortions(meta, nil)[0]; got.Kind != tc.want {
+			t.Errorf("%s: first choice is %q, want %s", tc.json, got.Label, tc.want)
+		}
 	}
 }

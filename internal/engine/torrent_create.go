@@ -156,6 +156,9 @@ func CreateTorrent(sourcePath string, outPath string, opts *TorrentCreateOptions
 	destTorrentPath := outPath
 	if destTorrentPath == "" {
 		destTorrentPath = absPath + ".torrent"
+		for n := 2; !replaceableTorrent(destTorrentPath); n++ {
+			destTorrentPath = fmt.Sprintf("%s (%d).torrent", absPath, n)
+		}
 	}
 
 	if err := os.WriteFile(destTorrentPath, rootBencoded, 0644); err != nil {
@@ -172,6 +175,13 @@ func CreateTorrent(sourcePath string, outPath string, opts *TorrentCreateOptions
 		PieceLength: pieceLength,
 		PiecesCount: pieceCount,
 	}, nil
+}
+
+// replaceableTorrent reports whether path is free or a torrent made by anpan. Any
+// other one may be what the user downloaded the files with, and cannot be made again.
+func replaceableTorrent(path string) bool {
+	data, err := os.ReadFile(path)
+	return err != nil || bytes.Contains(data, []byte("10:created by5:anpan"))
 }
 
 type fileMeta struct {

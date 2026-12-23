@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -46,16 +47,11 @@ Examples:
 			var targets []string
 
 			if inputFile != "" {
-				data, err := os.ReadFile(inputFile)
+				links, err := readLinks(inputFile)
 				if err != nil {
 					return fmt.Errorf("could not read input file: %w", err)
 				}
-				for _, line := range strings.Split(string(data), "\n") {
-					trimmed := strings.TrimSpace(line)
-					if trimmed != "" && !strings.HasPrefix(trimmed, "#") {
-						targets = append(targets, trimmed)
-					}
-				}
+				targets = links
 			}
 
 			for _, arg := range args {
@@ -87,22 +83,27 @@ Examples:
 				model.SetProgram(p)
 
 				finalModel, err := p.Run()
+				m, ok := finalModel.(tui.Model)
+				if ok {
+					m.Stop()
+				}
 				if err != nil {
-					if !batch {
+					if !batch || errors.Is(err, tea.ErrInterrupted) {
 						return err
 					}
 					failed++
 					fmt.Printf("✗ failed: %v\n", err)
 					continue
 				}
-				m, ok := finalModel.(tui.Model)
 				if !ok {
 					continue
 				}
-				m.WaitBackground()
 				switch {
 				case m.FinalPath != "" && m.FailedItems > 0:
 					fmt.Printf("done → %s (%d failed)\n", m.FinalPath, m.FailedItems)
+					for _, reason := range m.Failures() {
+						fmt.Printf("  ✗ %s\n", reason)
+					}
 				case m.FinalPath != "" && batch:
 					fmt.Printf("✓ done → %s\n", m.FinalPath)
 				case m.FinalPath != "":
@@ -111,7 +112,7 @@ Examples:
 					failed++
 					fmt.Printf("✗ failed: %s\n", m.Failed)
 				}
-				if batch && m.Cancelled {
+				if batch && (m.Cancelled || !m.Finished()) { // ctrl+c or a signal
 					fmt.Printf("\n✗ batch stopped (%d of %d items not run)\n", total-i-1, total)
 					return nil
 				}
@@ -137,6 +138,23 @@ func init() {
 	rootCmd.Flags().StringVarP(&inputFile, "input", "i", "", "batch download from a text file (one URL per line)")
 	rootCmd.Flags().StringVarP(&inputFile, "file", "f", "", "batch download from a text file (alias for -i)")
 	rootCmd.Version = Version
+}
+
+// readLinks returns the lines of a link file without blank lines, comments
+// and the byte order mark of Windows editors.
+func readLinks(path string) ([]string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var links []string
+	for _, line := range strings.Split(strings.TrimPrefix(string(data), "\ufeff"), "\n") {
+		trimmed := strings.TrimSpace(line)
+		if trimmed != "" && !strings.HasPrefix(trimmed, "#") {
+			links = append(links, trimmed)
+		}
+	}
+	return links, nil
 }
 
 func Execute() {
