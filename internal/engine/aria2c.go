@@ -516,15 +516,15 @@ func runAria2Process(
 		return outputDir, nil
 	}
 
-	if files > 1 && batch.done > 0 && batch.done < files {
-		return outputDir, &PartialPlaylistError{Failed: files - batch.done}
-	}
-
 	exitCode := 1
 	if exitErr, ok := err.(*exec.ExitError); ok {
 		exitCode = exitErr.ExitCode()
 	}
-	return "", fmt.Errorf("%s", formatAriaError(exitCode, lastAriaError))
+	reason := formatAriaError(exitCode, lastAriaError)
+	if files > 1 && batch.done > 0 && batch.done < files {
+		return outputDir, &PartialPlaylistError{Failed: files - batch.done, Reason: reason}
+	}
+	return "", fmt.Errorf("%s", reason)
 }
 
 func formatAriaError(code int, rawErr string) string {

@@ -311,6 +311,8 @@ type Model struct {
 	FinalPath string
 	// FailedItems counts the playlist items or files missing from a finished download.
 	FailedItems int
+	// partialErr says why FailedItems are missing.
+	partialErr error
 	// Failed holds the error text when the run ended in StageError.
 	Failed string
 	// ExitWhenDone quits the program once the target is baked or has failed (batch mode).
@@ -639,7 +641,7 @@ func (m *Model) queueStep(path string, err error) tea.Cmd {
 	} else {
 		m.queueDone++
 		if m.FailedItems > 0 {
-			m.queueFailed = append(m.queueFailed, fmt.Sprintf("%s: %d items", m.bakeTitle(), m.FailedItems))
+			m.queueFailed = append(m.queueFailed, fmt.Sprintf("%s: %v", m.bakeTitle(), m.partialErr))
 		}
 	}
 	m.FailedItems = 0
@@ -2068,10 +2070,10 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case bakeDoneMsg:
-		m.FailedItems = 0
+		m.FailedItems, m.partialErr = 0, nil
 		var partial *engine.PartialPlaylistError
 		if errors.As(msg.err, &partial) {
-			m.FailedItems = partial.Failed
+			m.FailedItems, m.partialErr = partial.Failed, partial
 		} else if msg.err != nil {
 			m.stage = StageError
 			m.errText = msg.err.Error()
@@ -2479,7 +2481,11 @@ func (m Model) View() tea.View {
 		status := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render(statusText))
 		home, _ := os.UserHomeDir()
 		path := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(units.ShortenPath(m.FinalPath, home, panelWidth)))
-		for _, f := range m.queueFailed[max(len(m.queueFailed)-5, 0):] {
+		failures := m.queueFailed
+		if len(failures) == 0 && m.FailedItems > 0 && m.partialErr != nil {
+			failures = []string{m.partialErr.Error()}
+		}
+		for _, f := range failures[max(len(failures)-5, 0):] {
 			path += "\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleError.Render(units.Truncate("✗ "+f, panelWidth)))
 		}
 		again := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render("↵ download another"))

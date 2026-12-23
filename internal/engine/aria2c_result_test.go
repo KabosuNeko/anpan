@@ -37,8 +37,8 @@ func TestBatchKeepsWhatWasDownloaded(t *testing.T) {
 	bin := fakeAria2c(t, "12/23 20:31:52 [NOTICE] Download complete: "+dir+"/a", "3")
 	path, err := BakeBatchDownload(t.Context(), BatchDownloadOptions{Aria2cBin: bin, Items: items, OutputDir: dir}, BakeHandlers{})
 	var partial *PartialPlaylistError
-	if path != dir || !errors.As(err, &partial) || partial.Failed != 1 {
-		t.Errorf("got %q, %v; want %q and one failed file", path, err, dir)
+	if path != dir || !errors.As(err, &partial) || partial.Failed != 1 || !strings.Contains(err.Error(), "404") {
+		t.Errorf("got %q, %v; want %q and one failed file with its reason", path, err, dir)
 	}
 
 	bin = fakeAria2c(t, "", "3")

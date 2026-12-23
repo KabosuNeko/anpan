@@ -108,3 +108,18 @@ func TestQueueNamesTheFailedFirstDownload(t *testing.T) {
 		}
 	}
 }
+
+func TestReasonOfPartialFailureIsShown(t *testing.T) {
+	partial := bakeDoneMsg{path: "/dl/post", err: &engine.PartialPlaylistError{Failed: 2, Reason: "disk full"}}
+	m := send(bakingModel(t), partial)
+	if out := m.View().Content; m.stage != StageBaked || !strings.Contains(out, "disk full") {
+		t.Errorf("stage %s, want the reason:\n%s", m.stage, out)
+	}
+
+	m = bakingModel(t)
+	m.enqueue("https://x/second")
+	m = send(m, partial, bakeDoneMsg{path: "/dl/second"})
+	if out := m.View().Content; !strings.Contains(out, "first: 2 items failed: disk full") {
+		t.Errorf("the queue does not give the reason:\n%s", out)
+	}
+}

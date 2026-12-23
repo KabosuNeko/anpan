@@ -80,7 +80,7 @@ echo "ERROR: [youtube] abc: Private video" >&2
 exit 1
 `, BakeHandlers{})
 	var partial *PartialPlaylistError
-	if !errors.As(err, &partial) || partial.Failed != 1 || path != dir {
+	if !errors.As(err, &partial) || partial.Failed != 1 || !strings.Contains(err.Error(), "Private video") || path != dir {
 		t.Errorf("path = %q, err = %v; want %q and 1 failed item", path, err, dir)
 	}
 
