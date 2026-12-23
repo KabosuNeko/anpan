@@ -201,3 +201,26 @@ func BenchmarkWatcherManyFiles(b *testing.B) {
 	}
 	b.ReportMetric(float64(peak), "peak-jobs")
 }
+
+func TestWatcherDownloadsLinksAddedMeanwhile(t *testing.T) {
+	dir := t.TempDir()
+	list := filepath.Join(dir, "links.txt")
+	write := func(body string) {
+		if err := os.WriteFile(list, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("https://x/a\n")
+	var got []string
+	download := func(_ context.Context, target, _ string) error {
+		if len(got) == 0 {
+			write("https://x/a\nhttps://x/b\n")
+		}
+		got = append(got, target)
+		return nil
+	}
+	processWatchFile(context.Background(), WatcherConfig{WatchDir: dir, Download: download}, dir, dir, "links.txt", list)
+	if !slices.Equal(got, []string{"https://x/a", "https://x/b"}) {
+		t.Errorf("downloaded %v, want also the link added during the first download", got)
+	}
+}

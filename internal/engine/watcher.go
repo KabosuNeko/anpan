@@ -166,7 +166,19 @@ func processWatchFile(ctx context.Context, cfg WatcherConfig, processedDir, fail
 	}
 
 	var done []string
-	for _, target := range targets {
+	for i := 0; ; i++ {
+		if i == len(targets) { // links may have been added to the file meanwhile
+			now, _ := extractTargetsFromWatchFile(filePath)
+			for _, t := range now {
+				if !slices.Contains(targets, t) {
+					targets = append(targets, t)
+				}
+			}
+			if i == len(targets) {
+				break
+			}
+		}
+		target := targets[i]
 		err := cfg.Download(ctx, target, dest)
 		if err == nil {
 			done = append(done, target)
