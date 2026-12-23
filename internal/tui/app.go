@@ -321,12 +321,31 @@ type Model struct {
 	ExitWhenDone bool
 
 	// background tracks work (downloads, seeding, lyrics) that must finish before the process exits.
-	background *sync.WaitGroup
+	background *tasks
 
 	ctx       context.Context
 	cancelCtx context.CancelFunc
 	// opSeq identifies the running operation; cancelling moves it on.
 	opSeq int
+}
+
+// tasks is a WaitGroup whose Add may run at the same time as Wait: work starts
+// in its own goroutine, also while the program quits.
+type tasks struct {
+	sync.WaitGroup
+	mu sync.Mutex
+}
+
+func (t *tasks) Add(n int) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.WaitGroup.Add(n)
+}
+
+func (t *tasks) Wait() {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.WaitGroup.Wait()
 }
 
 func (m Model) SetProgram(p *tea.Program) {
@@ -380,7 +399,7 @@ func NewModel(version, initialURL, initialOutDir string) Model {
 		stage:            StageInput,
 		config:           cfg,
 		bridge:           &ProgramBridge{},
-		background:       &sync.WaitGroup{},
+		background:       &tasks{},
 		history:          system.LoadHistory(),
 		historyPos:       -1,
 		searchHistoryPos: -1,
