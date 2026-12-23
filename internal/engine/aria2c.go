@@ -200,8 +200,7 @@ func BakeDirectDownload(ctx context.Context, opts DirectDownloadOptions, handler
 	args = append(args, "--", opts.URL)
 
 	saved, err := runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, opts.Filename, 1, handlers)
-	if err == nil && !wantsHTML(opts, saved) && isHTMLFile(saved) {
-		_ = os.Remove(saved)
+	if err == nil && !wantsHTML(opts, saved) && removeWebPage(opts.OutputDir, saved) {
 		return "", errors.New("the server sent a web page instead of the file: the link may have expired or need a login")
 	}
 	return saved, err
@@ -226,19 +225,31 @@ func wantsHTML(opts DirectDownloadOptions, saved string) bool {
 	return false
 }
 
-// isHTMLFile looks at the content, as servers get the Content-Type wrong. Only
-// the start of a full page counts: other text formats may hold single tags.
-func isHTMLFile(name string) bool {
-	f, err := os.Open(name)
+// removeWebPage deletes the file if it is a web page and reports whether it was.
+// It looks at the content, as servers get the Content-Type wrong. Only the start
+// of a full page counts: other text formats may hold single tags. os.Root keeps
+// it inside dir, whatever name the server gave.
+func removeWebPage(dir, saved string) bool {
+	name, err := filepath.Rel(dir, saved)
 	if err != nil {
 		return false
 	}
-	defer f.Close()
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return false
+	}
+	defer root.Close()
+	f, err := root.Open(name)
+	if err != nil {
+		return false
+	}
 	head, err := io.ReadAll(io.LimitReader(f, 4096))
-	if err != nil {
+	f.Close()
+	if err != nil || !htmlStartRegex.Match(head) {
 		return false
 	}
-	return htmlStartRegex.Match(head)
+	_ = root.Remove(name)
+	return true
 }
 
 // htmlStartRegex allows a byte order mark, an XML declaration and comments before the page.

@@ -53,3 +53,24 @@ func TestDirectDownloadRefusesAWebPage(t *testing.T) {
 		})
 	}
 }
+
+// The check may only open and delete files inside the download folder.
+func TestWebPageCheckStaysInTheDownloadFolder(t *testing.T) {
+	const page = "<!DOCTYPE html><html></html>"
+	outside := filepath.Join(t.TempDir(), "mine.zip")
+	if err := os.WriteFile(outside, []byte(page), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	link := filepath.Join(dir, "link.zip")
+	if err := os.Symlink(outside, link); err != nil {
+		t.Fatal(err)
+	}
+	for _, reported := range []string{outside, dir + "/../" + filepath.Base(filepath.Dir(outside)) + "/mine.zip", link} {
+		bin := fakeAria2c(t, "12/23 [NOTICE] Download complete: "+reported, "0")
+		_, err := BakeDirectDownload(t.Context(), DirectDownloadOptions{Aria2cBin: bin, URL: "https://x/a.zip", OutputDir: dir}, BakeHandlers{})
+		if _, statErr := os.Lstat(reported); err != nil || statErr != nil {
+			t.Errorf("%s: err %v, %v", reported, err, statErr)
+		}
+	}
+}
