@@ -92,6 +92,7 @@ Examples:
 
 				model := tui.NewModel(Version, target, outputDir)
 				model.ExitWhenDone = batch
+				model.UpdateHint = updateHint
 				finalModel, err := runModel(model)
 				m, ok := finalModel.(tui.Model)
 				if ok {
@@ -153,7 +154,7 @@ Examples:
 
 			check := system.CheckUpdate(context.Background(), Version, nil)
 			if check != nil && check.UpdateAvailable {
-				printf("\033[33m✦ update available:\033[0m %s → \033[32mv%s\033[0m (run: \033[1manpan update\033[0m)\n", Version, check.LatestVersion)
+				printf("\033[33m✦ update available:\033[0m %s → \033[32mv%s\033[0m (\033[1m%s\033[0m)\n", Version, check.LatestVersion, updateHint())
 			}
 
 			if batch {
@@ -237,6 +238,14 @@ func pacmanOwned(execPath string) bool {
 		return false
 	}
 	return exec.Command("pacman", "-Qo", execPath).Run() == nil
+}
+
+// updateHint says how to update this copy of anpan.
+func updateHint() string {
+	if execPath, err := currentExecutable(); err == nil && pacmanOwned(execPath) {
+		return "use pacman/AUR helper"
+	}
+	return "run: anpan update"
 }
 
 // signalContext returns a context cancelled on SIGINT/SIGTERM, after printing msg.

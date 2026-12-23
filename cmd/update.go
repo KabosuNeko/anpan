@@ -36,9 +36,10 @@ var updateCmd = &cobra.Command{
 		}
 
 		if pacmanOwned(execPath) {
-			fmt.Println("✦ anpan was installed via package manager (Arch Linux / AUR).")
-			fmt.Println("→ Please update using your AUR helper:")
-			fmt.Println("   yay -Syu --devel   (or paru -Syu --devel)")
+			fmt.Println("✦ anpan was installed with pacman (Arch Linux).")
+			fmt.Println("→ Please update it with pacman, or with your AUR helper if it came from the AUR:")
+			fmt.Println("   sudo pacman -Syu   (from a pacman repository)")
+			fmt.Println("   yay -Syu --devel   (from the AUR, or paru -Syu --devel)")
 			return nil
 		}
 

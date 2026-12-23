@@ -182,6 +182,7 @@ type bakeSeedingMsg engine.BakeProgress
 
 type updateCheckMsg struct {
 	latestVersion string
+	hint          string
 }
 
 // opMsg carries the result of a probe, seed or download together with the
@@ -219,6 +220,7 @@ func (b *ProgramBridge) Send(msg tea.Msg) {
 type Model struct {
 	version       string
 	latestVersion string
+	updateHint    string
 	initialURL    string
 	initialOutDir string
 	width         int
@@ -319,6 +321,8 @@ type Model struct {
 	Failed string
 	// ExitWhenDone quits the program once the target is baked or has failed (batch mode).
 	ExitWhenDone bool
+	// UpdateHint, when set, says how to update. It is called once, and only when there is an update.
+	UpdateHint func() string
 
 	// background tracks work (downloads, seeding, lyrics) that must finish before the process exits.
 	background *tasks
@@ -448,14 +452,20 @@ func (m Model) Init() tea.Cmd {
 	if m.stage == StageProbing {
 		cmds = append(cmds, m.spinner.Tick, m.startInspect(m.urlInput.Value()))
 	}
-	cmds = append(cmds, func() tea.Msg {
-		check := system.CheckUpdate(context.Background(), m.version, nil)
-		if check != nil && check.UpdateAvailable {
-			return updateCheckMsg{latestVersion: check.LatestVersion}
-		}
-		return nil
-	})
+	cmds = append(cmds, m.checkUpdate)
 	return tea.Batch(cmds...)
+}
+
+func (m Model) checkUpdate() tea.Msg {
+	check := system.CheckUpdate(context.Background(), m.version, nil)
+	if check == nil || !check.UpdateAvailable {
+		return nil
+	}
+	msg := updateCheckMsg{latestVersion: check.LatestVersion, hint: "run: anpan update"}
+	if m.UpdateHint != nil {
+		msg.hint = m.UpdateHint()
+	}
+	return msg
 }
 
 func (m Model) startInspect(raw string) tea.Cmd {
@@ -1849,7 +1859,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.update(msg.msg)
 
 	case updateCheckMsg:
-		m.latestVersion = msg.latestVersion
+		m.latestVersion, m.updateHint = msg.latestVersion, msg.hint
 		return m, nil
 
 	case bakeProcessingMsg:
@@ -2260,7 +2270,7 @@ func (m Model) View() tea.View {
 				styleDim.Render(m.version) +
 				styleTitle.Render(" → ") +
 				styleSuccess.Render("v"+m.latestVersion) +
-				styleDim.Render(" (run: anpan update)"),
+				styleDim.Render(" ("+m.updateHint+")"),
 		)
 		headerBlock = fmt.Sprintf("%s\n\n%s\n%s\n\n%s", mascot, tagline, hintsLine, updBanner)
 	} else {
