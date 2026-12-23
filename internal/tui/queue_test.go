@@ -123,3 +123,13 @@ func TestReasonOfPartialFailureIsShown(t *testing.T) {
 		t.Errorf("the queue does not give the reason:\n%s", out)
 	}
 }
+
+func TestReasonIsShownForLongLinks(t *testing.T) {
+	m := bakingModel(t)
+	m.target.Name = "https://www.youtube.com/playlist?list=PL" + strings.Repeat("x", 32)
+	m.enqueue("https://x/second")
+	m = send(m, bakeDoneMsg{path: "/dl", err: &engine.PartialPlaylistError{Failed: 2, Reason: "disk full"}}, bakeDoneMsg{path: "/dl/second"})
+	if out := m.View().Content; !strings.Contains(out, "disk full") {
+		t.Errorf("the link hides the reason:\n%s", out)
+	}
+}

@@ -704,6 +704,14 @@ func (m Model) bakeTitle() string {
 	return "Download"
 }
 
+// Failures says what is missing from a finished download, and why.
+func (m Model) Failures() []string {
+	if len(m.queueFailed) == 0 && m.FailedItems > 0 && m.partialErr != nil {
+		return []string{m.partialErr.Error()}
+	}
+	return m.queueFailed
+}
+
 // queueUsed reports whether links were added to the running download.
 func (m Model) queueUsed() bool {
 	return len(m.queue) > 0 || m.queueDone > 0 || len(m.queueFailed) > 0
@@ -2484,12 +2492,9 @@ func (m Model) View() tea.View {
 		status := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render(statusText))
 		home, _ := os.UserHomeDir()
 		path := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(units.ShortenPath(m.FinalPath, home, panelWidth)))
-		failures := m.queueFailed
-		if len(failures) == 0 && m.FailedItems > 0 && m.partialErr != nil {
-			failures = []string{m.partialErr.Error()}
-		}
+		failures := m.Failures()
 		for _, f := range failures[max(len(failures)-5, 0):] {
-			path += "\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleError.Render(units.Truncate("✗ "+f, panelWidth)))
+			path += "\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleError.Render(units.Truncate("✗ "+f, 2*panelWidth)))
 		}
 		again := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render("↵ download another"))
 		stageBlock = fmt.Sprintf("%s\n%s\n\n%s", status, path, again)
