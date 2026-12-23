@@ -96,11 +96,11 @@ var resolvedYtDlp struct {
 }
 
 // EnsureYtDlpBinary returns a usable yt-dlp, downloading or refreshing the managed copy as needed.
-// A successful result is cached for the life of the process.
+// A successful result is cached while the program is there.
 func EnsureYtDlpBinary(ctx context.Context, onStatus func(msg string)) (string, error) {
 	resolvedYtDlp.Lock()
 	defer resolvedYtDlp.Unlock()
-	if resolvedYtDlp.path != "" {
+	if _, err := exec.LookPath(resolvedYtDlp.path); err == nil { // it may have been removed since
 		return resolvedYtDlp.path, nil
 	}
 	path, err := ensureYtDlpBinary(ctx, onStatus)
