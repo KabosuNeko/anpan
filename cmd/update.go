@@ -17,18 +17,18 @@ var updateCmd = &cobra.Command{
 	Use:   "update",
 	Short: "Update anpan to the latest version",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		fmt.Printf("✦ Checking for updates (current version: %s)...\n", Version)
+		printf("✦ Checking for updates (current version: %s)...\n", Version)
 		res := system.CheckUpdate(context.Background(), Version, &system.CheckUpdateOptions{Force: true})
 		if res == nil {
 			return fmt.Errorf("could not check latest version")
 		}
 
 		if !res.UpdateAvailable {
-			fmt.Printf("✓ You are already on the latest version (%s)\n", Version)
+			printf("✓ You are already on the latest version (%s)\n", Version)
 			return nil
 		}
 
-		fmt.Printf("→ New version available: %s → v%s\n", Version, res.LatestVersion)
+		printf("→ New version available: %s → v%s\n", Version, res.LatestVersion)
 
 		execPath, err := currentExecutable()
 		if err != nil {
@@ -52,7 +52,7 @@ var updateCmd = &cobra.Command{
 		assetName := fmt.Sprintf("anpan-%s-%s%s", osName, archName, assetExt)
 		downloadURL := fmt.Sprintf("https://github.com/KabosuNeko/anpan/releases/download/v%s/%s", res.LatestVersion, assetName)
 
-		fmt.Printf("→ Downloading %s ...\n", downloadURL)
+		printf("→ Downloading %s ...\n", downloadURL)
 		req, err := http.NewRequestWithContext(context.Background(), "GET", downloadURL, nil)
 		if err != nil {
 			return err
@@ -100,7 +100,7 @@ var updateCmd = &cobra.Command{
 		}
 
 		_ = os.Remove(oldPath)
-		fmt.Printf("✓ Successfully updated anpan to v%s!\n", res.LatestVersion)
+		printf("✓ Successfully updated anpan to v%s!\n", res.LatestVersion)
 		return nil
 	},
 }

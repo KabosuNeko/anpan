@@ -40,6 +40,6 @@ func AddToHistory(url string) {
 	p := historyPath()
 	_ = os.MkdirAll(configDir(), 0o755)
 	if data, err := json.MarshalIndent(updated, "", "  "); err == nil {
-		_ = os.WriteFile(p, append(data, '\n'), 0o644)
+		_ = writeFile(p, append(data, '\n'))
 	}
 }

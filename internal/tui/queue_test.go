@@ -143,3 +143,16 @@ func TestCtrlCStaysCancelledWhenTheDownloadEnds(t *testing.T) {
 		}
 	}
 }
+
+// The program quits a moment after a batch item ends; keys in between must not undo the result.
+func TestBatchItemStaysFinished(t *testing.T) {
+	m := bakingModel(t)
+	m.ExitWhenDone = true
+	m = send(m, bakeDoneMsg{path: "/dl/first"}, tea.KeyPressMsg{Code: tea.KeyEnter}, tea.KeyPressMsg{Code: tea.KeyEsc})
+	if !m.Finished() || m.FinalPath != "/dl/first" {
+		t.Errorf("stage %s, path %q", m.stage, m.FinalPath)
+	}
+	if m = send(m, tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl}); !m.Cancelled {
+		t.Error("ctrl+c was ignored")
+	}
+}

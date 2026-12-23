@@ -52,8 +52,8 @@ Examples:
 			}
 
 			fmt.Println("✦ anpan watch daemon started")
-			fmt.Println("  Watching:    ", resolvedWatchDir)
-			fmt.Println("  Destination: ", resolvedOutDir)
+			printf("  Watching:     %s\n", resolvedWatchDir)
+			printf("  Destination:  %s\n", resolvedOutDir)
 			fmt.Println("  Drop .torrent, .magnet, or .txt links here to download automatically.")
 			fmt.Println("  (Press Ctrl+C to stop)")
 
@@ -73,11 +73,11 @@ Examples:
 					return watchDownload(ctx, config, target, dir)
 				},
 				OnDownloadDone: func(file string, target string) {
-					fmt.Printf("✓ Finished: %s\n", file)
+					printf("✓ Finished: %s\n", file)
 					system.SendNotification("anpan", fmt.Sprintf("Download complete: %s", filepath.Base(file)))
 				},
 				OnError: func(file string, err error) {
-					fmt.Printf("✗ Failed (%s): %v\n", file, err)
+					printf("✗ Failed (%s): %v\n", file, err)
 				},
 			}
 

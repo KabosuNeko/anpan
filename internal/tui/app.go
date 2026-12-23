@@ -321,12 +321,31 @@ type Model struct {
 	ExitWhenDone bool
 
 	// background tracks work (downloads, seeding, lyrics) that must finish before the process exits.
-	background *sync.WaitGroup
+	background *tasks
 
 	ctx       context.Context
 	cancelCtx context.CancelFunc
 	// opSeq identifies the running operation; cancelling moves it on.
 	opSeq int
+}
+
+// tasks is a WaitGroup whose Add may run at the same time as Wait: work starts
+// in its own goroutine, also while the program quits.
+type tasks struct {
+	sync.WaitGroup
+	mu sync.Mutex
+}
+
+func (t *tasks) Add(n int) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.WaitGroup.Add(n)
+}
+
+func (t *tasks) Wait() {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.WaitGroup.Wait()
 }
 
 func (m Model) SetProgram(p *tea.Program) {
@@ -380,7 +399,7 @@ func NewModel(version, initialURL, initialOutDir string) Model {
 		stage:            StageInput,
 		config:           cfg,
 		bridge:           &ProgramBridge{},
-		background:       &sync.WaitGroup{},
+		background:       &tasks{},
 		history:          system.LoadHistory(),
 		historyPos:       -1,
 		searchHistoryPos: -1,
@@ -408,7 +427,7 @@ func NewModel(version, initialURL, initialOutDir string) Model {
 		if cfg.AutoPaste && initialURL == "" {
 			m.urlInput.SetValue(clip)
 		} else {
-			m.urlInput.Placeholder = clip + "  ⇥ paste"
+			m.urlInput.Placeholder = units.Printable(clip) + "  ⇥ paste"
 		}
 	} else {
 		m.urlInput.Placeholder = "https://... or magnet:?..."
@@ -1764,6 +1783,11 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 
 // Update applies msg and, in batch mode, quits once the target has finished.
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if m.ExitWhenDone && m.Finished() { // the program is about to quit: only ctrl+c still counts
+		if key, ok := msg.(tea.KeyPressMsg); !ok || key.String() != "ctrl+c" {
+			return m, nil
+		}
+	}
 	next, cmd := m.update(msg)
 	nm := next.(Model)
 	if nm.ExitWhenDone && (nm.stage == StageBaked || nm.stage == StageError) {

@@ -146,5 +146,5 @@ func SaveConfig(cfg AnpanConfig) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(p, append(data, '\n'), 0o644)
+	return writeFile(p, append(data, '\n'))
 }

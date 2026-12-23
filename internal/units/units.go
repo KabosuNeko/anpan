@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/mattn/go-runewidth"
 )
@@ -87,7 +88,33 @@ func FormatSpeed(bytesPerSecond float64) string {
 	return fmt.Sprintf("%s/s", FormatBytes(bytesPerSecond))
 }
 
+// Printable makes text from sites, torrents and other programs safe to show in a
+// terminal, as one line: it drops control characters, which could move the
+// cursor or change the clipboard, and marks that reverse the reading direction.
+func Printable(s string) string {
+	return strings.Map(func(r rune) rune {
+		switch {
+		case r == '\n' || r == '\r' || r == '\t':
+			return ' '
+		case unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r):
+			return -1
+		}
+		return r
+	}, s)
+}
+
+// PrintableLines is Printable for text that may have several lines.
+func PrintableLines(s string) string {
+	lines := strings.Split(s, "\n")
+	for i := range lines {
+		lines[i] = Printable(lines[i])
+	}
+	return strings.Join(lines, "\n")
+}
+
+// Truncate shortens text to max columns and makes it printable.
 func Truncate(text string, max int) string {
+	text = Printable(text)
 	if runewidth.StringWidth(text) <= max {
 		return text
 	}
@@ -103,7 +130,7 @@ func ShortenPath(filePath string, homeDir string, max ...int) string {
 	if len(max) > 0 && max[0] > 0 {
 		maxLen = max[0]
 	}
-	normFile := filepath.Clean(filePath)
+	normFile := Printable(filepath.Clean(filePath))
 	normHome := filepath.Clean(homeDir)
 
 	isUnderHome := false

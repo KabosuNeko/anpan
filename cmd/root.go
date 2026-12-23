@@ -68,69 +68,108 @@ Examples:
 			total := len(targets)
 			batch := total > 1
 			if batch {
-				fmt.Printf("anpan — batch queue (%d items)\n", total)
+				printf("anpan — batch queue (%d items)\n", total)
 			}
 
-			failed := 0
+			failed, incomplete := 0, 0
+			batchErr := func() error {
+				if failed+incomplete == 0 {
+					return nil
+				}
+				cmd.SilenceUsage = true
+				return fmt.Errorf("%d of %d items failed or are incomplete", failed+incomplete, total)
+			}
+			incompleteNote := func() string {
+				if incomplete == 0 {
+					return ""
+				}
+				return fmt.Sprintf(", %d incomplete", incomplete)
+			}
 			for i, target := range targets {
 				if batch {
-					fmt.Printf("\n[%d/%d] → %s\n", i+1, total, target)
+					printf("\n[%d/%d] → %s\n", i+1, total, target)
 				}
 
 				model := tui.NewModel(Version, target, outputDir)
 				model.ExitWhenDone = batch
-				p := tea.NewProgram(model)
-				model.SetProgram(p)
-
-				finalModel, err := p.Run()
+				finalModel, err := runModel(model)
 				m, ok := finalModel.(tui.Model)
 				if ok {
 					m.Stop()
 				}
+				if batch && ok && errors.Is(err, tea.ErrInterrupted) {
+					m.Cancelled, err = true, nil
+				}
 				if err != nil {
-					if !batch || errors.Is(err, tea.ErrInterrupted) {
+					if !batch {
 						return err
 					}
 					failed++
-					fmt.Printf("✗ failed: %v\n", err)
+					printf("✗ failed: %v\n", err)
 					continue
 				}
 				if !ok {
 					continue
 				}
 				switch {
-				case m.FinalPath != "" && m.FailedItems > 0:
-					fmt.Printf("done → %s (%d failed)\n", m.FinalPath, m.FailedItems)
+				case m.FinalPath != "" && len(m.Failures()) > 0:
+					incomplete++
+					printf("done → %s (%d failed)\n", m.FinalPath, max(m.FailedItems, len(m.Failures())))
 					for _, reason := range m.Failures() {
-						fmt.Printf("  ✗ %s\n", reason)
+						printf("  ✗ %s\n", reason)
 					}
 				case m.FinalPath != "" && batch:
-					fmt.Printf("✓ done → %s\n", m.FinalPath)
+					printf("✓ done → %s\n", m.FinalPath)
 				case m.FinalPath != "":
-					fmt.Printf("done → %s\n", m.FinalPath)
+					printf("done → %s\n", m.FinalPath)
 				case batch && m.Failed != "":
 					failed++
-					fmt.Printf("✗ failed: %s\n", m.Failed)
+					printf("✗ failed: %s\n", m.Failed)
+				case batch && len(m.Failures()) > 0: // stopped while its queue ran
+					failed++
+					for _, reason := range m.Failures() {
+						printf("✗ failed: %s\n", reason)
+					}
 				}
-				if batch && (m.Cancelled || !m.Finished()) { // ctrl+c or a signal
-					fmt.Printf("\n✗ batch stopped (%d of %d items not run)\n", total-i-1, total)
-					return nil
+				// By ctrl+c or a signal. After the last item there is nothing left to stop.
+				if batch && (!m.Finished() || m.Cancelled && i < total-1) {
+					note := ""
+					if failed > 0 {
+						note = fmt.Sprintf(", %d failed", failed)
+					}
+					printf("\n✗ batch stopped (%d of %d items not run%s%s)\n", total-i-1, total, note, incompleteNote())
+					cmd.SilenceUsage, cmd.SilenceErrors = true, true // said above
+					return errBatchStopped
 				}
 			}
 
 			if batch {
-				fmt.Printf("\n✓ batch queue completed (%d items, %d failed)\n", total, failed)
+				mark := "✓"
+				if failed+incomplete > 0 {
+					mark = "✗"
+				}
+				printf("\n%s batch queue completed (%d items, %d failed%s)\n", mark, total, failed, incompleteNote())
 			}
 
 			check := system.CheckUpdate(context.Background(), Version, nil)
 			if check != nil && check.UpdateAvailable {
-				fmt.Printf("\033[33m✦ update available:\033[0m %s → \033[32mv%s\033[0m (run: \033[1manpan update\033[0m)\n", Version, check.LatestVersion)
+				printf("\033[33m✦ update available:\033[0m %s → \033[32mv%s\033[0m (run: \033[1manpan update\033[0m)\n", Version, check.LatestVersion)
 			}
 
+			if batch {
+				return batchErr()
+			}
 			return nil
 		},
 	}
 )
+
+// runModel is a variable for the tests.
+var runModel = func(m tui.Model) (tea.Model, error) {
+	p := tea.NewProgram(m)
+	m.SetProgram(p)
+	return p.Run()
+}
 
 func init() {
 	engine.UserAgent = "anpan/" + Version
@@ -158,9 +197,21 @@ func readLinks(path string) ([]string, error) {
 }
 
 func Execute() {
-	if err := rootCmd.Execute(); err != nil {
-		os.Exit(1)
+	rootCmd.SetErr(printableWriter{os.Stderr})
+	os.Exit(exitCode(rootCmd.Execute()))
+}
+
+var errBatchStopped = errors.New("batch stopped")
+
+// exitCode is 130 for a batch that was stopped, as shells report ctrl+c.
+func exitCode(err error) int {
+	switch {
+	case err == nil:
+		return 0
+	case errors.Is(err, errBatchStopped):
+		return 130
 	}
+	return 1
 }
 
 // currentExecutable returns the resolved path of the running binary.
