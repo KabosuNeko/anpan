@@ -2,6 +2,7 @@ package tui
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -69,5 +70,14 @@ func TestLinkTypedAtTheEndIsKept(t *testing.T) {
 	m = send(m, tea.PasteMsg{Content: "https://x/late"}, bakeDoneMsg{path: "/dl/first"}, tea.KeyPressMsg{Code: tea.KeyEnter})
 	if m.stage != StageInput || m.urlInput.Value() != "https://x/late" {
 		t.Errorf("stage %s, input %q; want the link kept", m.stage, m.urlInput.Value())
+	}
+}
+
+func TestQueueKeepsTheTimeRange(t *testing.T) {
+	m := bakingModel(t)
+	m.enqueue("https://x/a 01:20-03:45\nhttps://x/b 1:00 - 2:00 https://x/c and more magnet:?xt=urn:btih:x 1-2")
+	want := []string{"https://x/a 01:20-03:45", "https://x/b 1:00-2:00", "https://x/c", "magnet:?xt=urn:btih:x"}
+	if !slices.Equal(m.queue, want) {
+		t.Errorf("queue %q, want %q", m.queue, want)
 	}
 }

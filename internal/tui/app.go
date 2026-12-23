@@ -600,12 +600,25 @@ func (m Model) bakeHandlers() engine.BakeHandlers {
 	}
 }
 
+func isQueueLink(word string) bool {
+	lower := strings.ToLower(word)
+	return strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://") || strings.HasPrefix(lower, "magnet:?") || engine.IsInfoHash(word)
+}
+
 // enqueue adds the links in text to the queue.
 func (m *Model) enqueue(text string) {
 	added := 0
-	for _, link := range strings.Fields(text) {
-		lower := strings.ToLower(link)
-		if strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://") || strings.HasPrefix(lower, "magnet:?") || engine.IsInfoHash(link) {
+	words := strings.Fields(text)
+	for i, link := range words {
+		if isQueueLink(link) {
+			end := i + 1
+			for end < len(words) && !isQueueLink(words[end]) {
+				end++
+			}
+			// "link 01:20-03:45" takes a part, as in the main input.
+			if p := core.ParseURLInput(strings.Join(words[i:end], " ")); p.CleanURL == link && p.TimeRange != "" && strings.Contains(link, "://") {
+				link += " " + p.TimeRange
+			}
 			m.queue = append(m.queue, link)
 			system.AddToHistory(link)
 			added++
