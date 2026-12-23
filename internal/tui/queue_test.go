@@ -133,3 +133,13 @@ func TestReasonIsShownForLongLinks(t *testing.T) {
 		t.Errorf("the link hides the reason:\n%s", out)
 	}
 }
+
+func TestCtrlCStaysCancelledWhenTheDownloadEnds(t *testing.T) {
+	ctrlC := tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl}
+	done := bakeDoneMsg{path: "/dl/first"}
+	for _, msgs := range [][]tea.Msg{{ctrlC, done}, {done, ctrlC}} {
+		if m := send(bakingModel(t), msgs...); !m.Cancelled {
+			t.Errorf("%v: not cancelled", msgs)
+		}
+	}
+}
