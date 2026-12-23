@@ -31,7 +31,7 @@ func cacheFilePath() string {
 }
 
 func parseSemver(v string) (int, int, int) {
-	clean := strings.TrimPrefix(v, "v")
+	clean, _, _ := strings.Cut(strings.TrimPrefix(v, "v"), "-") // git describe adds "-3-gd94385f"
 	parts := strings.Split(clean, ".")
 	var nums [3]int
 	for i := 0; i < len(parts) && i < 3; i++ {
