@@ -4,10 +4,14 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"math"
+	"net/url"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -195,8 +199,50 @@ func BakeDirectDownload(ctx context.Context, opts DirectDownloadOptions, handler
 	}
 	args = append(args, "--", opts.URL)
 
-	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, opts.Filename, 1, handlers)
+	saved, err := runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, opts.Filename, 1, handlers)
+	if err == nil && !wantsHTML(opts, saved) && isHTMLFile(saved) {
+		_ = os.Remove(saved)
+		return "", errors.New("the server sent a web page instead of the file: the link may have expired or need a login")
+	}
+	return saved, err
 }
+
+// wantsHTML reports whether the link names a file that may hold a web page. The name the server gave
+// counts only when the link has no extension of its own.
+func wantsHTML(opts DirectDownloadOptions, saved string) bool {
+	name := opts.Filename
+	if u, err := url.Parse(opts.URL); err == nil && name == "" {
+		name = path.Base(u.Path)
+	}
+	if path.Ext(name) == "" {
+		name = saved
+	}
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".html", ".htm", ".xhtml", ".xht", ".shtml",
+		// Sources that may be a full page. Not .php: such links mostly run the script.
+		".txt", ".md", ".tmpl", ".tpl", ".ejs", ".erb", ".hbs", ".j2", ".jinja", ".jinja2", ".njk", ".twig", ".mustache", ".liquid", ".vue", ".svelte", ".astro":
+		return true
+	}
+	return false
+}
+
+// isHTMLFile looks at the content, as servers get the Content-Type wrong. Only
+// the start of a full page counts: other text formats may hold single tags.
+func isHTMLFile(name string) bool {
+	f, err := os.Open(name)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	head, err := io.ReadAll(io.LimitReader(f, 4096))
+	if err != nil {
+		return false
+	}
+	return htmlStartRegex.Match(head)
+}
+
+// htmlStartRegex allows a byte order mark, an XML declaration and comments before the page.
+var htmlStartRegex = regexp.MustCompile(`(?is)^(?:\x{FEFF})?(?:\s|<\?xml[^>]*\?>|<!--(?:[^-]|-[^-]|--[^->])*-->)*(?:<!doctype\s+html|<html|<head|<body)[\s>]`)
 
 type TorrentDownloadOptions struct {
 	Aria2cBin  string
