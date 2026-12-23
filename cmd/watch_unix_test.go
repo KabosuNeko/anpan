@@ -29,6 +29,7 @@ func TestWatchRoutesLinks(t *testing.T) {
 	}
 	write(filepath.Join(bin, "yt-dlp"), `case "$*" in
 *--version*) echo 1; exit ;;
+*list=1*) echo "$HOME/1.mp4"; echo "ERROR: Unsupported URL: x" >&2; exit 1 ;;
 *-J*/plain*) echo "ERROR: Unsupported URL: x" >&2; exit 1 ;;
 *-J*) echo '{"title":"v","extractor_key":"X","formats":[{"format_id":"1","height":2160,"vcodec":"vp9","acodec":"none"},{"format_id":"2","height":720,"vcodec":"vp9","acodec":"none"}]}'; exit ;;
 esac
@@ -57,5 +58,12 @@ echo "yt-dlp $*" >> `+log+"\n")
 		if !strings.HasPrefix(string(got), tc.tool+" ") || !strings.Contains(string(got), tc.arg) {
 			t.Errorf("%s: ran %q, want %s with %q", tc.link, got, tc.tool, tc.arg)
 		}
+	}
+
+	// A playlist that lost an item is not a page to save as a file.
+	_ = os.Remove(log)
+	err := watchDownload(t.Context(), config, srv.URL+"/playlist?list=1", home)
+	if got, _ := os.ReadFile(log); err == nil || len(got) > 0 {
+		t.Errorf("partly failed playlist: err %v, ran %q", err, got)
 	}
 }
