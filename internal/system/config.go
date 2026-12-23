@@ -4,6 +4,9 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
+
+	"github.com/KabosuNeko/anpan/internal/units"
 )
 
 type AnpanConfig struct {
@@ -81,6 +84,9 @@ func LoadConfig() AnpanConfig {
 		}
 		if loaded.OutDir == "" {
 			loaded.OutDir = cfg.OutDir
+		}
+		if strings.HasPrefix(loaded.OutDir, "~") { // written by hand, as the docs show it
+			loaded.OutDir = units.ResolveUserPath(loaded.OutDir)
 		}
 		if loaded.PreferQuality == "" {
 			loaded.PreferQuality = cfg.PreferQuality
