@@ -168,3 +168,19 @@ func TestSeedingIsNotBlamedForAnEarlierDownload(t *testing.T) {
 		t.Errorf("stage %s, done %d, failed %q", m.stage, m.queueDone, m.queueFailed)
 	}
 }
+
+func TestEndingTheLastSeedKeepsTheFailures(t *testing.T) {
+	m := bakingModel(t)
+	m.enqueue("https://x/torrent")
+	m = send(m, bakeDoneMsg{err: errors.New("disk full")}, bakeSeedingMsg{}, tea.KeyPressMsg{Code: tea.KeyEsc})
+	out := m.View().Content
+	if m.stage != StageBaked || m.FinalPath != "/dl" || m.FailedItems != 1 || !strings.Contains(out, "1 failed") || !strings.Contains(out, "first: disk full") {
+		t.Errorf("stage %s, path %q, failed %d:\n%s", m.stage, m.FinalPath, m.FailedItems, out)
+	}
+
+	// Without a queue there is nothing to count.
+	m = send(bakingModel(t), bakeSeedingMsg{}, tea.KeyPressMsg{Code: tea.KeyEsc})
+	if m.stage != StageBaked || m.FinalPath != "/dl" || m.FailedItems != 0 {
+		t.Errorf("stage %s, path %q, failed %d", m.stage, m.FinalPath, m.FailedItems)
+	}
+}

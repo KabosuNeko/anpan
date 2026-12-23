@@ -1163,7 +1163,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		if m.stage == StageProbing || m.stage == StageBaking {
 			m.cancelCtx()
 			m.ctx, m.cancelCtx = context.WithCancel(context.Background())
-			if m.stage == StageBaking && len(m.queue) > 0 {
+			if m.stage == StageBaking && (len(m.queue) > 0 || m.postSeeding && m.queueUsed()) {
 				m.opSeq++
 				var err error
 				if !m.postSeeding {
@@ -1174,7 +1174,6 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			if m.stage == StageBaking && m.postSeeding {
 				m.opSeq++
 				m.stage = StageBaked
-				m.FailedItems = 0
 				m.FinalPath = m.chosenDest
 				return m, nil, true
 			}
