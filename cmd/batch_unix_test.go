@@ -36,7 +36,8 @@ func TestBatchExitCodeAndSummary(t *testing.T) {
 case "$*" in
 *--version*) ;;
 *bad.zip*) exit 9 ;;
-*slow.zip*) exec sleep 20 ;;
+*late.zip*) touch "$HOME/late"; sleep 1; exit 9 ;;
+*slow.zip*) touch "$HOME/slow"; exec sleep 20 ;;
 esac
 `)
 	write(".anpan/bin/yt-dlp", `#!/bin/sh
@@ -47,51 +48,82 @@ case "$*" in
 esac
 `)
 
-	const ok, bad, slow, partial = "https://x.test/ok.zip", "https://x.test/bad.zip", "https://x.test/slow.zip", "https://www.youtube.com/playlist?list=PLx"
+	// late fails after a second, so a link can join its queue.
+	const ok, bad, late, slow, partial = "https://x.test/ok.zip", "https://x.test/bad.zip", "https://x.test/late.zip", "https://x.test/slow.zip", "https://www.youtube.com/playlist?list=PLx"
 
 	old := runModel
 	defer func() { runModel = old }()
 	started := 0
-	var links []string
+	endedOn := 0
+	interrupt := false // end with SIGINT instead of the key
+	running := func(name string) bool {
+		_, err := os.Stat(filepath.Join(home, name))
+		return err == nil
+	}
 	runModel = func(m tui.Model) (tea.Model, error) {
-		link := links[started]
 		started++
 		p := tea.NewProgram(m, tea.WithInput(nil), tea.WithOutput(io.Discard), tea.WithWindowSize(80, 40))
 		m.SetProgram(p)
-		done := make(chan struct{})
-		defer close(done)
+		done, gone := make(chan struct{}), make(chan struct{})
+		defer func() { close(done); <-gone }()
 		go func() {
-			for i := 0; ; i++ {
+			defer close(gone)
+			for queued := false; ; {
 				select {
 				case <-done:
 					return
 				case <-time.After(30 * time.Millisecond):
 				}
-				p.Send(tea.KeyPressMsg{Code: tea.KeyEnter})
-				if i > 20 && link == slow {
-					p.Send(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl})
+				if running("slow") {
+					if interrupt {
+						p.Send(tea.InterruptMsg{})
+					} else {
+						p.Send(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl})
+					}
 				}
+				if running("late") && !queued {
+					queued = true
+					p.Send(tea.PasteMsg{Content: slow})
+				}
+				p.Send(tea.KeyPressMsg{Code: tea.KeyEnter})
 			}
 		}()
-		return p.Run()
+		final, err := p.Run()
+		if started == endedOn { // the key came just as this item ended
+			ended := final.(tui.Model)
+			ended.Cancelled = true
+			final = ended
+		}
+		return final, err
 	}
 
 	for _, tc := range []struct {
-		links   []string
-		started int
-		failed  bool
-		output  string
+		links     []string
+		interrupt bool
+		endedOn   int
+		started   int
+		code      int
+		output    string
 	}{
-		{[]string{ok, ok}, 2, false, "(2 items, 0 failed)"},
-		{[]string{bad, ok, ok}, 3, true, "(3 items, 1 failed)"},
-		{[]string{ok, partial, ok}, 3, true, "(3 items, 0 failed, 1 incomplete)"},
-		{[]string{partial, bad, ok}, 3, true, "(3 items, 1 failed, 1 incomplete)"},
-		{[]string{bad, slow, ok}, 2, true, "batch stopped (1 of 3 items not run)"},
+		{[]string{ok, ok}, false, 0, 2, 0, "(2 items, 0 failed)"},
+		{[]string{bad, ok, ok}, false, 0, 3, 1, "(3 items, 1 failed)"},
+		{[]string{ok, partial, ok}, false, 0, 3, 1, "(3 items, 0 failed, 1 incomplete)"},
+		{[]string{partial, bad, ok}, false, 0, 3, 1, "(3 items, 1 failed, 1 incomplete)"},
+		{[]string{ok, slow, ok}, false, 0, 2, 130, "batch stopped (1 of 3 items not run)"},
+		{[]string{bad, slow, ok}, false, 0, 2, 130, "batch stopped (1 of 3 items not run, 1 failed)"},
+		{[]string{ok, slow}, false, 0, 2, 130, "batch stopped (0 of 2 items not run)"},
+		{[]string{bad, slow, ok}, true, 0, 2, 130, "batch stopped (1 of 3 items not run, 1 failed)"},
+		{[]string{partial, late, ok}, false, 0, 2, 130, "batch stopped (1 of 3 items not run, 1 failed, 1 incomplete)"},
+		{[]string{ok, ok}, false, 1, 1, 130, "batch stopped (1 of 2 items not run)"},
+		{[]string{ok, ok}, false, 2, 2, 0, "(2 items, 0 failed)"},
+		{[]string{bad, ok}, false, 2, 2, 1, "(2 items, 1 failed)"},
 	} {
-		started, links = 0, tc.links
+		started, interrupt, endedOn = 0, tc.interrupt, tc.endedOn
+		_ = os.Remove(filepath.Join(home, "late"))
+		_ = os.Remove(filepath.Join(home, "slow"))
 		var err error
 		out := captureStdout(t, func() { err = rootCmd.RunE(rootCmd, tc.links) })
-		if started != tc.started || (err != nil) != tc.failed || !strings.Contains(out, tc.output) {
+		if started != tc.started || exitCode(err) != tc.code || !strings.Contains(out, tc.output) {
 			t.Errorf("%v: ran %d, err %v, output:\n%s", tc.links, started, err, out)
 		}
 	}

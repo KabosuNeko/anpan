@@ -79,6 +79,12 @@ Examples:
 				cmd.SilenceUsage = true
 				return fmt.Errorf("%d of %d items failed or are incomplete", failed+incomplete, total)
 			}
+			incompleteNote := func() string {
+				if incomplete == 0 {
+					return ""
+				}
+				return fmt.Sprintf(", %d incomplete", incomplete)
+			}
 			for i, target := range targets {
 				if batch {
 					printf("\n[%d/%d] → %s\n", i+1, total, target)
@@ -91,8 +97,11 @@ Examples:
 				if ok {
 					m.Stop()
 				}
+				if batch && ok && errors.Is(err, tea.ErrInterrupted) {
+					m.Cancelled, err = true, nil
+				}
 				if err != nil {
-					if !batch || errors.Is(err, tea.ErrInterrupted) {
+					if !batch {
 						return err
 					}
 					failed++
@@ -122,21 +131,24 @@ Examples:
 						printf("✗ failed: %s\n", reason)
 					}
 				}
-				if batch && (m.Cancelled || !m.Finished()) { // ctrl+c or a signal
-					printf("\n✗ batch stopped (%d of %d items not run)\n", total-i-1, total)
-					return batchErr()
+				// By ctrl+c or a signal. After the last item there is nothing left to stop.
+				if batch && (!m.Finished() || m.Cancelled && i < total-1) {
+					note := ""
+					if failed > 0 {
+						note = fmt.Sprintf(", %d failed", failed)
+					}
+					printf("\n✗ batch stopped (%d of %d items not run%s%s)\n", total-i-1, total, note, incompleteNote())
+					cmd.SilenceUsage, cmd.SilenceErrors = true, true // said above
+					return errBatchStopped
 				}
 			}
 
 			if batch {
-				mark, note := "✓", ""
+				mark := "✓"
 				if failed+incomplete > 0 {
 					mark = "✗"
 				}
-				if incomplete > 0 {
-					note = fmt.Sprintf(", %d incomplete", incomplete)
-				}
-				printf("\n%s batch queue completed (%d items, %d failed%s)\n", mark, total, failed, note)
+				printf("\n%s batch queue completed (%d items, %d failed%s)\n", mark, total, failed, incompleteNote())
 			}
 
 			check := system.CheckUpdate(context.Background(), Version, nil)
@@ -186,9 +198,20 @@ func readLinks(path string) ([]string, error) {
 
 func Execute() {
 	rootCmd.SetErr(printableWriter{os.Stderr})
-	if err := rootCmd.Execute(); err != nil {
-		os.Exit(1)
+	os.Exit(exitCode(rootCmd.Execute()))
+}
+
+var errBatchStopped = errors.New("batch stopped")
+
+// exitCode is 130 for a batch that was stopped, as shells report ctrl+c.
+func exitCode(err error) int {
+	switch {
+	case err == nil:
+		return 0
+	case errors.Is(err, errBatchStopped):
+		return 130
 	}
+	return 1
 }
 
 // currentExecutable returns the resolved path of the running binary.
