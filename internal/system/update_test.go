@@ -49,6 +49,21 @@ func TestIsNewerVersion(t *testing.T) {
 	if !IsNewerVersion("0.1.10", "0.1.9") {
 		t.Errorf("expected 0.1.10 > 0.1.9")
 	}
+
+	// git describe: three commits after v1.1.1
+	if IsNewerVersion("1.1.1", "v1.1.1-3-gd94385f") {
+		t.Errorf("expected 1.1.1 not > v1.1.1-3-gd94385f")
+	}
+	if !IsNewerVersion("1.1.2", "v1.1.1-3-gd94385f") {
+		t.Errorf("expected 1.1.2 > v1.1.1-3-gd94385f")
+	}
+
+	// Without a version number every release counts as newer.
+	for _, current := range []string{"dev", "d94385f", "d94385f-dirty"} {
+		if !IsNewerVersion("1.1.1", current) {
+			t.Errorf("expected 1.1.1 > %s", current)
+		}
+	}
 }
 
 func TestParseSemver(t *testing.T) {
