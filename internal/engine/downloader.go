@@ -299,6 +299,7 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 		for _, d := range destinations {
 			_ = os.Remove(d)
 			_ = os.Remove(d + ".part")
+			_ = os.Remove(d + ".part.aria2")
 			_ = os.Remove(d + ".ytdl")
 		}
 		return "", fmt.Errorf("download cancelled")
