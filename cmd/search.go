@@ -3,7 +3,6 @@ package cmd
 import (
 	"bufio"
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 	"strconv"
@@ -61,7 +60,7 @@ Examples:
 			}
 
 			if searchJSON {
-				data, err := json.MarshalIndent(results, "", "  ")
+				data, err := searchResultsJSON(results)
 				if err != nil {
 					return err
 				}
@@ -84,7 +83,7 @@ Examples:
 					sz = "-"
 				}
 				truncTitle := units.Truncate(r.Title, 46)
-				fmt.Printf(" %-4d %-48s %-12s ▲ %-8d ▼ %-6d %s\n",
+				printf(" %-4d %-48s %-12s ▲ %-8d ▼ %-6d %s\n",
 					i+1, truncTitle, sz, r.Seeders, r.Leechers, r.Source)
 			}
 			fmt.Println(strings.Repeat("─", 94))
@@ -119,7 +118,7 @@ Examples:
 			}
 
 			chosen := results[num-1]
-			fmt.Printf("\n✦ Downloading: %s\n", chosen.Title)
+			printf("\n✦ Downloading: %s\n", chosen.Title)
 
 			ariaBin, err := engine.FindAria2c()
 			if err != nil {

@@ -68,13 +68,13 @@ Examples:
 			total := len(targets)
 			batch := total > 1
 			if batch {
-				fmt.Printf("anpan — batch queue (%d items)\n", total)
+				printf("anpan — batch queue (%d items)\n", total)
 			}
 
 			failed := 0
 			for i, target := range targets {
 				if batch {
-					fmt.Printf("\n[%d/%d] → %s\n", i+1, total, target)
+					printf("\n[%d/%d] → %s\n", i+1, total, target)
 				}
 
 				model := tui.NewModel(Version, target, outputDir)
@@ -92,7 +92,7 @@ Examples:
 						return err
 					}
 					failed++
-					fmt.Printf("✗ failed: %v\n", err)
+					printf("✗ failed: %v\n", err)
 					continue
 				}
 				if !ok {
@@ -100,31 +100,31 @@ Examples:
 				}
 				switch {
 				case m.FinalPath != "" && m.FailedItems > 0:
-					fmt.Printf("done → %s (%d failed)\n", m.FinalPath, m.FailedItems)
+					printf("done → %s (%d failed)\n", m.FinalPath, m.FailedItems)
 					for _, reason := range m.Failures() {
-						fmt.Printf("  ✗ %s\n", reason)
+						printf("  ✗ %s\n", reason)
 					}
 				case m.FinalPath != "" && batch:
-					fmt.Printf("✓ done → %s\n", m.FinalPath)
+					printf("✓ done → %s\n", m.FinalPath)
 				case m.FinalPath != "":
-					fmt.Printf("done → %s\n", m.FinalPath)
+					printf("done → %s\n", m.FinalPath)
 				case batch && m.Failed != "":
 					failed++
-					fmt.Printf("✗ failed: %s\n", m.Failed)
+					printf("✗ failed: %s\n", m.Failed)
 				}
 				if batch && (m.Cancelled || !m.Finished()) { // ctrl+c or a signal
-					fmt.Printf("\n✗ batch stopped (%d of %d items not run)\n", total-i-1, total)
+					printf("\n✗ batch stopped (%d of %d items not run)\n", total-i-1, total)
 					return nil
 				}
 			}
 
 			if batch {
-				fmt.Printf("\n✓ batch queue completed (%d items, %d failed)\n", total, failed)
+				printf("\n✓ batch queue completed (%d items, %d failed)\n", total, failed)
 			}
 
 			check := system.CheckUpdate(context.Background(), Version, nil)
 			if check != nil && check.UpdateAvailable {
-				fmt.Printf("\033[33m✦ update available:\033[0m %s → \033[32mv%s\033[0m (run: \033[1manpan update\033[0m)\n", Version, check.LatestVersion)
+				printf("\033[33m✦ update available:\033[0m %s → \033[32mv%s\033[0m (run: \033[1manpan update\033[0m)\n", Version, check.LatestVersion)
 			}
 
 			return nil
@@ -158,6 +158,7 @@ func readLinks(path string) ([]string, error) {
 }
 
 func Execute() {
+	rootCmd.SetErr(printableWriter{os.Stderr})
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
 	}

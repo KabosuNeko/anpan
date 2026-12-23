@@ -408,7 +408,7 @@ func NewModel(version, initialURL, initialOutDir string) Model {
 		if cfg.AutoPaste && initialURL == "" {
 			m.urlInput.SetValue(clip)
 		} else {
-			m.urlInput.Placeholder = clip + "  ⇥ paste"
+			m.urlInput.Placeholder = units.Printable(clip) + "  ⇥ paste"
 		}
 	} else {
 		m.urlInput.Placeholder = "https://... or magnet:?..."

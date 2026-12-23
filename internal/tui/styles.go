@@ -6,6 +6,8 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/mattn/go-runewidth"
+
+	"github.com/KabosuNeko/anpan/internal/units"
 )
 
 var (
@@ -76,6 +78,10 @@ func ApplyTheme(theme string) {
 		styleSelected = lipgloss.NewStyle().Foreground(colorBreadDough).Bold(true)
 		styleSuccess = lipgloss.NewStyle().Foreground(colorSuccess).Bold(true)
 		styleError = lipgloss.NewStyle().Foreground(colorError).Bold(true)
+	}
+	// All text from outside goes through one of these styles.
+	for _, s := range []*lipgloss.Style{&styleTitle, &styleRegular, &styleDim, &styleSubtle, &styleSelected, &styleSuccess, &styleError} {
+		*s = s.Transform(units.PrintableLines)
 	}
 }
 

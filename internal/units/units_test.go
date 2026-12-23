@@ -164,3 +164,22 @@ func TestShortenPathUnicode(t *testing.T) {
 		t.Fatalf("ShortenPath width %d exceeds 10: %q", runewidth.StringWidth(got), got)
 	}
 }
+
+func TestPrintable(t *testing.T) {
+	for in, want := range map[string]string{
+		"Tiếng Việt, 日本語, 한국어":      "Tiếng Việt, 日本語, 한국어",
+		"👨‍👩‍👧 🏳️‍🌈 👍🏽 🇻🇳":          "👨‍👩‍👧 🏳️‍🌈 👍🏽 🇻🇳",
+		"Tie\u0302\u0301ng":         "Tie\u0302\u0301ng",
+		"a\x1b]0;x\x07b\x00\u009bc": "a]0;xbc",
+		"one\r\ntwo\tthree":         "one  two three",
+		"exe.\u202egpj":             "exe.gpj",
+		"bad \x9b byte":             "bad \uFFFD byte",
+	} {
+		if got := Printable(in); got != want {
+			t.Errorf("Printable(%q) = %q, want %q", in, got, want)
+		}
+	}
+	if got := PrintableLines("a\x1bb\nc\rd"); got != "ab\nc d" {
+		t.Errorf("PrintableLines = %q", got)
+	}
+}

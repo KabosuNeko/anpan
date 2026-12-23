@@ -42,7 +42,7 @@ Examples:
 				return fmt.Errorf("source path not found: %w", err)
 			}
 
-			fmt.Printf("✦ Creating torrent for %s (%s)…\n", fi.Name(), units.FormatBytes(float64(fi.Size())))
+			printf("✦ Creating torrent for %s (%s)…\n", fi.Name(), units.FormatBytes(float64(fi.Size())))
 
 			opts := &engine.TorrentCreateOptions{
 				Comment:  seedComment,
@@ -56,17 +56,17 @@ Examples:
 
 			fmt.Println()
 			fmt.Println("✓ Torrent created successfully!")
-			fmt.Println("  File:      ", created.TorrentPath)
+			printf("  File:       %s\n", created.TorrentPath)
 			fmt.Println("  InfoHash:  ", created.InfoHash)
 			fmt.Println("  Total Size:", units.FormatBytes(float64(created.TotalBytes)))
 			fmt.Println("  Pieces:    ", fmt.Sprintf("%d × %s", created.PiecesCount, units.FormatBytes(float64(created.PieceLength))))
 			fmt.Println()
 			fmt.Println("  Magnet:")
-			fmt.Println(" ", created.Magnet)
+			printf("  %s\n", created.Magnet)
 			fmt.Println()
 
 			if err := system.WriteClipboard(created.Magnet); err != nil {
-				fmt.Fprintln(os.Stderr, "copy to clipboard failed:", err)
+				fmt.Fprintln(os.Stderr, "copy to clipboard failed:", units.Printable(err.Error()))
 			} else {
 				fmt.Println("✓ Copied magnet link to clipboard!")
 			}
