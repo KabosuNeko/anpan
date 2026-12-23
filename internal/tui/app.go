@@ -318,7 +318,7 @@ type Model struct {
 	// ExitWhenDone quits the program once the target is baked or has failed (batch mode).
 	ExitWhenDone bool
 
-	// background tracks work (lyrics) that must finish before the process exits.
+	// background tracks work (downloads, seeding, lyrics) that must finish before the process exits.
 	background *sync.WaitGroup
 
 	ctx       context.Context
@@ -956,6 +956,8 @@ func (m *Model) startSeedingProcess(torrentPath, dataDir string) tea.Cmd {
 	m.seedingProgress = engine.BakeProgress{}
 
 	return func() tea.Msg {
+		m.background.Add(1)
+		defer m.background.Done()
 		aria2c, err := engine.FindAria2c()
 		if err != nil {
 			return seedFailedMsg{err: err}
@@ -1027,11 +1029,6 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 
 	case "ctrl+c":
 		m.Cancelled = true
-		m.cancelCtx()
-		m.cleanupProbeCache()
-		if m.seedingCancel != nil {
-			m.seedingCancel()
-		}
 		return m, tea.Quit, true
 
 	case "ctrl+s":
@@ -1747,11 +1744,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return nm, cmd
 }
 
-// WaitBackground blocks until background work such as lyrics saving has finished.
-func (m Model) WaitBackground() {
-	if m.background != nil {
-		m.background.Wait()
+// Stop cancels what still runs and waits until it has saved or cleaned up its files.
+// Call it after every run: a signal ends the program without the model hearing of it.
+func (m Model) Stop() {
+	m.cancelCtx()
+	if m.seedingCancel != nil {
+		m.seedingCancel()
 	}
+	m.background.Wait()
+	m.cleanupProbeCache()
 }
 
 func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {

@@ -132,6 +132,9 @@ Examples:
 				dest = units.ResolveUserPath(outputDir)
 			}
 
+			ctx, cancel := signalContext("\n✦ Stopping download…")
+			defer cancel()
+
 			_, bakeErr := engine.BakeTorrentDownload(ctx, engine.TorrentDownloadOptions{
 				Aria2cBin:  ariaBin,
 				Target:     chosen.Magnet,
@@ -140,7 +143,10 @@ Examples:
 				SeedRatio:  cfg.TorrentSeedRatio,
 			}, engine.BakeHandlers{})
 
-			return bakeErr
+			if bakeErr != nil && ctx.Err() == nil {
+				return bakeErr
+			}
+			return nil
 		},
 	}
 )

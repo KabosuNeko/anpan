@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -82,19 +83,21 @@ Examples:
 				model.SetProgram(p)
 
 				finalModel, err := p.Run()
+				m, ok := finalModel.(tui.Model)
+				if ok {
+					m.Stop()
+				}
 				if err != nil {
-					if !batch {
+					if !batch || errors.Is(err, tea.ErrInterrupted) {
 						return err
 					}
 					failed++
 					fmt.Printf("✗ failed: %v\n", err)
 					continue
 				}
-				m, ok := finalModel.(tui.Model)
 				if !ok {
 					continue
 				}
-				m.WaitBackground()
 				switch {
 				case m.FinalPath != "" && m.FailedItems > 0:
 					fmt.Printf("done → %s (%d failed)\n", m.FinalPath, m.FailedItems)
@@ -105,6 +108,8 @@ Examples:
 				case batch && m.Failed != "":
 					failed++
 					fmt.Printf("✗ failed: %s\n", m.Failed)
+				case batch:
+					m.Cancelled = true // no result: a signal ended the run
 				}
 				if batch && m.Cancelled {
 					fmt.Printf("\n✗ batch stopped (%d of %d items not run)\n", total-i-1, total)
