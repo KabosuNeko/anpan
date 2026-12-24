@@ -212,6 +212,35 @@ func useFakeSites(t *testing.T, site fakeSite) {
 	t.Cleanup(func() { searchHTTPClient = old })
 }
 
+type endless struct{ read int }
+
+// For JSON it is a string that never ends.
+var endlessText = `"` + strings.Repeat("x", 1<<16)
+
+func (e *endless) Read(p []byte) (int, error) {
+	if e.read > 2*int(maxResponseSize) {
+		return 0, errors.New("the reader never stopped")
+	}
+	n := copy(p, endlessText[min(e.read, 1):])
+	e.read += n
+	return n, nil
+}
+
+func TestResponsesAreLimited(t *testing.T) {
+	defer func(old int64) { maxResponseSize = old }(maxResponseSize)
+	maxResponseSize = 1 << 20
+	useFakeSites(t, func(*http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(&endless{})}, nil
+	})
+	if body, err := fetchHTML(t.Context(), "https://example.com", ""); err != nil || int64(len(body)) != maxResponseSize {
+		t.Errorf("read %d bytes, %v; want %d", len(body), err, maxResponseSize)
+	}
+	var v any
+	if err := decodeJSON(&endless{}, &v); !errors.Is(err, io.ErrUnexpectedEOF) {
+		t.Errorf("got %v, want a cut body", err)
+	}
+}
+
 func TestSearchTorrentsReportsSourceErrors(t *testing.T) {
 	useFakeSites(t, func(*http.Request) (*http.Response, error) { return nil, errors.New("no network") })
 	for _, cat := range []string{"all", "anime", "movies", "tv", "games"} {

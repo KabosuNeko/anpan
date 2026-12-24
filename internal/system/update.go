@@ -3,6 +3,7 @@ package system
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -129,7 +130,7 @@ func CheckUpdate(ctx context.Context, currentVersion string, opts *CheckUpdateOp
 	var ghRelease struct {
 		TagName string `json:"tag_name"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&ghRelease); err != nil || ghRelease.TagName == "" {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&ghRelease); err != nil || ghRelease.TagName == "" {
 		return nil
 	}
 

@@ -2,7 +2,6 @@ package engine
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -152,7 +151,7 @@ func ProbeArchivePost(ctx context.Context, rawURL string) (*ArchivePost, error) 
 	}
 
 	var rawData map[string]any
-	if err := json.NewDecoder(resp.Body).Decode(&rawData); err != nil {
+	if err := decodeJSON(resp.Body, &rawData); err != nil {
 		return nil, err
 	}
 

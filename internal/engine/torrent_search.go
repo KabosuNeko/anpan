@@ -61,7 +61,14 @@ func fetchHTML(ctx context.Context, endpoint string, userAgent string) ([]byte, 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("unexpected status: %d", resp.StatusCode)
 	}
-	return io.ReadAll(resp.Body)
+	return io.ReadAll(io.LimitReader(resp.Body, maxResponseSize))
+}
+
+// maxResponseSize is far above any real page, and keeps a broken site from filling the memory.
+var maxResponseSize int64 = 64 << 20
+
+func decodeJSON(body io.Reader, v any) error {
+	return json.NewDecoder(io.LimitReader(body, maxResponseSize)).Decode(v)
 }
 
 func parseFlexibleInt(val interface{}) int {

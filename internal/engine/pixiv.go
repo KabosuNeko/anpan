@@ -2,7 +2,6 @@ package engine
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"path"
@@ -46,7 +45,7 @@ func probePixivAnimation(ctx context.Context, client *http.Client, id, title str
 			Frames      []AnimationFrame `json:"frames"`
 		} `json:"body"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&meta); err != nil {
+	if err := decodeJSON(resp.Body, &meta); err != nil {
 		return nil, fmt.Errorf("pixiv animation (HTTP %d): %w", resp.StatusCode, err)
 	}
 	if meta.Body.OriginalSrc == "" || len(meta.Body.Frames) == 0 {
@@ -103,7 +102,7 @@ func ProbePixivPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 		} `json:"body"`
 	}
 
-	if err := json.NewDecoder(resp.Body).Decode(&illustData); err != nil {
+	if err := decodeJSON(resp.Body, &illustData); err != nil {
 		return nil, err
 	}
 	if illustData.Error {
@@ -150,7 +149,7 @@ func ProbePixivPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 				} `json:"urls"`
 			} `json:"body"`
 		}
-		if err := json.NewDecoder(pResp.Body).Decode(&pagesData); err != nil {
+		if err := decodeJSON(pResp.Body, &pagesData); err != nil {
 			return nil, fmt.Errorf("pixiv page list (HTTP %d): %w", pResp.StatusCode, err)
 		}
 		if pagesData.Error || len(pagesData.Body) == 0 {
