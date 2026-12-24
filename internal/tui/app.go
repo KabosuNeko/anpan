@@ -739,6 +739,9 @@ func (m *Model) startSearch(query, category string, page int) tea.Cmd {
 }
 
 func (m Model) getFilteredBrowseResults() []engine.TorrentSearchResult {
+	if m.browseCategory == "seeding" { // it shows the session, not the results of the last search
+		return nil
+	}
 	if m.browseMinSeeds <= 0 {
 		return m.browseResults
 	}

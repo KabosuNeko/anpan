@@ -1147,3 +1147,15 @@ func TestChooseFilesFromSearch(t *testing.T) {
 		t.Errorf("stage %s, target %+v; want the file list of the result", m.stage, m.target)
 	}
 }
+
+func TestSeedingTabDoesNotActOnHiddenResults(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	for _, key := range []tea.KeyPressMsg{{Code: tea.KeyEnter}, {Code: 'd', Text: "d"}, {Code: 'c', Text: "c"}, {Code: 'i', Text: "i"}} {
+		m := NewModel("test", "", "")
+		m.stage, m.browseRegion, m.browseCategory = StageSearch, "content", "seeding"
+		m.browseResults = []engine.TorrentSearchResult{{Title: "hidden", Magnet: "magnet:?xt=a"}}
+		if m = press(t, m, key); m.stage != StageSearch || m.browseRegion != "content" {
+			t.Errorf("%s: stage %s, region %s: it acted on a result that is not shown", key, m.stage, m.browseRegion)
+		}
+	}
+}
