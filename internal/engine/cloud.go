@@ -111,6 +111,9 @@ var ErrMediafire = errors.New("could not get the file from mediafire")
 
 func ProbeCloudHost(ctx context.Context, rawURL string) (*CloudDirectFile, error) {
 	trimmed := strings.TrimSpace(rawURL)
+	if !strings.Contains(trimmed, "://") {
+		trimmed = "https://" + trimmed
+	}
 	reqCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
 

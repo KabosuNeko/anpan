@@ -50,3 +50,10 @@ func TestIsPixeldrainListURL(t *testing.T) {
 		t.Errorf("expected false for /u/ url")
 	}
 }
+
+func TestCloudLinkWithoutScheme(t *testing.T) {
+	file, err := ProbeCloudHost(t.Context(), "files.catbox.moe/abc.mp4")
+	if err != nil || file.URL != "https://files.catbox.moe/abc.mp4" {
+		t.Errorf("got %+v, %v; aria2c needs the scheme", file, err)
+	}
+}
