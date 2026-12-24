@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"unicode"
 
 	"github.com/KabosuNeko/anpan/internal/engine"
 	"github.com/KabosuNeko/anpan/internal/units"
@@ -34,7 +35,7 @@ func (p printableWriter) Write(b []byte) (int, error) {
 	return len(b), nil
 }
 
-// searchResultsJSON escapes DEL and the C1 controls too, which encoding/json leaves as they are.
+// searchResultsJSON also escapes what units.Printable drops and encoding/json leaves as it is.
 func searchResultsJSON(results []engine.TorrentSearchResult) ([]byte, error) {
 	data, err := json.MarshalIndent(results, "", "  ")
 	if err != nil {
@@ -42,7 +43,7 @@ func searchResultsJSON(results []engine.TorrentSearchResult) ([]byte, error) {
 	}
 	var sb strings.Builder
 	for _, r := range string(data) {
-		if r >= 0x7f && r < 0xa0 {
+		if r >= 0x7f && r < 0xa0 || unicode.Is(unicode.Bidi_Control, r) {
 			fmt.Fprintf(&sb, `\u%04x`, r)
 		} else {
 			sb.WriteRune(r)

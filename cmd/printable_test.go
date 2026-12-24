@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"unicode"
 
 	"github.com/KabosuNeko/anpan/internal/engine"
 )
@@ -26,7 +27,7 @@ func captureStdout(t *testing.T, f func()) string {
 	return string(out)
 }
 
-const evilText = "Tiếng Việt 日本 👨‍👩‍👧\x1b]52;c;ZXZpbA==\x07\u009b2J\x7f"
+const evilText = "Tiếng Việt 日本 👨‍👩‍👧\x1b]52;c;ZXZpbA==\x07\u009b2J\x7f\u202e"
 
 func TestPrintfDropsControlCharacters(t *testing.T) {
 	want := "Tiếng Việt 日本 👨‍👩‍👧]52;c;ZXZpbA==2J|Tiếng Việt 日本 👨‍👩‍👧]52;c;ZXZpbA==2J|3\n"
@@ -48,7 +49,9 @@ func TestSearchJSONIsSafeAndUnchanged(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if i := strings.IndexFunc(string(data), func(r rune) bool { return r < ' ' && r != '\n' || r >= 0x7f && r < 0xa0 }); i >= 0 {
+	if i := strings.IndexFunc(string(data), func(r rune) bool {
+		return r < ' ' && r != '\n' || r >= 0x7f && r < 0xa0 || unicode.Is(unicode.Bidi_Control, r)
+	}); i >= 0 {
 		t.Errorf("raw control character in %q", data)
 	}
 	var out []engine.TorrentSearchResult
