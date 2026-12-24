@@ -218,7 +218,7 @@ type endless struct{ read int }
 var endlessText = `"` + strings.Repeat("x", 1<<16)
 
 func (e *endless) Read(p []byte) (int, error) {
-	if e.read > 2*int(maxResponseSize) {
+	if e.read > 2*maxPageSize {
 		return 0, errors.New("the reader never stopped")
 	}
 	n := copy(p, endlessText[min(e.read, 1):])
@@ -227,13 +227,13 @@ func (e *endless) Read(p []byte) (int, error) {
 }
 
 func TestResponsesAreLimited(t *testing.T) {
-	defer func(old int64) { maxResponseSize = old }(maxResponseSize)
-	maxResponseSize = 1 << 20
+	defer func(old int64) { maxJSONSize = old }(maxJSONSize)
+	maxJSONSize = 1 << 20
 	useFakeSites(t, func(*http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(&endless{})}, nil
 	})
-	if body, err := fetchHTML(t.Context(), "https://example.com", ""); err != nil || int64(len(body)) != maxResponseSize {
-		t.Errorf("read %d bytes, %v; want %d", len(body), err, maxResponseSize)
+	if body, err := fetchHTML(t.Context(), "https://example.com", ""); err != nil || len(body) != maxPageSize {
+		t.Errorf("read %d bytes, %v; want %d", len(body), err, maxPageSize)
 	}
 	var v any
 	if err := decodeJSON(&endless{}, &v); !errors.Is(err, io.ErrUnexpectedEOF) {
