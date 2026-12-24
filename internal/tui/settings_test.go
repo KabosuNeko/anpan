@@ -105,6 +105,7 @@ func TestCycleSaveDir(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
 	t.Chdir(home)
+	t.Setenv("PWD", home+"/") // Getwd returns it as it is
 	at := func(name string) string { return filepath.Join(home, name) }
 	for _, tc := range []struct {
 		from string

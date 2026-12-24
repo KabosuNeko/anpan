@@ -98,7 +98,7 @@ func getDirPresets() []string {
 		filepath.Join(home, "Downloads"),
 		filepath.Join(home, "Videos"),
 		filepath.Join(home, "Desktop"),
-		cwd,
+		filepath.Clean(cwd),
 	}
 }
 
