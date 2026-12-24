@@ -2,11 +2,13 @@ package tui
 
 import (
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
@@ -1175,5 +1177,31 @@ func TestCancelledSeedMakesNoTorrent(t *testing.T) {
 	seed()
 	if _, err := os.Stat(file + ".torrent"); err == nil {
 		t.Error("a cancelled seed still read the file and wrote its .torrent")
+	}
+}
+
+type roundTripper func(*http.Request) (*http.Response, error)
+
+func (f roundTripper) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestNewSearchStopsTheLastOne(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	old := http.DefaultTransport
+	t.Cleanup(func() { http.DefaultTransport = old })
+	http.DefaultTransport = roundTripper(func(r *http.Request) (*http.Response, error) {
+		<-r.Context().Done()
+		return nil, r.Context().Err()
+	})
+
+	m := NewModel("test", "", "")
+	defer m.Stop()
+	first := m.startSearch("a", "all", 1)
+	done := make(chan struct{})
+	go func() { first(); close(done) }()
+	m.startSearch("b", "all", 1)
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Error("the replaced search still runs")
 	}
 }

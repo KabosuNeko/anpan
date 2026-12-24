@@ -281,6 +281,7 @@ type Model struct {
 	browseMinSeeds  int
 	searchHistory   inputHistory
 	searchSeq       int
+	searchCancel    context.CancelFunc
 
 	// Seeding stage
 	seedInput       textinput.Model
@@ -723,11 +724,15 @@ func (m Model) queueUsed() bool {
 
 // startSearch runs a torrent search; only the newest request's results are shown.
 func (m *Model) startSearch(query, category string, page int) tea.Cmd {
+	if m.searchCancel != nil {
+		m.searchCancel()
+	}
+	ctx, cancel := context.WithTimeout(m.ctx, 12*time.Second)
+	m.searchCancel = cancel
 	m.searchSeq++
 	seq := m.searchSeq
 	sortBy := m.browseSort
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(m.ctx, 12*time.Second)
 		defer cancel()
 		results, err := engine.SearchTorrents(ctx, query, &engine.SearchOptions{
 			Category: category,
