@@ -209,19 +209,7 @@ func CycleConfig(cfg *system.AnpanConfig, key string, dir int) {
 	case "lyrics":
 		cfg.Lyrics = cycleChoice(lyricsChoices, cfg.Lyrics, 0, dir)
 	case "outDir":
-		presets := getDirPresets()
-		curNorm := filepath.Clean(cfg.OutDir)
-		idx := -1
-		for i, p := range presets {
-			if filepath.Clean(p) == curNorm {
-				idx = i
-				break
-			}
-		}
-		if idx == -1 {
-			idx = 0
-		}
-		cfg.OutDir = presets[(idx+dir+len(presets))%len(presets)]
+		cfg.OutDir = cycleChoice(getDirPresets(), filepath.Clean(cfg.OutDir), 0, dir)
 	case "torrentSeedRatio":
 		cfg.TorrentSeedRatio = cycleChoice(torrentSeedRatioChoices, cfg.TorrentSeedRatio, 0, dir)
 	case "colorTheme":

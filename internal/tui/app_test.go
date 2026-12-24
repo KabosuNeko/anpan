@@ -35,9 +35,6 @@ func TestAppHistoryNavigation(t *testing.T) {
 	if model.urlInput.Value() == "typed-text" {
 		t.Errorf("Expected history item after pressing Up, got %s", model.urlInput.Value())
 	}
-	if model.draftInput != "typed-text" {
-		t.Errorf("Expected draftInput to be 'typed-text', got %s", model.draftInput)
-	}
 
 	// Press Down: should restore typed-text
 	downMsg := tea.KeyPressMsg{Code: tea.KeyDown}
@@ -46,9 +43,6 @@ func TestAppHistoryNavigation(t *testing.T) {
 
 	if model2.urlInput.Value() != "typed-text" {
 		t.Errorf("Expected restored draftInput 'typed-text', got %s", model2.urlInput.Value())
-	}
-	if model2.historyPos != -1 {
-		t.Errorf("Expected historyPos to be -1, got %d", model2.historyPos)
 	}
 }
 
@@ -598,7 +592,7 @@ func TestAppSearchHistoryNavigation(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSearch
 	m.browseRegion = "search"
-	m.searchHistory = []string{"ubuntu", "debian"}
+	m.searchHistory.items = []string{"ubuntu", "debian"}
 	m.browseInput.SetValue("arch")
 
 	upMsg := tea.KeyPressMsg{Code: tea.KeyUp}
@@ -609,9 +603,6 @@ func TestAppSearchHistoryNavigation(t *testing.T) {
 	m1 := newM1.(Model)
 	if m1.browseInput.Value() != "ubuntu" {
 		t.Errorf("Expected 'ubuntu', got %s", m1.browseInput.Value())
-	}
-	if m1.draftSearch != "arch" {
-		t.Errorf("Expected draftSearch 'arch', got %s", m1.draftSearch)
 	}
 
 	// Press Up -> "debian"
@@ -640,8 +631,8 @@ func TestAppSearchHistoryNavigation(t *testing.T) {
 	enterMsg := tea.KeyPressMsg{Code: tea.KeyEnter}
 	newM5, _ := m4.Update(enterMsg)
 	m5 := newM5.(Model)
-	if len(m5.searchHistory) != 3 || m5.searchHistory[0] != "fedora" {
-		t.Errorf("Expected 'fedora' at head of searchHistory, got %v", m5.searchHistory)
+	if len(m5.searchHistory.items) != 3 || m5.searchHistory.items[0] != "fedora" {
+		t.Errorf("Expected 'fedora' at head of searchHistory, got %v", m5.searchHistory.items)
 	}
 }
 
@@ -843,8 +834,7 @@ func TestAppTextInputsAcceptJK(t *testing.T) {
 	m2 := NewModel("0.0.0-test", "", "")
 	m2.stage = StageSearch
 	m2.browseRegion = "search"
-	m2.searchHistory = []string{"older query"}
-	m2.searchHistoryPos = -1
+	m2.searchHistory.items = []string{"older query"}
 	m2.browseInput.Reset()
 	m2.browseInput.Focus()
 	for _, ch := range []rune{'j', 'k'} {
@@ -854,17 +844,13 @@ func TestAppTextInputsAcceptJK(t *testing.T) {
 	if m2.browseInput.Value() != "jk" {
 		t.Fatalf("search input should accept j/k, got %q", m2.browseInput.Value())
 	}
-	if m2.searchHistoryPos != -1 {
-		t.Fatalf("typing j/k must not walk search history, pos=%d", m2.searchHistoryPos)
-	}
 }
 
 func TestAppCtrlJKStepsSearchHistory(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSearch
 	m.browseRegion = "search"
-	m.searchHistory = []string{"newest query", "older query"}
-	m.searchHistoryPos = -1
+	m.searchHistory.items = []string{"newest query", "older query"}
 	m.browseInput.Reset()
 	m.browseInput.Focus()
 

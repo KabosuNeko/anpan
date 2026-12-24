@@ -221,9 +221,7 @@ type Model struct {
 	// Input stage & history
 	urlInput     textinput.Model
 	clipboardURL string
-	history      []string
-	historyPos   int
-	draftInput   string
+	history      inputHistory
 
 	// Probing stage
 	spinner spinner.Model
@@ -270,21 +268,19 @@ type Model struct {
 	settingsDir   textinput.Model
 
 	// Browse & Search stage
-	browseCategory   string
-	browseRegion     string
-	browseInput      textinput.Model
-	browseResults    []engine.TorrentSearchResult
-	browseCursor     int
-	browsePage       int
-	browseSort       string
-	browseSearching  bool
-	browseStatus     string
-	browseDetail     *engine.TorrentSearchResult
-	browseMinSeeds   int
-	searchHistory    []string
-	searchHistoryPos int
-	searchSeq        int
-	draftSearch      string
+	browseCategory  string
+	browseRegion    string
+	browseInput     textinput.Model
+	browseResults   []engine.TorrentSearchResult
+	browseCursor    int
+	browsePage      int
+	browseSort      string
+	browseSearching bool
+	browseStatus    string
+	browseDetail    *engine.TorrentSearchResult
+	browseMinSeeds  int
+	searchHistory   inputHistory
+	searchSeq       int
 
 	// Seeding stage
 	seedInput       textinput.Model
@@ -381,30 +377,28 @@ func NewModel(version, initialURL, initialOutDir string) Model {
 	ApplyTheme(cfg.ColorTheme)
 
 	m := Model{
-		version:          version,
-		initialOutDir:    initialOutDir,
-		stage:            StageInput,
-		config:           cfg,
-		bridge:           &ProgramBridge{},
-		background:       &tasks{},
-		history:          system.LoadHistory(),
-		historyPos:       -1,
-		searchHistoryPos: -1,
-		urlInput:         ti,
-		destInput:        di,
-		settingsDir:      sdi,
-		browseInput:      bi,
-		seedInput:        si,
-		queueInput:       qi,
-		browseCategory:   cfg.DefaultSearchCat,
-		browseRegion:     "content",
-		browseSort:       cfg.DefaultSearchSort,
-		browsePage:       1,
-		spinner:          s,
-		width:            80,
-		height:           24,
-		ctx:              ctx,
-		cancelCtx:        cancel,
+		version:        version,
+		initialOutDir:  initialOutDir,
+		stage:          StageInput,
+		config:         cfg,
+		bridge:         &ProgramBridge{},
+		background:     &tasks{},
+		history:        inputHistory{items: system.LoadHistory()},
+		urlInput:       ti,
+		destInput:      di,
+		settingsDir:    sdi,
+		browseInput:    bi,
+		seedInput:      si,
+		queueInput:     qi,
+		browseCategory: cfg.DefaultSearchCat,
+		browseRegion:   "content",
+		browseSort:     cfg.DefaultSearchSort,
+		browsePage:     1,
+		spinner:        s,
+		width:          80,
+		height:         24,
+		ctx:            ctx,
+		cancelCtx:      cancel,
 	}
 
 	clip := system.ReadClipboard()
@@ -466,8 +460,7 @@ func (m Model) startInspect(raw string) tea.Cmd {
 // beginInspect starts work on what the user entered.
 func (m *Model) beginInspect(val string) tea.Cmd {
 	system.AddToHistory(val)
-	m.history = system.LoadHistory()
-	m.historyPos = -1
+	m.history = inputHistory{items: system.LoadHistory()}
 	m.stage = StageProbing
 	m.statusText = "probing target…"
 	return tea.Batch(m.spinner.Tick, m.startInspect(val))
@@ -643,7 +636,7 @@ func (m *Model) enqueue(text string) {
 	if added == 0 {
 		m.queueNote = "not a link"
 	}
-	m.history = system.LoadHistory()
+	m.history.items = system.LoadHistory()
 }
 
 // queueStep records how the running download ended and starts the next link,
@@ -859,62 +852,32 @@ func toastAfter(d time.Duration) tea.Cmd {
 	return tea.Tick(d, func(time.Time) tea.Msg { return toastClearMsg{} })
 }
 
-// stepSearchHistory walks the search history; up moves to older entries, down to newer ones.
-func (m *Model) stepSearchHistory(up bool) {
-	if up {
-		if len(m.searchHistory) == 0 {
-			return
-		}
-		if m.searchHistoryPos == -1 {
-			m.draftSearch = m.browseInput.Value()
-			m.searchHistoryPos = 0
-		} else if m.searchHistoryPos < len(m.searchHistory)-1 {
-			m.searchHistoryPos++
-		}
-		m.browseInput.SetValue(m.searchHistory[m.searchHistoryPos])
-		m.browseInput.CursorEnd()
-		return
-	}
-	if m.searchHistoryPos != -1 {
-		if m.searchHistoryPos > 0 {
-			m.searchHistoryPos--
-			m.browseInput.SetValue(m.searchHistory[m.searchHistoryPos])
-			m.browseInput.CursorEnd()
-		} else {
-			m.searchHistoryPos = -1
-			m.browseInput.SetValue(m.draftSearch)
-			m.browseInput.CursorEnd()
-		}
-	}
+// inputHistory is what the up and down keys recall in a text input.
+type inputHistory struct {
+	items []string // newest first
+	pos   int      // the shown item, counted from 1; 0 is what the user typed
+	draft string
 }
 
-// stepURLHistory walks the URL history; up moves to older entries, down to newer ones.
-func (m *Model) stepURLHistory(up bool) {
-	if up {
-		if len(m.history) == 0 {
-			return
-		}
-		if m.historyPos == -1 {
-			m.draftInput = m.urlInput.Value()
-			m.historyPos = 0
-		} else if m.historyPos < len(m.history)-1 {
-			m.historyPos++
-		}
-		m.urlInput.SetValue(m.history[m.historyPos])
-		m.urlInput.CursorEnd()
+// step shows the next older entry, or with older false the next newer one.
+func (h *inputHistory) step(input *textinput.Model, older bool) {
+	if older && len(h.items) == 0 || !older && h.pos == 0 {
 		return
 	}
-	if m.historyPos != -1 {
-		if m.historyPos > 0 {
-			m.historyPos--
-			m.urlInput.SetValue(m.history[m.historyPos])
-			m.urlInput.CursorEnd()
-		} else {
-			m.historyPos = -1
-			m.urlInput.SetValue(m.draftInput)
-			m.urlInput.CursorEnd()
-		}
+	if h.pos == 0 {
+		h.draft = input.Value()
 	}
+	if older {
+		h.pos = min(h.pos+1, len(h.items))
+	} else {
+		h.pos--
+	}
+	if h.pos == 0 {
+		input.SetValue(h.draft)
+	} else {
+		input.SetValue(h.items[h.pos-1])
+	}
+	input.CursorEnd()
 }
 
 // cycleCategory moves the sidebar selection by delta, wrapping around, and searches
@@ -1196,7 +1159,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		}
 		if m.stage == StageInput && m.clipboardURL != "" {
 			m.urlInput.SetValue(m.clipboardURL)
-			m.historyPos = -1
+			m.history.pos = 0
 			return m, nil, true
 		}
 
@@ -1250,18 +1213,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 
 	case "f", "F":
 		if m.stage == StageSearch && m.browseRegion != "search" {
-			switch m.browseMinSeeds {
-			case 0:
-				m.browseMinSeeds = 1
-			case 1:
-				m.browseMinSeeds = 5
-			case 5:
-				m.browseMinSeeds = 20
-			case 20:
-				m.browseMinSeeds = 0
-			default:
-				m.browseMinSeeds = 0
-			}
+			m.browseMinSeeds = cycleChoice([]int{0, 1, 5, 20}, m.browseMinSeeds, 0, 1)
 			results := m.getFilteredBrowseResults()
 			if m.browseCursor >= len(results) {
 				if len(results) > 0 {
@@ -1311,22 +1263,8 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 
 	case "s":
 		if m.stage == StageSearch && m.browseRegion != "search" {
-			switch m.browseSort {
-			case "seeds":
-				m.browseSort = "size"
-			case "size":
-				m.browseSort = "size-asc"
-			case "size-asc":
-				m.browseSort = "peers"
-			case "peers":
-				m.browseSort = "name"
-			case "name":
-				m.browseSort = "source"
-			case "source":
-				m.browseSort = "seeds"
-			default:
-				m.browseSort = "seeds"
-			}
+			// An unknown sort from the config sorts by seeds, the choice after the last one.
+			m.browseSort = cycleChoice(defaultSearchSortChoices, m.browseSort, len(defaultSearchSortChoices)-1, 1)
 			engine.SortSearchResults(m.browseResults, m.browseSort)
 			m.browseStatus = "Sorted by " + FormatSortLabel(m.browseSort)
 			return m, toastAfter(2 * time.Second), true
@@ -1443,12 +1381,11 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 					return m, m.beginInspect(q), true
 				}
 				if q != "" {
-					if len(m.searchHistory) == 0 || m.searchHistory[0] != q {
-						m.searchHistory = append([]string{q}, m.searchHistory...)
+					if h := m.searchHistory.items; len(h) == 0 || h[0] != q {
+						m.searchHistory.items = append([]string{q}, h...)
 					}
 				}
-				m.searchHistoryPos = -1
-				m.draftSearch = ""
+				m.searchHistory.pos = 0
 				m.browseSearching = true
 				m.browseRegion = "content"
 				m.browseInput.Blur()
@@ -1635,7 +1572,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 	case "up", "ctrl+k":
 		if m.stage == StageSearch {
 			if m.browseRegion == "search" {
-				m.stepSearchHistory(true)
+				m.searchHistory.step(&m.browseInput, true)
 				return m, nil, true
 			}
 			if m.browseRegion == "sidebar" {
@@ -1652,7 +1589,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			}
 		}
 		if m.stage == StageInput {
-			m.stepURLHistory(true)
+			m.history.step(&m.urlInput, true)
 			return m, nil, true
 		}
 		if m.stage == StageDest && !m.isCustomDest {
@@ -1681,7 +1618,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 	case "down", "ctrl+j":
 		if m.stage == StageSearch {
 			if m.browseRegion == "search" {
-				m.stepSearchHistory(false)
+				m.searchHistory.step(&m.browseInput, false)
 				return m, nil, true
 			}
 			if m.browseRegion == "sidebar" {
@@ -1696,7 +1633,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			}
 		}
 		if m.stage == StageInput {
-			m.stepURLHistory(false)
+			m.history.step(&m.urlInput, false)
 			return m, nil, true
 		}
 		if m.stage == StageDest && !m.isCustomDest {
@@ -1872,8 +1809,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.archivePost = msg.target.ArchivePost
 			if m.archivePost != nil && m.archivePost.WebpageURL != "" {
 				system.AddToHistory(m.archivePost.WebpageURL)
-				m.history = system.LoadHistory()
-				m.historyPos = -1
+				m.history = inputHistory{items: system.LoadHistory()}
 			}
 
 			if msg.target.ArchivePost != nil && len(msg.target.ArchivePost.Files) > 1 {
@@ -2163,7 +2099,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		prevVal := m.urlInput.Value()
 		m.urlInput, cmd = m.urlInput.Update(msg)
 		if m.urlInput.Value() != prevVal {
-			m.historyPos = -1
+			m.history.pos = 0
 		}
 		return m, cmd
 	} else if m.stage == StageBaking && m.addingLink {
@@ -2179,7 +2115,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		prevVal := m.browseInput.Value()
 		m.browseInput, cmd = m.browseInput.Update(msg)
 		if m.browseInput.Value() != prevVal {
-			m.searchHistoryPos = -1
+			m.searchHistory.pos = 0
 		}
 		return m, cmd
 	} else if m.stage == StageSeedPrompt {
@@ -2232,13 +2168,14 @@ func (m Model) View() tea.View {
 		panelWidth = max(m.width-4, 20)
 	}
 
+	center := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center)
 	mascot := RenderMascot(panelWidth)
-	tagline := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render("feed a link, bake a file."))
-	hintsLine := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render("youtube · x · instagram · soundcloud · torrent · and more"))
+	tagline := center.Render(styleRegular.Render("feed a link, bake a file."))
+	hintsLine := center.Render(styleDim.Render("youtube · x · instagram · soundcloud · torrent · and more"))
 
 	var headerBlock string
 	if m.latestVersion != "" && (m.stage == StageInput || m.stage == StageBaked) {
-		updBanner := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(
+		updBanner := center.Render(
 			styleTitle.Render("✦ update available: ") +
 				styleDim.Render(m.version) +
 				styleTitle.Render(" → ") +
@@ -2256,7 +2193,7 @@ func (m Model) View() tea.View {
 	case StageSeedPrompt:
 		m.seedInput.SetWidth(panelWidth - 8)
 		box := RenderTrayInput("seed file or directory", panelWidth, m.seedInput.View(), "seed", strings.TrimSpace(m.seedInput.Value()) == "")
-		info := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render("Enter local file or folder path. A .torrent and magnet link will be generated."))
+		info := center.Render(styleDim.Render("Enter local file or folder path. A .torrent and magnet link will be generated."))
 		stageBlock = fmt.Sprintf("%s\n\n%s", info, box)
 
 	case StageSeeding:
@@ -2264,9 +2201,9 @@ func (m Model) View() tea.View {
 		if title == "" {
 			title = "Seeding Active"
 		}
-		header := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render(units.Truncate(title, panelWidth)))
-		statsLine := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleSuccess.Render(seedStats(m.seedingProgress)))
-		magLine := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(m.seedingCopyNote + " (press y to copy again)"))
+		header := center.Render(styleRegular.Render(units.Truncate(title, panelWidth)))
+		statsLine := center.Render(styleSuccess.Render(seedStats(m.seedingProgress)))
+		magLine := center.Render(styleDim.Render(m.seedingCopyNote + " (press y to copy again)"))
 		stageBlock = fmt.Sprintf("%s\n\n%s\n\n%s", header, statsLine, magLine)
 
 	case StageInput:
@@ -2276,69 +2213,45 @@ func (m Model) View() tea.View {
 
 	case StageProbing:
 		spin := m.spinner.View() + " " + styleDim.Render(m.statusText)
-		stageBlock = lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(spin)
+		stageBlock = center.Render(spin)
 
 	case StageDirectPrompt:
 		header := styleRegular.Render(units.Truncate(m.target.Filename, panelWidth))
 		sub := styleDim.Render(fmt.Sprintf("%d connections · direct file", m.config.Connections))
-		info := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(fmt.Sprintf("%s\n%s", header, sub))
+		info := center.Render(fmt.Sprintf("%s\n%s", header, sub))
 
 		choices := []string{
 			fmt.Sprintf("download file (%d connections)", m.config.Connections),
 			"cancel",
 		}
-		var choiceLines []string
-		for i, c := range choices {
-			if i == m.promptChoice {
-				choiceLines = append(choiceLines, styleDim.Render("❯ ")+styleRegular.Render(c))
-			} else {
-				choiceLines = append(choiceLines, "  "+styleDim.Render(c))
-			}
-		}
-		card := RenderBunCard("direct file download", panelWidth, strings.Join(choiceLines, "\n"))
+		card := RenderBunCard("direct file download", panelWidth, renderChoices(choices, m.promptChoice))
 		stageBlock = fmt.Sprintf("%s\n\n%s", info, card)
 
 	case StageTorrentPrompt:
 		header := styleRegular.Render(units.Truncate(m.target.Name, panelWidth))
 		sub := styleDim.Render("BitTorrent P2P transfer · aria2c")
 		warning := styleDim.Render("⚠ P2P swarm exposes your public IP. Consider using a VPN.")
-		info := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(fmt.Sprintf("%s\n%s\n\n%s", header, sub, warning))
+		info := center.Render(fmt.Sprintf("%s\n%s\n\n%s", header, sub, warning))
 
 		choices := []string{
 			"start BitTorrent download (P2P)",
 			"choose files",
 			"cancel",
 		}
-		var choiceLines []string
-		for i, c := range choices {
-			if i == m.promptChoice {
-				choiceLines = append(choiceLines, styleDim.Render("❯ ")+styleRegular.Render(c))
-			} else {
-				choiceLines = append(choiceLines, "  "+styleDim.Render(c))
-			}
-		}
-		card := RenderBunCard("bittorrent transfer", panelWidth, strings.Join(choiceLines, "\n"))
+		card := RenderBunCard("bittorrent transfer", panelWidth, renderChoices(choices, m.promptChoice))
 		stageBlock = fmt.Sprintf("%s\n\n%s", info, card)
 
 	case StagePlaylistPrompt:
 		title := m.playlistMeta.Title
 		header := styleRegular.Render(units.Truncate(title, panelWidth))
 		sub := styleDim.Render(fmt.Sprintf("%s · %d tracks", m.playlistMeta.Uploader, m.playlistMeta.TrackCount))
-		info := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(fmt.Sprintf("%s\n%s", header, sub))
+		info := center.Render(fmt.Sprintf("%s\n%s", header, sub))
 
 		choices := []string{
 			fmt.Sprintf("download full playlist (%d tracks)", m.playlistMeta.TrackCount),
 			"download single track only",
 		}
-		var choiceLines []string
-		for i, c := range choices {
-			if i == m.promptChoice {
-				choiceLines = append(choiceLines, styleDim.Render("❯ ")+styleRegular.Render(c))
-			} else {
-				choiceLines = append(choiceLines, "  "+styleDim.Render(c))
-			}
-		}
-		card := RenderBunCard("playlist detected", panelWidth, strings.Join(choiceLines, "\n"))
+		card := RenderBunCard("playlist detected", panelWidth, renderChoices(choices, m.promptChoice))
 		stageBlock = fmt.Sprintf("%s\n\n%s", info, card)
 
 	case StageSelecting:
@@ -2358,10 +2271,10 @@ func (m Model) View() tea.View {
 			sub = fmt.Sprintf("%d files · BitTorrent", len(m.torrentFiles))
 		}
 		header := styleRegular.Render(units.Truncate(title, panelWidth))
-		info := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(fmt.Sprintf("%s\n%s", header, styleDim.Render(sub)))
+		info := center.Render(fmt.Sprintf("%s\n%s", header, styleDim.Render(sub)))
 
 		if m.probeHint != "" {
-			info += "\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(m.probeHint))
+			info += "\n" + center.Render(styleDim.Render(m.probeHint))
 		}
 
 		// 8 lines: the card border, the footer and the blank lines between the blocks.
@@ -2378,11 +2291,7 @@ func (m Model) View() tea.View {
 				label = mark + label
 			}
 			label = units.Truncate(label, max(panelWidth, 30)-8)
-			if i == m.selectedPortion {
-				items = append(items, styleDim.Render("❯ ")+styleRegular.Render(label))
-			} else {
-				items = append(items, "  "+styleDim.Render(label))
-			}
+			items = append(items, label)
 		}
 		title = "format"
 		if m.pickable() {
@@ -2394,7 +2303,7 @@ func (m Model) View() tea.View {
 		if len(m.picked) > 0 {
 			title += fmt.Sprintf(" · %d chosen", len(m.picked))
 		}
-		card := RenderBunCard(title, panelWidth, strings.Join(items, "\n"))
+		card := RenderBunCard(title, panelWidth, renderChoices(items, m.selectedPortion-first))
 		stageBlock = fmt.Sprintf("%s\n\n%s", info, card)
 
 	case StageDest:
@@ -2403,14 +2312,14 @@ func (m Model) View() tea.View {
 
 	case StageBaking:
 		title := m.bakeTitle()
-		header := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render(units.Truncate(title, panelWidth)))
+		header := center.Render(styleRegular.Render(units.Truncate(title, panelWidth)))
 
 		var content string
 		if m.postSeeding {
-			content = lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render("downloaded, now seeding") + "\n" + styleSuccess.Render(seedStats(m.bakingProgress)))
+			content = center.Render(styleRegular.Render("downloaded, now seeding") + "\n" + styleSuccess.Render(seedStats(m.bakingProgress)))
 		} else if m.processing {
 			spin := m.spinner.View() + " " + styleDim.Render("processing / merging…")
-			content = lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(spin)
+			content = center.Render(spin)
 		} else if m.bakingProgress.DownloadedBytes > 0 || m.bakingProgress.TotalBytes != nil || m.bakingProgress.FilesTotal > 0 {
 			var partTag string
 			if m.bakingProgress.FilesTotal > 0 {
@@ -2434,7 +2343,7 @@ func (m Model) View() tea.View {
 					pct = m.bakingProgress.DownloadedBytes / *m.bakingProgress.TotalBytes
 				}
 				bar := RenderCrustBar(pct, min(40, panelWidth-10))
-				barCentered := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(bar)
+				barCentered := center.Render(bar)
 
 				speed := ""
 				if m.bakingProgress.Speed > 0 {
@@ -2445,7 +2354,7 @@ func (m Model) View() tea.View {
 					eta = units.FormatDuration(m.bakingProgress.ETA) + " left"
 				}
 				metaLine := fmt.Sprintf("%s%10s  %-12s%s", partTag, speed, eta, extraConn)
-				stats := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(strings.TrimSpace(metaLine)))
+				stats := center.Render(styleDim.Render(strings.TrimSpace(metaLine)))
 				content = fmt.Sprintf("%s\n%s", barCentered, stats)
 			} else {
 				bytesStr := units.FormatBytes(m.bakingProgress.DownloadedBytes)
@@ -2458,7 +2367,7 @@ func (m Model) View() tea.View {
 					spinPrefix = m.spinner.View() + " "
 				}
 				metaLine := fmt.Sprintf("%s%s%8s  %-10s%s", spinPrefix, partTag, bytesStr, speedStr, extraConn)
-				content = lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(strings.TrimSpace(metaLine)))
+				content = center.Render(styleDim.Render(strings.TrimSpace(metaLine)))
 			}
 		} else {
 			extra := ""
@@ -2466,7 +2375,7 @@ func (m Model) View() tea.View {
 				extra = fmt.Sprintf("  · aria2c (%d)", m.config.Connections)
 			}
 			conn := m.spinner.View() + " " + styleDim.Render("connecting to server…"+extra)
-			content = lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(conn)
+			content = center.Render(conn)
 		}
 
 		stageBlock = fmt.Sprintf("%s\n\n%s", header, content)
@@ -2484,7 +2393,7 @@ func (m Model) View() tea.View {
 			queueInfo = append(queueInfo, m.queueNote)
 		}
 		if len(queueInfo) > 0 {
-			stageBlock += "\n\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(strings.Join(queueInfo, " · ")))
+			stageBlock += "\n\n" + center.Render(styleDim.Render(strings.Join(queueInfo, " · ")))
 		}
 		if m.addingLink {
 			m.queueInput.SetWidth(panelWidth - 12)
@@ -2496,24 +2405,24 @@ func (m Model) View() tea.View {
 		if m.FailedItems > 0 {
 			statusText += fmt.Sprintf(" · %d failed", m.FailedItems)
 		}
-		status := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render(statusText))
+		status := center.Render(styleRegular.Render(statusText))
 		home, _ := os.UserHomeDir()
-		path := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(units.ShortenPath(m.FinalPath, home, panelWidth)))
+		path := center.Render(styleDim.Render(units.ShortenPath(m.FinalPath, home, panelWidth)))
 		failures := m.Failures()
 		for _, f := range failures[max(len(failures)-5, 0):] {
-			path += "\n" + lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleError.Render(units.Truncate("✗ "+f, 2*panelWidth)))
+			path += "\n" + center.Render(styleError.Render(units.Truncate("✗ "+f, 2*panelWidth)))
 		}
-		again := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render("↵ download another"))
+		again := center.Render(styleRegular.Render("↵ download another"))
 		stageBlock = fmt.Sprintf("%s\n%s\n\n%s", status, path, again)
 
 	case StageError:
-		errHeader := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleError.Render("download failed"))
+		errHeader := center.Render(styleError.Render("download failed"))
 		errLines := units.WrapText(m.errText, panelWidth)
 		var wrapped []string
 		for _, l := range errLines {
-			wrapped = append(wrapped, lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleDim.Render(l)))
+			wrapped = append(wrapped, center.Render(styleDim.Render(l)))
 		}
-		retry := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(styleRegular.Render("↵ retry"))
+		retry := center.Render(styleRegular.Render("↵ retry"))
 		stageBlock = fmt.Sprintf("%s\n%s\n\n%s", errHeader, strings.Join(wrapped, "\n"), retry)
 
 	case StageSettings:
@@ -2547,7 +2456,7 @@ func (m Model) View() tea.View {
 			{"^c", "quit"},
 		}
 	}
-	footer := lipgloss.NewStyle().Width(panelWidth).Align(lipgloss.Center).Render(RenderFooterHints(hints))
+	footer := center.Render(RenderFooterHints(hints))
 
 	boxContent := fmt.Sprintf("%s\n\n%s\n\n%s", headerBlock, stageBlock, footer)
 
