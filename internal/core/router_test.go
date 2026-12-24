@@ -15,6 +15,10 @@ func TestParseMagnetName(t *testing.T) {
 		t.Errorf("ParseMagnetName(m1) = %q, want 'NixOS 24.11 Minimal'", got)
 	}
 
+	if got := ParseMagnetName("magnet:?xt=urn:btih:1234567890abcdef&dn=C%2B%2B+Primer"); got != "C++ Primer" {
+		t.Errorf("a real plus sign was lost: %q", got)
+	}
+
 	m2 := "magnet:?xt=urn:btih:1234567890abcdef"
 	got2 := ParseMagnetName(m2)
 	re := regexp.MustCompile(`(?i)Torrent \([0-9a-f]+\)`)

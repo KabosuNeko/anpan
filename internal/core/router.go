@@ -87,7 +87,7 @@ func ParseMagnetName(magnetURI string) string {
 	}
 	dn := u.Query().Get("dn")
 	if dn != "" {
-		return strings.ReplaceAll(dn, "+", " ")
+		return dn
 	}
 	xt := u.Query().Get("xt")
 	if xt != "" {
