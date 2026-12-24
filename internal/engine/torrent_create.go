@@ -2,6 +2,7 @@ package engine
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha1"
 	"encoding/hex"
 	"fmt"
@@ -30,7 +31,7 @@ type TorrentCreateOptions struct {
 }
 
 // CreateTorrent turns a local file or directory into a .torrent file and returns its metadata.
-func CreateTorrent(sourcePath string, outPath string, opts *TorrentCreateOptions) (*CreatedTorrent, error) {
+func CreateTorrent(ctx context.Context, sourcePath string, outPath string, opts *TorrentCreateOptions) (*CreatedTorrent, error) {
 	if opts == nil {
 		opts = &TorrentCreateOptions{}
 	}
@@ -102,7 +103,7 @@ func CreateTorrent(sourcePath string, outPath string, opts *TorrentCreateOptions
 
 	pieceLength := calculateOptimalPieceLength(totalBytes)
 
-	piecesConcat, pieceCount, err := hashPieces(fileEntries, pieceLength)
+	piecesConcat, pieceCount, err := hashPieces(ctx, fileEntries, pieceLength)
 	if err != nil {
 		return nil, fmt.Errorf("hash pieces: %w", err)
 	}
@@ -205,7 +206,7 @@ func calculateOptimalPieceLength(totalBytes int64) int64 {
 	}
 }
 
-func hashPieces(files []fileMeta, pieceLength int64) ([]byte, int, error) {
+func hashPieces(ctx context.Context, files []fileMeta, pieceLength int64) ([]byte, int, error) {
 	var piecesBuf bytes.Buffer
 	h := sha1.New()
 	buf := make([]byte, 64*1024)
@@ -219,6 +220,10 @@ func hashPieces(files []fileMeta, pieceLength int64) ([]byte, int, error) {
 		}
 
 		for {
+			if ctx.Err() != nil {
+				file.Close()
+				return nil, 0, ctx.Err()
+			}
 			toRead := int64(len(buf))
 			needed := pieceLength - currentPieceWritten
 			if needed < toRead {

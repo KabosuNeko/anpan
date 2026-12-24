@@ -939,7 +939,9 @@ func (m *Model) cycleBrowseFocus(forward bool) {
 
 func (m Model) startSeed(targetPath string) tea.Cmd {
 	return m.asOp(func() tea.Msg {
-		res, err := engine.CreateTorrent(targetPath, "", nil)
+		m.background.Add(1)
+		defer m.background.Done()
+		res, err := engine.CreateTorrent(m.ctx, targetPath, "", nil)
 		if err != nil {
 			return seedCreatedMsg{err: err}
 		}

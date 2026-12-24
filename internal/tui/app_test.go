@@ -2,6 +2,8 @@ package tui
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -1157,5 +1159,21 @@ func TestSeedingTabDoesNotActOnHiddenResults(t *testing.T) {
 		if m = press(t, m, key); m.stage != StageSearch || m.browseRegion != "content" {
 			t.Errorf("%s: stage %s, region %s: it acted on a result that is not shown", key, m.stage, m.browseRegion)
 		}
+	}
+}
+
+func TestCancelledSeedMakesNoTorrent(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	file := filepath.Join(t.TempDir(), "disk.iso")
+	if err := os.WriteFile(file, []byte("data"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m := NewModel("test", "", "")
+	m.stage = StageProbing
+	seed := m.startSeed(file)
+	press(t, m, tea.KeyPressMsg{Code: tea.KeyEscape})
+	seed()
+	if _, err := os.Stat(file + ".torrent"); err == nil {
+		t.Error("a cancelled seed still read the file and wrote its .torrent")
 	}
 }

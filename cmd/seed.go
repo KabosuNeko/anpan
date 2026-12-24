@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -49,7 +50,7 @@ Examples:
 				Trackers: seedTrackers,
 			}
 
-			created, err := engine.CreateTorrent(sourcePath, seedOutPath, opts)
+			created, err := engine.CreateTorrent(context.Background(), sourcePath, seedOutPath, opts)
 			if err != nil {
 				return fmt.Errorf("failed to create torrent: %w", err)
 			}
