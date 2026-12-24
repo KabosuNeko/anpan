@@ -20,7 +20,7 @@ import (
 )
 
 var (
-	Version   = "1.1.2"
+	Version   = "1.1.3"
 	outputDir string
 	inputFile string
 
