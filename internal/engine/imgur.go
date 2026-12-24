@@ -82,7 +82,6 @@ func probeImgurImage(ctx context.Context, client *http.Client, id, rawURL string
 	return &ArchivePost{
 		Title:      title,
 		Service:    "imgur",
-		ID:         id,
 		Files:      []ArchiveFile{{Name: fn, URL: res.Data.Link}},
 		WebpageURL: rawURL,
 	}, nil
@@ -171,7 +170,6 @@ func ProbeImgurAlbum(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	return &ArchivePost{
 		Title:      title,
 		Service:    "imgur",
-		ID:         albumID,
 		Files:      files,
 		WebpageURL: rawURL,
 	}, nil

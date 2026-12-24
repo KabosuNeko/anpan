@@ -126,14 +126,8 @@ func FormatSettingVal(key string, cfg system.AnpanConfig) string {
 	case "notifications":
 		return onOff(cfg.Notifications)
 	case "speedLimit":
-		if cfg.SpeedLimit == "" {
-			return "unlimited"
-		}
 		return cfg.SpeedLimit
 	case "lyrics":
-		if cfg.Lyrics == "" {
-			return "synced"
-		}
 		return cfg.Lyrics
 	case "connections":
 		return fmt.Sprintf("%d", cfg.Connections)
@@ -156,24 +150,12 @@ func FormatSettingVal(key string, cfg system.AnpanConfig) string {
 	case "outDir":
 		return units.ShortenPath(cfg.OutDir, home, 22)
 	case "torrentSeedRatio":
-		if cfg.TorrentSeedRatio == "" {
-			return "off"
-		}
 		return cfg.TorrentSeedRatio
 	case "colorTheme":
-		if cfg.ColorTheme == "" {
-			return "bakery"
-		}
 		return cfg.ColorTheme
 	case "defaultSearchSort":
-		if cfg.DefaultSearchSort == "" {
-			return "seeds"
-		}
 		return cfg.DefaultSearchSort
 	case "defaultSearchCat":
-		if cfg.DefaultSearchCat == "" {
-			return "all"
-		}
 		return cfg.DefaultSearchCat
 	case "autoPaste":
 		return onOff(cfg.AutoPaste)

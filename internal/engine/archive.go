@@ -16,21 +16,19 @@ import (
 )
 
 type ArchiveFile struct {
-	Name    string   `json:"name"`
-	URL     string   `json:"url"`
-	Mirrors []string `json:"mirrors,omitempty"`
-	Headers []string `json:"headers,omitempty"`
+	Name    string
+	URL     string
+	Mirrors []string
+	Headers []string
 	// Frames is set when the file is a zip of animation frames, to be turned into a video.
-	Frames []AnimationFrame `json:"frames,omitempty"`
+	Frames []AnimationFrame
 }
 
 type ArchivePost struct {
-	Title      string        `json:"title"`
-	Service    string        `json:"service"`
-	User       string        `json:"user"`
-	ID         string        `json:"id"`
-	Files      []ArchiveFile `json:"files"`
-	WebpageURL string        `json:"webpage_url"`
+	Title      string
+	Service    string
+	Files      []ArchiveFile
+	WebpageURL string
 }
 
 // BakeArchive downloads files of a post and turns zipped animations into videos.
@@ -226,8 +224,6 @@ func ProbeArchivePost(ctx context.Context, rawURL string) (*ArchivePost, error) 
 	return &ArchivePost{
 		Title:      cleanTitle,
 		Service:    parsed.Service,
-		User:       parsed.User,
-		ID:         parsed.ID,
 		Files:      files,
 		WebpageURL: rawURL,
 	}, nil

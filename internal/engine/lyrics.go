@@ -16,7 +16,6 @@ import (
 
 type LyricsResult struct {
 	TrackName    string  `json:"trackName"`
-	ArtistName   string  `json:"artistName"`
 	PlainLyrics  string  `json:"plainLyrics"`
 	SyncedLyrics string  `json:"syncedLyrics"`
 	Duration     float64 `json:"duration"`

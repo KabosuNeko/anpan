@@ -252,11 +252,9 @@ func searchSubsPlease(ctx context.Context, query string, cat string, page int) (
 	}
 
 	var data map[string]struct {
-		Time        string `json:"time"`
-		ReleaseDate string `json:"release_date"`
-		Show        string `json:"show"`
-		Episode     string `json:"episode"`
-		Downloads   []struct {
+		Show      string `json:"show"`
+		Episode   string `json:"episode"`
+		Downloads []struct {
 			Res    string `json:"res"`
 			Magnet string `json:"magnet"`
 		} `json:"downloads"`
@@ -380,7 +378,6 @@ type ytsResponse struct {
 		MovieCount int `json:"movie_count"`
 		Movies     []struct {
 			Title    string `json:"title_long"`
-			Year     int    `json:"year"`
 			Torrents []struct {
 				Hash      string `json:"hash"`
 				Quality   string `json:"quality"`
@@ -630,13 +627,10 @@ func parseFitGirlRSS(xmlContent, query string) []TorrentSearchResult {
 	qTokens := strings.Fields(strings.ToLower(query))
 
 	for _, it := range items {
-		if len(it) < 2 {
-			continue
-		}
 		itemContent := it[1]
 
 		titleMatch := fitgirlTitleRegex.FindStringSubmatch(itemContent)
-		if len(titleMatch) < 2 {
+		if titleMatch == nil {
 			continue
 		}
 		rawTitle := html.UnescapeString(strings.TrimSpace(titleMatch[1]))
@@ -662,14 +656,11 @@ func parseFitGirlRSS(xmlContent, query string) []TorrentSearchResult {
 		}
 
 		results = append(results, TorrentSearchResult{
-			Title:     rawTitle,
-			InfoHash:  ih,
-			Magnet:    EnrichMagnetWithTrackers(mag),
-			SizeBytes: 0,
-			Seeders:   0,
-			Leechers:  0,
-			Source:    "FitGirl",
-			Category:  "games",
+			Title:    rawTitle,
+			InfoHash: ih,
+			Magnet:   EnrichMagnetWithTrackers(mag),
+			Source:   "FitGirl",
+			Category: "games",
 		})
 	}
 	return results

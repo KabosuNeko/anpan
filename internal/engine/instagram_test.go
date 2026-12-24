@@ -25,7 +25,7 @@ func TestIsInstagramPostURL(t *testing.T) {
 
 func TestParseInstagramEmbedCarousel(t *testing.T) {
 	contextJSON := `{"gql_data":{"shortcode_media":{` +
-		`"shortcode":"ABC","owner":{"username":"user"},` +
+		`"shortcode":"ABC",` +
 		`"edge_media_to_caption":{"edges":[{"node":{"text":"my post"}}]},` +
 		`"edge_sidecar_to_children":{"edges":[` +
 		`{"node":{"is_video":false,"display_url":"https://cdn/1.jpg"}},` +
@@ -49,8 +49,8 @@ func TestParseInstagramEmbedCarousel(t *testing.T) {
 	if post.Files[1].Name != "instagram_ABC_02.mp4" || post.Files[1].URL != "https://cdn/2.mp4" {
 		t.Errorf("unexpected second file: %+v", post.Files[1])
 	}
-	if post.Title != "my post" || post.User != "user" {
-		t.Errorf("unexpected metadata: title=%q user=%q", post.Title, post.User)
+	if post.Title != "my post" {
+		t.Errorf("unexpected title %q", post.Title)
 	}
 }
 

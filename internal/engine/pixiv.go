@@ -194,8 +194,6 @@ func ProbePixivPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	return &ArchivePost{
 		Title:      fmt.Sprintf("[%s] %s", user, title),
 		Service:    "pixiv",
-		User:       user,
-		ID:         id,
 		Files:      files,
 		WebpageURL: rawURL,
 	}, nil

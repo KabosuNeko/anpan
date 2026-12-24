@@ -131,8 +131,6 @@ func ProbeBooruPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	return &ArchivePost{
 		Title:   cleanTitle,
 		Service: service,
-		User:    author,
-		ID:      postID,
 		Files: []ArchiveFile{
 			{
 				Name: fileName,

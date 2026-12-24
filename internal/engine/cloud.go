@@ -67,7 +67,6 @@ func ProbePixeldrainList(ctx context.Context, rawURL string) (*ArchivePost, erro
 	}
 
 	var listData struct {
-		ID    string `json:"id"`
 		Title string `json:"title"`
 		Files []struct {
 			ID   string `json:"id"`
@@ -103,7 +102,6 @@ func ProbePixeldrainList(ctx context.Context, rawURL string) (*ArchivePost, erro
 	return &ArchivePost{
 		Title:      title,
 		Service:    "pixeldrain",
-		ID:         id,
 		Files:      files,
 		WebpageURL: rawURL,
 	}, nil

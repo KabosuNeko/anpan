@@ -153,8 +153,6 @@ func parseTikTokPhotoPage(content []byte, rawURL string) (*ArchivePost, error) {
 	return &ArchivePost{
 		Title:      title,
 		Service:    "tiktok",
-		User:       author,
-		ID:         id,
 		Files:      files,
 		WebpageURL: rawURL,
 	}, nil

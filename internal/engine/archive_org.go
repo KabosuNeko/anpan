@@ -104,7 +104,6 @@ func ProbeArchiveOrg(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	return &ArchivePost{
 		Title:      title,
 		Service:    "archive.org",
-		ID:         itemID,
 		Files:      files,
 		WebpageURL: rawURL,
 	}, nil

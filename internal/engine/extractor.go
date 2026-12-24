@@ -22,7 +22,6 @@ type RawStream struct {
 	Vcodec         string   `json:"vcodec,omitempty"`
 	Acodec         string   `json:"acodec,omitempty"`
 	Height         *int     `json:"height,omitempty"`
-	Width          *int     `json:"width,omitempty"`
 	FPS            *float64 `json:"fps,omitempty"`
 	DynamicRange   string   `json:"dynamic_range,omitempty"`
 	VBR            *float64 `json:"vbr,omitempty"`
@@ -36,7 +35,6 @@ type VideoMeta struct {
 	Title        string      `json:"title"`
 	Uploader     string      `json:"uploader,omitempty"`
 	Duration     *float64    `json:"duration,omitempty"`
-	WebpageURL   string      `json:"webpage_url,omitempty"`
 	ExtractorKey string      `json:"extractor_key,omitempty"`
 	Formats      []RawStream `json:"formats,omitempty"`
 	// Entries are the videos of a post that holds several; the post itself then has no formats.
@@ -53,9 +51,9 @@ const (
 )
 
 type Portion struct {
-	Label     string      `json:"label"`
-	Kind      PortionKind `json:"kind"`
-	YtdlpArgs []string    `json:"ytdlpArgs"`
+	Label     string
+	Kind      PortionKind
+	YtdlpArgs []string
 }
 
 type ExtractPortionsOptions struct {
@@ -230,13 +228,11 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 		} else if bestAudio.FilesizeApprox != nil {
 			audioSize = bestAudio.FilesizeApprox
 		} else if (bestAudio.ABR != nil || bestAudio.TBR != nil) && meta.Duration != nil {
-			rate := float64(128)
-			if bestAudio.ABR != nil {
-				rate = *bestAudio.ABR
-			} else if bestAudio.TBR != nil {
-				rate = *bestAudio.TBR
+			rate := bestAudio.ABR
+			if rate == nil {
+				rate = bestAudio.TBR
 			}
-			audioSize = estimateBytes(rate, meta.Duration)
+			audioSize = estimateBytes(*rate, meta.Duration)
 		}
 	}
 
@@ -461,15 +457,6 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 			Label:     "audio only · mp3 (converted)",
 			YtdlpArgs: mp3Args,
 		})
-		addedAudioFormats["mp3"] = true
-	}
-
-	if len(portions) == 0 {
-		portions = append(portions, Portion{
-			Kind:      PortionKindVideo,
-			Label:     fmt.Sprintf("best available · %s", container),
-			YtdlpArgs: []string{"-f", "bv*+ba/b", "--merge-output-format", mergeFormat(container)},
-		})
 	}
 
 	return portions
@@ -489,10 +476,9 @@ func CleanAlbumTitle(title string) string {
 }
 
 type PlaylistMeta struct {
-	Title      string `json:"title"`
-	Uploader   string `json:"uploader,omitempty"`
-	TrackCount int    `json:"trackCount"`
-	WebpageURL string `json:"webpage_url"`
+	Title      string
+	Uploader   string
+	TrackCount int
 }
 
 func ProbePlaylist(ctx context.Context, ytdlpBin, rawURL, cookiesBrowser string) (*PlaylistMeta, error) {
@@ -509,7 +495,6 @@ func ProbePlaylist(ctx context.Context, ytdlpBin, rawURL, cookiesBrowser string)
 		Uploader      string `json:"uploader"`
 		PlaylistCount *int   `json:"playlist_count"`
 		Entries       []any  `json:"entries"`
-		WebpageURL    string `json:"webpage_url"`
 	}
 
 	if err := json.Unmarshal(out, &data); err != nil {
@@ -521,15 +506,10 @@ func ProbePlaylist(ctx context.Context, ytdlpBin, rawURL, cookiesBrowser string)
 		if data.PlaylistCount != nil {
 			count = *data.PlaylistCount
 		}
-		webURL := data.WebpageURL
-		if webURL == "" {
-			webURL = rawURL
-		}
 		return &PlaylistMeta{
 			Title:      CleanAlbumTitle(data.Title),
 			Uploader:   data.Uploader,
 			TrackCount: count,
-			WebpageURL: webURL,
 		}, nil
 	}
 

@@ -105,17 +105,6 @@ var stageHints = map[StageName][][2]string{
 		{"↵", "edit"},
 		{"esc", "close"},
 	},
-	StageSearch: {
-		{"↑↓←→", "move"},
-		{"↵/d", "download"},
-		{"o", "folder"},
-		{"y", "copy"},
-		{"s", "sort"},
-		{"/", "search"},
-		{"tab", "switch"},
-		{"esc", "back"},
-		{"^c", "quit"},
-	},
 	StageSeedPrompt: {
 		{"↵", "seed"},
 		{"esc", "cancel"},
@@ -141,7 +130,6 @@ type probeResultMsg struct {
 
 type probePlaylistMsg struct {
 	meta *engine.PlaylistMeta
-	err  error
 }
 
 type searchResultsMsg struct {
@@ -153,7 +141,6 @@ type searchResultsMsg struct {
 type seedCreatedMsg struct {
 	torrentPath string
 	magnet      string
-	infoHash    string
 	name        string
 	err         error
 }
@@ -221,7 +208,6 @@ type Model struct {
 	version       string
 	latestVersion string
 	updateHint    string
-	initialURL    string
 	initialOutDir string
 	width         int
 	height        int
@@ -353,9 +339,7 @@ func (t *tasks) Wait() {
 }
 
 func (m Model) SetProgram(p *tea.Program) {
-	if m.bridge != nil {
-		m.bridge.SetProgram(p)
-	}
+	m.bridge.SetProgram(p)
 }
 
 func NewModel(version, initialURL, initialOutDir string) Model {
@@ -398,7 +382,6 @@ func NewModel(version, initialURL, initialOutDir string) Model {
 
 	m := Model{
 		version:          version,
-		initialURL:       initialURL,
 		initialOutDir:    initialOutDir,
 		stage:            StageInput,
 		config:           cfg,
@@ -417,7 +400,6 @@ func NewModel(version, initialURL, initialOutDir string) Model {
 		browseRegion:     "content",
 		browseSort:       cfg.DefaultSearchSort,
 		browsePage:       1,
-		browseMinSeeds:   0,
 		spinner:          s,
 		width:            80,
 		height:           24,
@@ -754,9 +736,6 @@ func (m *Model) startSearch(query, category string, page int) tea.Cmd {
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(m.ctx, 12*time.Second)
 		defer cancel()
-		if page < 1 {
-			page = 1
-		}
 		results, err := engine.SearchTorrents(ctx, query, &engine.SearchOptions{
 			Category: category,
 			SortBy:   sortBy,
@@ -1002,7 +981,6 @@ func (m Model) startSeed(targetPath string) tea.Cmd {
 		return seedCreatedMsg{
 			torrentPath: res.TorrentPath,
 			magnet:      res.Magnet,
-			infoHash:    res.InfoHash,
 			name:        name,
 		}
 	})
@@ -2043,11 +2021,6 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case probePlaylistMsg:
-		if msg.err != nil {
-			m.stage = StageError
-			m.errText = msg.err.Error()
-			return m, nil
-		}
 		m.playlistMeta = msg.meta
 		m.promptChoice = 0
 		if m.target != nil && core.HasVideoID(m.target.CleanURL) {
@@ -2145,7 +2118,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					duration = *m.probeResult.Meta.Duration
 				}
 			}
-			if trackTitle != "" && m.background != nil {
+			if trackTitle != "" {
 				m.background.Add(1)
 				go func(audioPath, title, art string, dur float64) {
 					defer m.background.Done()

@@ -333,18 +333,16 @@ func BakeTorrentSeed(ctx context.Context, opts TorrentSeedOptions, handlers Bake
 	if limitSet(opts.UploadLimit) {
 		args = append(args, fmt.Sprintf("--max-upload-limit=%s", opts.UploadLimit))
 	}
-	if len(trackers) > 0 {
-		args = append(args, "--bt-tracker="+strings.Join(trackers, ","))
-	}
+	args = append(args, "--bt-tracker="+strings.Join(trackers, ","))
 	args = append(args, "--", opts.TorrentPath)
 	return runAria2Process(ctx, opts.Aria2cBin, args, opts.OutputDir, "", 1, handlers)
 }
 
 type BatchItem struct {
-	URL      string   `json:"url"`
-	Mirrors  []string `json:"mirrors,omitempty"`
-	Filename string   `json:"filename,omitempty"`
-	Headers  []string `json:"headers,omitempty"`
+	URL      string
+	Mirrors  []string
+	Filename string
+	Headers  []string
 }
 
 type BatchDownloadOptions struct {
@@ -540,7 +538,6 @@ func runAria2Process(
 					TotalBytes:      aria.TotalBytes,
 					Speed:           aria.Speed,
 					ETA:             etaVal,
-					Part:            0,
 					TotalParts:      1,
 					Connections:     aria.Connections,
 					Seeders:         aria.Seeders,
