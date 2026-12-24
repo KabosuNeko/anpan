@@ -3,6 +3,7 @@ package engine
 import (
 	"encoding/json"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -276,6 +277,27 @@ func TestAudioSizeComesFromTheBestKnownNumber(t *testing.T) {
 			if got != tc.want {
 				t.Errorf("label %q, want the size %q", p.Label, tc.want)
 			}
+		}
+	}
+}
+
+// yt-dlp cannot put a cover into WAV and reports the finished file as failed.
+func TestWAVGetsNoCover(t *testing.T) {
+	wav, mp3 := &ExtractPortionsOptions{AudioFormat: "wav"}, &ExtractPortionsOptions{AudioFormat: "mp3"}
+	native := VideoMeta{Formats: []RawStream{{Ext: "wav", Acodec: "pcm_s16le", Vcodec: "none"}}}
+	for name, tc := range map[string]struct {
+		portion Portion
+		cover   bool
+	}{
+		"converted":    {ExtractPortions(VideoMeta{}, wav)[0], false},
+		"native":       {ExtractPortions(native, wav)[0], false},
+		"playlist":     {ExtractPlaylistPortions(wav)[0], false},
+		"mp3":          {ExtractPortions(VideoMeta{}, mp3)[0], true},
+		"mp3 playlist": {ExtractPlaylistPortions(mp3)[0], true},
+	} {
+		args := tc.portion.YtdlpArgs
+		if slices.Contains(args, "--embed-thumbnail") != tc.cover || !slices.Contains(args, "--add-metadata") {
+			t.Errorf("%s: %q, want a cover: %v", name, args, tc.cover)
 		}
 	}
 }

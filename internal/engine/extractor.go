@@ -215,6 +215,18 @@ func mergeFormat(container string) string {
 	return container
 }
 
+// audioArgs returns the yt-dlp arguments that save the audio of selector as format.
+func audioArgs(selector, format string, embedMetadata bool, extra ...string) []string {
+	args := append([]string{"-f", selector, "-x", "--audio-format", format}, extra...)
+	if embedMetadata {
+		if format != "wav" { // yt-dlp cannot put a cover into WAV and fails
+			args = append(args, "--embed-thumbnail")
+		}
+		args = append(args, "--add-metadata")
+	}
+	return args
+}
+
 func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 	streams := meta.Formats
 	var portions []Portion
@@ -397,18 +409,10 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 			ytdlpSelector = fmt.Sprintf("%s/ba", stream.FormatID)
 		}
 
-		audioArgs := []string{"-f", ytdlpSelector, "-x", "--audio-format", key}
-		if embedMetadata {
-			if key != "wav" {
-				audioArgs = append(audioArgs, "--embed-thumbnail")
-			}
-			audioArgs = append(audioArgs, "--add-metadata")
-		}
-
 		portions = append(portions, Portion{
 			Kind:      PortionKindAudio,
 			Label:     fmt.Sprintf("audio only · %s%s%s%s", key, tagSuffix, abrTag, sizeTag),
-			YtdlpArgs: audioArgs,
+			YtdlpArgs: audioArgs(ytdlpSelector, key, embedMetadata),
 		})
 		addedAudioFormats[key] = true
 	}
@@ -418,17 +422,10 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 			continue
 		}
 		addedAudioFormats[format] = true
-		audioArgs := []string{"-f", "ba/b", "-x", "--audio-format", format, "--audio-quality", "0"}
-		if embedMetadata {
-			if format != "wav" {
-				audioArgs = append(audioArgs, "--embed-thumbnail")
-			}
-			audioArgs = append(audioArgs, "--add-metadata")
-		}
 		portions = append(portions, Portion{
 			Kind:      PortionKindAudio,
 			Label:     fmt.Sprintf("audio only · %s (converted)", format),
-			YtdlpArgs: audioArgs,
+			YtdlpArgs: audioArgs("ba/b", format, embedMetadata, "--audio-quality", "0"),
 		})
 	}
 
@@ -492,40 +489,27 @@ func ProbePlaylist(ctx context.Context, ytdlpBin, rawURL, cookiesBrowser string)
 func ExtractPlaylistPortions(opts *ExtractPortionsOptions) []Portion {
 	container, audioFmt, codec, embedMetadata := extractPortionOptions(opts)
 
-	audioArgs := []string{"-f", "ba/b", "-x", "--audio-format", audioFmt, "--audio-quality", "0"}
-	if embedMetadata {
-		audioArgs = append(audioArgs, "--embed-thumbnail", "--add-metadata")
-	}
-
 	portions := []Portion{
 		{
 			Kind:      PortionKindAudio,
 			Label:     fmt.Sprintf("all tracks · %s (audio only)", audioFmt),
-			YtdlpArgs: audioArgs,
+			YtdlpArgs: audioArgs("ba/b", audioFmt, embedMetadata, "--audio-quality", "0"),
 		},
 	}
 
 	if audioFmt != "opus" {
-		opusArgs := []string{"-f", "ba[acodec^=opus]/ba", "-x", "--audio-format", "opus"}
-		if embedMetadata {
-			opusArgs = append(opusArgs, "--embed-thumbnail", "--add-metadata")
-		}
 		portions = append(portions, Portion{
 			Kind:      PortionKindAudio,
 			Label:     "all tracks · opus (original audio)",
-			YtdlpArgs: opusArgs,
+			YtdlpArgs: audioArgs("ba[acodec^=opus]/ba", "opus", embedMetadata),
 		})
 	}
 
 	if audioFmt != "mp3" {
-		mp3Args := []string{"-f", "ba/b", "-x", "--audio-format", "mp3", "--audio-quality", "0"}
-		if embedMetadata {
-			mp3Args = append(mp3Args, "--embed-thumbnail", "--add-metadata")
-		}
 		portions = append(portions, Portion{
 			Kind:      PortionKindAudio,
 			Label:     "all tracks · mp3 (audio only)",
-			YtdlpArgs: mp3Args,
+			YtdlpArgs: audioArgs("ba/b", "mp3", embedMetadata, "--audio-quality", "0"),
 		})
 	}
 
