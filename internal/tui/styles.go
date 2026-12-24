@@ -2,6 +2,7 @@ package tui
 
 import (
 	"fmt"
+	"image/color"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -11,78 +12,56 @@ import (
 )
 
 var (
-	colorBreadCrust = lipgloss.Color("#cb904d")
-	colorBreadDough = lipgloss.Color("#f6d5a8")
-	colorDim        = lipgloss.Color("#70685e")
-	colorSubtle     = lipgloss.Color("#4a453e")
-	colorWhite      = lipgloss.Color("#dcd8d0")
-	colorSuccess    = lipgloss.Color("#73b06f")
-	colorError      = lipgloss.Color("#d95d5d")
+	colorBreadCrust, colorBreadDough, colorDim, colorSuccess, colorError color.Color
 
-	styleTitle = lipgloss.NewStyle().
-			Foreground(colorBreadCrust).
-			Bold(true)
-
-	styleRegular = lipgloss.NewStyle().
-			Foreground(colorWhite)
-
-	styleDim = lipgloss.NewStyle().
-			Foreground(colorDim)
-
-	styleSubtle = lipgloss.NewStyle().
-			Foreground(colorSubtle)
-
-	styleSelected = lipgloss.NewStyle().
-			Foreground(colorBreadDough).
-			Bold(true)
-
-	styleSuccess = lipgloss.NewStyle().
-			Foreground(colorSuccess).
-			Bold(true)
-
-	styleError = lipgloss.NewStyle().
-			Foreground(colorError).
-			Bold(true)
+	styleTitle, styleRegular, styleDim, styleSubtle, styleSelected, styleSuccess, styleError lipgloss.Style
 )
+
+func init() { ApplyTheme("bakery") }
 
 func ApplyTheme(theme string) {
 	if strings.ToLower(strings.TrimSpace(theme)) == "terminal" {
 		colorBreadCrust = lipgloss.Color("3")  // ANSI 3 Yellow
 		colorBreadDough = lipgloss.Color("11") // ANSI 11 Bright Yellow
 		colorDim = lipgloss.Color("8")         // ANSI 8 Gray
-		colorSubtle = lipgloss.Color("8")
-		colorWhite = lipgloss.Color("7")   // ANSI 7 Default Foreground
-		colorSuccess = lipgloss.Color("2") // ANSI 2 Green
-		colorError = lipgloss.Color("1")   // ANSI 1 Red
+		colorSuccess = lipgloss.Color("2")     // ANSI 2 Green
+		colorError = lipgloss.Color("1")       // ANSI 1 Red
 
-		styleTitle = lipgloss.NewStyle().Foreground(colorBreadCrust).Bold(true)
 		styleRegular = lipgloss.NewStyle()
 		styleDim = lipgloss.NewStyle().Faint(true)
-		styleSubtle = lipgloss.NewStyle().Faint(true)
-		styleSelected = lipgloss.NewStyle().Foreground(colorBreadDough).Bold(true)
-		styleSuccess = lipgloss.NewStyle().Foreground(colorSuccess).Bold(true)
-		styleError = lipgloss.NewStyle().Foreground(colorError).Bold(true)
+		styleSubtle = styleDim
 	} else {
 		colorBreadCrust = lipgloss.Color("#cb904d")
 		colorBreadDough = lipgloss.Color("#f6d5a8")
 		colorDim = lipgloss.Color("#70685e")
-		colorSubtle = lipgloss.Color("#4a453e")
-		colorWhite = lipgloss.Color("#dcd8d0")
 		colorSuccess = lipgloss.Color("#73b06f")
 		colorError = lipgloss.Color("#d95d5d")
 
-		styleTitle = lipgloss.NewStyle().Foreground(colorBreadCrust).Bold(true)
-		styleRegular = lipgloss.NewStyle().Foreground(colorWhite)
+		styleRegular = lipgloss.NewStyle().Foreground(lipgloss.Color("#dcd8d0"))
 		styleDim = lipgloss.NewStyle().Foreground(colorDim)
-		styleSubtle = lipgloss.NewStyle().Foreground(colorSubtle)
-		styleSelected = lipgloss.NewStyle().Foreground(colorBreadDough).Bold(true)
-		styleSuccess = lipgloss.NewStyle().Foreground(colorSuccess).Bold(true)
-		styleError = lipgloss.NewStyle().Foreground(colorError).Bold(true)
+		styleSubtle = lipgloss.NewStyle().Foreground(lipgloss.Color("#4a453e"))
 	}
+	styleTitle = lipgloss.NewStyle().Foreground(colorBreadCrust).Bold(true)
+	styleSelected = lipgloss.NewStyle().Foreground(colorBreadDough).Bold(true)
+	styleSuccess = lipgloss.NewStyle().Foreground(colorSuccess).Bold(true)
+	styleError = lipgloss.NewStyle().Foreground(colorError).Bold(true)
 	// All text from outside goes through one of these styles.
 	for _, s := range []*lipgloss.Style{&styleTitle, &styleRegular, &styleDim, &styleSubtle, &styleSelected, &styleSuccess, &styleError} {
 		*s = s.Transform(units.PrintableLines)
 	}
+}
+
+// renderChoices lists choices one per line and marks the selected one.
+func renderChoices(choices []string, selected int) string {
+	lines := make([]string, len(choices))
+	for i, c := range choices {
+		if i == selected {
+			lines[i] = styleDim.Render("❯ ") + styleRegular.Render(c)
+		} else {
+			lines[i] = "  " + styleDim.Render(c)
+		}
+	}
+	return strings.Join(lines, "\n")
 }
 
 func RenderTrayInput(title string, totalWidth int, inputContent string, actionLabel string, actionDim bool) string {

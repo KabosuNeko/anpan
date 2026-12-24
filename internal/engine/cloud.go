@@ -2,7 +2,6 @@ package engine
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -67,7 +66,6 @@ func ProbePixeldrainList(ctx context.Context, rawURL string) (*ArchivePost, erro
 	}
 
 	var listData struct {
-		ID    string `json:"id"`
 		Title string `json:"title"`
 		Files []struct {
 			ID   string `json:"id"`
@@ -75,7 +73,7 @@ func ProbePixeldrainList(ctx context.Context, rawURL string) (*ArchivePost, erro
 		} `json:"files"`
 	}
 
-	if err := json.NewDecoder(resp.Body).Decode(&listData); err != nil {
+	if err := decodeJSON(resp.Body, &listData); err != nil {
 		return nil, err
 	}
 
@@ -103,7 +101,6 @@ func ProbePixeldrainList(ctx context.Context, rawURL string) (*ArchivePost, erro
 	return &ArchivePost{
 		Title:      title,
 		Service:    "pixeldrain",
-		ID:         id,
 		Files:      files,
 		WebpageURL: rawURL,
 	}, nil
@@ -130,7 +127,7 @@ func ProbeCloudHost(ctx context.Context, rawURL string) (*CloudDirectFile, error
 					var info struct {
 						Name string `json:"name"`
 					}
-					if err := json.NewDecoder(resp.Body).Decode(&info); err == nil {
+					if err := decodeJSON(resp.Body, &info); err == nil {
 						filename := SanitizeFilename(info.Name)
 						if filename == "" {
 							filename = fmt.Sprintf("pixeldrain_%s", id)

@@ -3,6 +3,7 @@ package engine
 import (
 	"encoding/json"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -246,6 +247,69 @@ func TestPostWithSeveralVideosOffersVideo(t *testing.T) {
 		}
 		if got := ExtractPortions(meta, nil)[0]; got.Kind != tc.want {
 			t.Errorf("%s: first choice is %q, want %s", tc.json, got.Label, tc.want)
+		}
+	}
+}
+
+func TestAudioSizeComesFromTheBestKnownNumber(t *testing.T) {
+	const mb = 1 << 20
+	size, approx, rate, other, minute := floatPtr(3*mb), floatPtr(5*mb), floatPtr(1000), floatPtr(2000), floatPtr(60)
+	for _, tc := range []struct {
+		audio    RawStream
+		duration *float64
+		want     string
+	}{
+		{RawStream{Filesize: size, FilesizeApprox: approx, ABR: rate}, minute, "3 MB"},
+		{RawStream{FilesizeApprox: approx, ABR: rate}, minute, "5 MB"},
+		{RawStream{ABR: rate, TBR: other}, minute, "7.2 MB"},
+		{RawStream{TBR: other}, minute, "14 MB"},
+		{RawStream{TBR: other}, nil, ""},
+		{RawStream{}, minute, ""},
+	} {
+		tc.audio.Ext, tc.audio.Acodec = "m4a", "mp4a"
+		// An empty video, so its label shows the size of the audio.
+		video := RawStream{Vcodec: "avc1", Height: intPtr(720), Filesize: floatPtr(0)}
+		for _, p := range ExtractPortions(VideoMeta{Duration: tc.duration, Formats: []RawStream{tc.audio, video}}, nil)[:2] {
+			got := ""
+			if i := strings.LastIndex(p.Label, "~"); i >= 0 {
+				got = p.Label[i+1:]
+			}
+			if got != tc.want {
+				t.Errorf("label %q, want the size %q", p.Label, tc.want)
+			}
+		}
+	}
+}
+
+// yt-dlp cannot put a cover into WAV and reports the finished file as failed.
+func TestWAVGetsNoCover(t *testing.T) {
+	wav, mp3 := &ExtractPortionsOptions{AudioFormat: "wav"}, &ExtractPortionsOptions{AudioFormat: "mp3"}
+	native := VideoMeta{Formats: []RawStream{{Ext: "wav", Acodec: "pcm_s16le", Vcodec: "none"}}}
+	for name, tc := range map[string]struct {
+		portion Portion
+		cover   bool
+	}{
+		"converted":    {ExtractPortions(VideoMeta{}, wav)[0], false},
+		"native":       {ExtractPortions(native, wav)[0], false},
+		"playlist":     {ExtractPlaylistPortions(wav)[0], false},
+		"mp3":          {ExtractPortions(VideoMeta{}, mp3)[0], true},
+		"mp3 playlist": {ExtractPlaylistPortions(mp3)[0], true},
+	} {
+		args := tc.portion.YtdlpArgs
+		if slices.Contains(args, "--embed-thumbnail") != tc.cover || !slices.Contains(args, "--add-metadata") {
+			t.Errorf("%s: %q, want a cover: %v", name, args, tc.cover)
+		}
+	}
+}
+
+func TestCleanErrorOutput(t *testing.T) {
+	for in, want := range map[string]string{
+		"": "",
+		"WARNING: x\nERROR: [youtube] a: first\r\nERROR: [vimeo] b: last\ntrace": "b: last",
+		strings.Repeat("x", 70<<10) + "\nERROR: after a long line":               "after a long line",
+	} {
+		if got := CleanErrorOutput(in); got != want {
+			t.Errorf("got %q, want %q", got, want)
 		}
 	}
 }

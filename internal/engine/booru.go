@@ -2,7 +2,6 @@ package engine
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -85,13 +84,13 @@ func ProbeBooruPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 				Owner   string `json:"owner"`
 			} `json:"post"`
 		}
-		if err := json.NewDecoder(resp.Body).Decode(&gData); err == nil && len(gData.Post) > 0 {
+		if err := decodeJSON(resp.Body, &gData); err == nil && len(gData.Post) > 0 {
 			fileURL = gData.Post[0].FileURL
 			author = gData.Post[0].Owner
 		}
 	} else {
 		var posts []map[string]any
-		if err := json.NewDecoder(resp.Body).Decode(&posts); err == nil && len(posts) > 0 {
+		if err := decodeJSON(resp.Body, &posts); err == nil && len(posts) > 0 {
 			p := posts[0]
 			if u, ok := p["file_url"].(string); ok {
 				fileURL = u
@@ -131,8 +130,6 @@ func ProbeBooruPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	return &ArchivePost{
 		Title:   cleanTitle,
 		Service: service,
-		User:    author,
-		ID:      postID,
 		Files: []ArchiveFile{
 			{
 				Name: fileName,

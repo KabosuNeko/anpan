@@ -2,7 +2,6 @@ package engine
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -56,7 +55,7 @@ func probeImgurImage(ctx context.Context, client *http.Client, id, rawURL string
 			Title string `json:"title"`
 		} `json:"data"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&res); err != nil {
+	if err := decodeJSON(resp.Body, &res); err != nil {
 		return nil, err
 	}
 	if !res.Success || res.Data.Link == "" {
@@ -82,7 +81,6 @@ func probeImgurImage(ctx context.Context, client *http.Client, id, rawURL string
 	return &ArchivePost{
 		Title:      title,
 		Service:    "imgur",
-		ID:         id,
 		Files:      []ArchiveFile{{Name: fn, URL: res.Data.Link}},
 		WebpageURL: rawURL,
 	}, nil
@@ -132,7 +130,7 @@ func ProbeImgurAlbum(ctx context.Context, rawURL string) (*ArchivePost, error) {
 		} `json:"data"`
 	}
 
-	if err := json.NewDecoder(resp.Body).Decode(&res); err != nil {
+	if err := decodeJSON(resp.Body, &res); err != nil {
 		return nil, err
 	}
 
@@ -171,7 +169,6 @@ func ProbeImgurAlbum(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	return &ArchivePost{
 		Title:      title,
 		Service:    "imgur",
-		ID:         albumID,
 		Files:      files,
 		WebpageURL: rawURL,
 	}, nil

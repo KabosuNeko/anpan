@@ -2,7 +2,6 @@ package engine
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"math"
 	"net/http"
@@ -16,7 +15,6 @@ import (
 
 type LyricsResult struct {
 	TrackName    string  `json:"trackName"`
-	ArtistName   string  `json:"artistName"`
 	PlainLyrics  string  `json:"plainLyrics"`
 	SyncedLyrics string  `json:"syncedLyrics"`
 	Duration     float64 `json:"duration"`
@@ -47,7 +45,7 @@ func FetchLyrics(ctx context.Context, title, artist string, duration float64) (*
 				defer resp.Body.Close()
 				if resp.StatusCode == http.StatusOK {
 					var res LyricsResult
-					if err := json.NewDecoder(resp.Body).Decode(&res); err == nil && (res.SyncedLyrics != "" || res.PlainLyrics != "") {
+					if err := decodeJSON(resp.Body, &res); err == nil && (res.SyncedLyrics != "" || res.PlainLyrics != "") {
 						return &res, nil
 					}
 				}
@@ -77,7 +75,7 @@ func FetchLyrics(ctx context.Context, title, artist string, duration float64) (*
 	}
 
 	var results []LyricsResult
-	if err := json.NewDecoder(sResp.Body).Decode(&results); err != nil || len(results) == 0 {
+	if err := decodeJSON(sResp.Body, &results); err != nil || len(results) == 0 {
 		return nil, fmt.Errorf("no lyrics found")
 	}
 

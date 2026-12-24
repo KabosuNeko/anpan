@@ -33,9 +33,6 @@ type instagramMedia struct {
 			} `json:"node"`
 		} `json:"edges"`
 	} `json:"edge_media_to_caption"`
-	Owner struct {
-		Username string `json:"username"`
-	} `json:"owner"`
 }
 
 var instagramInitRegex = regexp.MustCompile(`(?s)"init",\[\],\[(.*?)\]\],`)
@@ -141,8 +138,6 @@ func parseInstagramEmbedHTML(html []byte, id, rawURL string) (*ArchivePost, erro
 	return &ArchivePost{
 		Title:      title,
 		Service:    "instagram",
-		User:       media.Owner.Username,
-		ID:         id,
 		Files:      files,
 		WebpageURL: rawURL,
 	}, nil

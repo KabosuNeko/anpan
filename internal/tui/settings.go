@@ -98,7 +98,7 @@ func getDirPresets() []string {
 		filepath.Join(home, "Downloads"),
 		filepath.Join(home, "Videos"),
 		filepath.Join(home, "Desktop"),
-		cwd,
+		filepath.Clean(cwd),
 	}
 }
 
@@ -126,14 +126,8 @@ func FormatSettingVal(key string, cfg system.AnpanConfig) string {
 	case "notifications":
 		return onOff(cfg.Notifications)
 	case "speedLimit":
-		if cfg.SpeedLimit == "" {
-			return "unlimited"
-		}
 		return cfg.SpeedLimit
 	case "lyrics":
-		if cfg.Lyrics == "" {
-			return "synced"
-		}
 		return cfg.Lyrics
 	case "connections":
 		return fmt.Sprintf("%d", cfg.Connections)
@@ -156,24 +150,12 @@ func FormatSettingVal(key string, cfg system.AnpanConfig) string {
 	case "outDir":
 		return units.ShortenPath(cfg.OutDir, home, 22)
 	case "torrentSeedRatio":
-		if cfg.TorrentSeedRatio == "" {
-			return "off"
-		}
 		return cfg.TorrentSeedRatio
 	case "colorTheme":
-		if cfg.ColorTheme == "" {
-			return "bakery"
-		}
 		return cfg.ColorTheme
 	case "defaultSearchSort":
-		if cfg.DefaultSearchSort == "" {
-			return "seeds"
-		}
 		return cfg.DefaultSearchSort
 	case "defaultSearchCat":
-		if cfg.DefaultSearchCat == "" {
-			return "all"
-		}
 		return cfg.DefaultSearchCat
 	case "autoPaste":
 		return onOff(cfg.AutoPaste)
@@ -227,19 +209,7 @@ func CycleConfig(cfg *system.AnpanConfig, key string, dir int) {
 	case "lyrics":
 		cfg.Lyrics = cycleChoice(lyricsChoices, cfg.Lyrics, 0, dir)
 	case "outDir":
-		presets := getDirPresets()
-		curNorm := filepath.Clean(cfg.OutDir)
-		idx := -1
-		for i, p := range presets {
-			if filepath.Clean(p) == curNorm {
-				idx = i
-				break
-			}
-		}
-		if idx == -1 {
-			idx = 0
-		}
-		cfg.OutDir = presets[(idx+dir+len(presets))%len(presets)]
+		cfg.OutDir = cycleChoice(getDirPresets(), filepath.Clean(cfg.OutDir), 0, dir)
 	case "torrentSeedRatio":
 		cfg.TorrentSeedRatio = cycleChoice(torrentSeedRatioChoices, cfg.TorrentSeedRatio, 0, dir)
 	case "colorTheme":

@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/lipgloss/v2"
@@ -73,15 +72,11 @@ func RenderDestView(width int, title string, subtitle string, isCustom bool, des
 		content = fmt.Sprintf("%s\n%s", prompt, inputStr)
 	} else {
 		opts := BuildDestOptions(defaultOutDir)
-		var lines []string
-		for i, o := range opts {
-			if i == destIndex {
-				lines = append(lines, styleDim.Render("❯ ")+styleRegular.Render(o.Label))
-			} else {
-				lines = append(lines, "  "+styleDim.Render(o.Label))
-			}
+		var labels []string
+		for _, o := range opts {
+			labels = append(labels, o.Label)
 		}
-		content = strings.Join(lines, "\n")
+		content = renderChoices(labels, destIndex)
 	}
 
 	card := RenderBunCard("choose save folder", width, content)

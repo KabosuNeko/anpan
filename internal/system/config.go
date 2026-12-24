@@ -1,6 +1,7 @@
 package system
 
 import (
+	"cmp"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -82,54 +83,24 @@ func LoadConfig() AnpanConfig {
 		if loaded.Connections != 4 && loaded.Connections != 8 && loaded.Connections != 16 {
 			loaded.Connections = cfg.Connections
 		}
-		if loaded.OutDir == "" {
-			loaded.OutDir = cfg.OutDir
-		}
+		loaded.OutDir = cmp.Or(loaded.OutDir, cfg.OutDir)
 		if strings.HasPrefix(loaded.OutDir, "~") { // written by hand, as the docs show it
 			loaded.OutDir = units.ResolveUserPath(loaded.OutDir)
 		}
-		if loaded.PreferQuality == "" {
-			loaded.PreferQuality = cfg.PreferQuality
-		}
-		if loaded.VideoContainer == "" {
-			loaded.VideoContainer = cfg.VideoContainer
-		}
-		if loaded.VideoCodec == "" {
-			loaded.VideoCodec = cfg.VideoCodec
-		}
-		if loaded.AudioFormat == "" {
-			loaded.AudioFormat = cfg.AudioFormat
-		}
-		if loaded.CookiesBrowser == "" {
-			loaded.CookiesBrowser = cfg.CookiesBrowser
-		}
-		if loaded.Subtitles == "" {
-			loaded.Subtitles = cfg.Subtitles
-		}
-		if loaded.SubLangs == "" {
-			loaded.SubLangs = cfg.SubLangs
-		}
-		if loaded.SponsorBlock == "" {
-			loaded.SponsorBlock = cfg.SponsorBlock
-		}
-		if loaded.SpeedLimit == "" {
-			loaded.SpeedLimit = cfg.SpeedLimit
-		}
-		if loaded.Lyrics == "" {
-			loaded.Lyrics = cfg.Lyrics
-		}
-		if loaded.TorrentSeedRatio == "" {
-			loaded.TorrentSeedRatio = cfg.TorrentSeedRatio
-		}
-		if loaded.ColorTheme == "" {
-			loaded.ColorTheme = cfg.ColorTheme
-		}
-		if loaded.DefaultSearchSort == "" {
-			loaded.DefaultSearchSort = cfg.DefaultSearchSort
-		}
-		if loaded.DefaultSearchCat == "" {
-			loaded.DefaultSearchCat = cfg.DefaultSearchCat
-		}
+		loaded.PreferQuality = cmp.Or(loaded.PreferQuality, cfg.PreferQuality)
+		loaded.VideoContainer = cmp.Or(loaded.VideoContainer, cfg.VideoContainer)
+		loaded.VideoCodec = cmp.Or(loaded.VideoCodec, cfg.VideoCodec)
+		loaded.AudioFormat = cmp.Or(loaded.AudioFormat, cfg.AudioFormat)
+		loaded.CookiesBrowser = cmp.Or(loaded.CookiesBrowser, cfg.CookiesBrowser)
+		loaded.Subtitles = cmp.Or(loaded.Subtitles, cfg.Subtitles)
+		loaded.SubLangs = cmp.Or(loaded.SubLangs, cfg.SubLangs)
+		loaded.SponsorBlock = cmp.Or(loaded.SponsorBlock, cfg.SponsorBlock)
+		loaded.SpeedLimit = cmp.Or(loaded.SpeedLimit, cfg.SpeedLimit)
+		loaded.Lyrics = cmp.Or(loaded.Lyrics, cfg.Lyrics)
+		loaded.TorrentSeedRatio = cmp.Or(loaded.TorrentSeedRatio, cfg.TorrentSeedRatio)
+		loaded.ColorTheme = cmp.Or(loaded.ColorTheme, cfg.ColorTheme)
+		loaded.DefaultSearchSort = cmp.Or(loaded.DefaultSearchSort, cfg.DefaultSearchSort)
+		loaded.DefaultSearchCat = cmp.Or(loaded.DefaultSearchCat, cfg.DefaultSearchCat)
 		return loaded
 	}
 	// Keep the unreadable file so the next SaveConfig does not overwrite the user's settings.
