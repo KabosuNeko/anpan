@@ -1,7 +1,6 @@
 package engine
 
 import (
-	"bufio"
 	"cmp"
 	"context"
 	"encoding/json"
@@ -82,20 +81,17 @@ type ProbeResult struct {
 	CachedJSONPath string
 }
 
+var ytdlpErrorPrefix = regexp.MustCompile(`^ERROR:\s*(?:\[[^\]]+\]\s*)?`)
+
+// CleanErrorOutput returns the last error yt-dlp printed, without its prefix.
 func CleanErrorOutput(stderr string) string {
-	scanner := bufio.NewScanner(strings.NewReader(stderr))
-	var errorLines []string
-	re := regexp.MustCompile(`^ERROR:\s*(?:\[[^\]]+\]\s*)?`)
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
-		if strings.HasPrefix(line, "ERROR:") {
-			errorLines = append(errorLines, re.ReplaceAllString(line, ""))
+	last := ""
+	for line := range strings.Lines(stderr) {
+		if line = strings.TrimSpace(line); strings.HasPrefix(line, "ERROR:") {
+			last = line
 		}
 	}
-	if len(errorLines) > 0 {
-		return errorLines[len(errorLines)-1]
-	}
-	return ""
+	return ytdlpErrorPrefix.ReplaceAllString(last, "")
 }
 
 func ProbeVideo(ctx context.Context, ytdlpBin, rawURL, cookiesBrowser string) (*ProbeResult, error) {

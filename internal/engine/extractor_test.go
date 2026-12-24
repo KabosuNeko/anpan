@@ -301,3 +301,15 @@ func TestWAVGetsNoCover(t *testing.T) {
 		}
 	}
 }
+
+func TestCleanErrorOutput(t *testing.T) {
+	for in, want := range map[string]string{
+		"": "",
+		"WARNING: x\nERROR: [youtube] a: first\r\nERROR: [vimeo] b: last\ntrace": "b: last",
+		strings.Repeat("x", 70<<10) + "\nERROR: after a long line":               "after a long line",
+	} {
+		if got := CleanErrorOutput(in); got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	}
+}
