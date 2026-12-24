@@ -100,6 +100,30 @@ func TestCycleConfig(t *testing.T) {
 	}
 }
 
+func TestCycleSaveDir(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Chdir(home)
+	at := func(name string) string { return filepath.Join(home, name) }
+	for _, tc := range []struct {
+		from string
+		dir  int
+		want string
+	}{
+		{at("Downloads"), 1, at("Videos")},
+		{at("Downloads") + "/", 1, at("Videos")},
+		{at("Downloads"), -1, home},
+		{home, 1, at("Downloads")},
+		{"/elsewhere", 1, at("Videos")},
+	} {
+		cfg := system.AnpanConfig{OutDir: tc.from}
+		if CycleConfig(&cfg, "outDir", tc.dir); cfg.OutDir != tc.want {
+			t.Errorf("%s, step %d: got %s, want %s", tc.from, tc.dir, cfg.OutDir, tc.want)
+		}
+	}
+}
+
 func TestFormatSettingVal(t *testing.T) {
 	cfg := system.DefaultConfig()
 	if val := FormatSettingVal("aria2c", cfg); val != "on" {

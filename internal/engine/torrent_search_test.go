@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -101,71 +100,46 @@ func TestAnimeBrowsePagination(t *testing.T) {
 	t.Logf("Anime Browse Page 1: %d, Page 2: %d", len(res1), len(res2))
 }
 
-func TestSearchTorrentsDedupeAndSort(t *testing.T) {
-	// Test deduplication and sorting logic manually
-	results := []TorrentSearchResult{
-		{Title: "Ubuntu 22.04", InfoHash: "aabbcc", Seeders: 10, SizeBytes: 1000},
-		{Title: "Ubuntu 22.04 Mirror", InfoHash: "aabbcc", Seeders: 50, SizeBytes: 1000},
-		{Title: "Arch Linux", InfoHash: "ddeeff", Seeders: 30, SizeBytes: 2000},
-	}
-
-	seen := make(map[string]TorrentSearchResult)
-	for _, r := range results {
-		existing, found := seen[r.InfoHash]
-		if !found || r.Seeders > existing.Seeders {
-			seen[r.InfoHash] = r
+func TestSearchTorrentsKeepsTheBestSeededCopy(t *testing.T) {
+	useFakeSites(t, func(r *http.Request) (*http.Response, error) {
+		body := ""
+		if r.URL.Host == "apibay.org" {
+			body = `[{"id":"1","name":"Few","info_hash":"AA","seeders":"10"},
+				{"id":"2","name":"Many","info_hash":"aa","seeders":"50"},
+				{"id":"3","name":"Other","info_hash":"bb","seeders":"30"}]`
 		}
-	}
-
-	if len(seen) != 2 {
-		t.Fatalf("expected 2 deduped items, got %d", len(seen))
-	}
-	if seen["aabbcc"].Seeders != 50 {
-		t.Errorf("expected highest seeder count (50), got %d", seen["aabbcc"].Seeders)
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})
+	res, err := SearchTorrents(t.Context(), "x", &SearchOptions{Category: "tv"})
+	if err != nil || len(res) != 2 || res[0].Title != "Many" || res[1].Title != "Other" {
+		t.Errorf("got %+v, %v; want Many and Other", res, err)
 	}
 }
 
-func TestSearchTorrentsAllSortModes(t *testing.T) {
-	data := []TorrentSearchResult{
-		{Title: "Banana", Source: "YTS", Seeders: 10, Leechers: 5, SizeBytes: 500},
-		{Title: "Apple", Source: "Nyaa", Seeders: 50, Leechers: 100, SizeBytes: 2000},
-		{Title: "Cherry", Source: "EZTV", Seeders: 30, Leechers: 10, SizeBytes: 100},
-	}
-
-	// 1. Sort by seeds (Apple 50 > Cherry 30 > Banana 10)
-	sSeeds := append([]TorrentSearchResult(nil), data...)
-	sort.Slice(sSeeds, func(i, j int) bool {
-		return sSeeds[i].Seeders > sSeeds[j].Seeders
-	})
-	if sSeeds[0].Title != "Apple" || sSeeds[2].Title != "Banana" {
-		t.Errorf("Seeds sort failed: %+v", sSeeds)
-	}
-
-	// 2. Sort by size-asc (Cherry 100 < Banana 500 < Apple 2000)
-	sSizeAsc := append([]TorrentSearchResult(nil), data...)
-	sort.Slice(sSizeAsc, func(i, j int) bool {
-		return sSizeAsc[i].SizeBytes < sSizeAsc[j].SizeBytes
-	})
-	if sSizeAsc[0].Title != "Cherry" || sSizeAsc[2].Title != "Apple" {
-		t.Errorf("Size-asc sort failed: %+v", sSizeAsc)
-	}
-
-	// 3. Sort by peers (Apple 150 > Cherry 40 > Banana 15)
-	sPeers := append([]TorrentSearchResult(nil), data...)
-	sort.Slice(sPeers, func(i, j int) bool {
-		return (sPeers[i].Seeders + sPeers[i].Leechers) > (sPeers[j].Seeders + sPeers[j].Leechers)
-	})
-	if sPeers[0].Title != "Apple" || sPeers[2].Title != "Banana" {
-		t.Errorf("Peers sort failed: %+v", sPeers)
-	}
-
-	// 4. Sort by source (EZTV < Nyaa < YTS)
-	sSource := append([]TorrentSearchResult(nil), data...)
-	sort.Slice(sSource, func(i, j int) bool {
-		return strings.ToLower(sSource[i].Source) < strings.ToLower(sSource[j].Source)
-	})
-	if sSource[0].Source != "EZTV" || sSource[2].Source != "YTS" {
-		t.Errorf("Source sort failed: %+v", sSource)
+func TestSortSearchResults(t *testing.T) {
+	for mode, want := range map[string]string{
+		"seeds":    "Apple Cherry banana Nosize",
+		"size":     "Apple banana Cherry Nosize",
+		"size-asc": "Cherry banana Apple Nosize", // an unknown size is not the smallest
+		"peers":    "Apple Cherry banana Nosize",
+		"name":     "Apple banana Cherry Nosize",
+		"source":   "Cherry Apple Nosize banana",
+		"unknown":  "Apple Cherry banana Nosize",
+	} {
+		results := []TorrentSearchResult{
+			{Title: "banana", Source: "YTS", Seeders: 10, Leechers: 5, SizeBytes: 500},
+			{Title: "Nosize", Source: "nyaa", Seeders: 1},
+			{Title: "Apple", Source: "Nyaa", Seeders: 50, Leechers: 100, SizeBytes: 2000},
+			{Title: "Cherry", Source: "EZTV", Seeders: 30, Leechers: 10, SizeBytes: 100},
+		}
+		SortSearchResults(results, mode)
+		var got []string
+		for _, r := range results {
+			got = append(got, r.Title)
+		}
+		if strings.Join(got, " ") != want {
+			t.Errorf("%s: got %v, want %s", mode, got, want)
+		}
 	}
 }
 
@@ -228,44 +202,6 @@ func TestParseFitGirlRSS(t *testing.T) {
 	}
 }
 
-func TestParse1337xHTML(t *testing.T) {
-	sampleHTML := `<div class="table-list-wrap">
-<table class="table-list table table-responsive table-striped">
-<thead><tr><th>name</th></tr></thead>
-<tbody>
-<tr>
-  <td class="coll-1 name"><a href="/torrent/5020920/Dune-2021-1080p/">Dune.2021.1080p.WEBRip</a></td>
-  <td class="coll-2 seeds">7312</td>
-  <td class="coll-3 leeches">899</td>
-  <td class="coll-4 size">10.6 GB</td>
-</tr>
-</tbody>
-</table>
-</div>`
-
-	tableStart := strings.Index(sampleHTML, "table-list")
-	if tableStart < 0 {
-		t.Fatalf("table-list not found in sample HTML")
-	}
-	rawRows := strings.Split(sampleHTML[tableStart:], "<tr")
-	if len(rawRows) < 3 {
-		t.Fatalf("expected at least 3 row chunks (header + data) in sample HTML, got %d", len(rawRows))
-	}
-	// Data row is rawRows[2]
-	linkM := leetxLinkRegex.FindStringSubmatch(rawRows[2])
-	if len(linkM) < 3 || linkM[1] != "/torrent/5020920/Dune-2021-1080p/" || linkM[2] != "Dune.2021.1080p.WEBRip" {
-		t.Errorf("leetxLinkRegex failed: %v", linkM)
-	}
-	seedsM := leetxSeedsRegex.FindStringSubmatch(rawRows[2])
-	if len(seedsM) < 2 || seedsM[1] != "7312" {
-		t.Errorf("leetxSeedsRegex failed: %v", seedsM)
-	}
-	sizeM := leetxSizeRegex.FindStringSubmatch(rawRows[2])
-	if len(sizeM) < 2 || sizeM[1] != "10.6 GB" {
-		t.Errorf("leetxSizeRegex failed: %v", sizeM)
-	}
-}
-
 type fakeSite func(*http.Request) (*http.Response, error)
 
 func (f fakeSite) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
@@ -311,7 +247,7 @@ func TestSearchRequests(t *testing.T) {
 
 func TestParse1337xRowsKeepsOnlyMatchingTitles(t *testing.T) {
 	row := func(id, title string, seeds int) string {
-		return fmt.Sprintf(`<tr><td><a href="/torrent/%s/x/">%s</a></td><td class="coll-2 seeds">%d</td></tr>`, id, title, seeds)
+		return fmt.Sprintf(`<tr><td><a href="/torrent/%s/x/">%s</a></td><td class="coll-2 seeds">%d</td><td class="coll-3 leeches">9</td><td class="coll-4 size">1.5 GB</td></tr>`, id, title, seeds)
 	}
 	page := `<table class="table-list">` +
 		row("1", "The Big Bang Theory S12E01", 3978) +
@@ -322,6 +258,8 @@ func TestParse1337xRowsKeepsOnlyMatchingTitles(t *testing.T) {
 	rows := parse1337xRows(page, "big buck bunny")
 	if len(rows) != 2 || rows[0].path != "/torrent/4/x/" || rows[1].path != "/torrent/2/x/" {
 		t.Errorf("rows = %+v, want the two Big Buck Bunny rows, most seeded first", rows)
+	} else if want := (leetxRow{"Big Buck Bunny (2008) 720p", "/torrent/4/x/", 3 << 29, 5, 9}); rows[0] != want {
+		t.Errorf("row = %+v, want %+v", rows[0], want)
 	}
 	if rows := parse1337xRows(page, ""); len(rows) != 4 {
 		t.Errorf("browsing without a query must keep every row, got %d", len(rows))

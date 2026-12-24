@@ -133,3 +133,14 @@ func TestLoadConfigExpandsHomeInOutDir(t *testing.T) {
 		t.Errorf("outDir = %q, want %q", got, want)
 	}
 }
+
+func TestLoadConfigFillsEmptySettings(t *testing.T) {
+	isolateTestHome(t)
+	want := DefaultConfig()
+	if err := SaveConfig(AnpanConfig{Aria2c: want.Aria2c, AskSaveDir: want.AskSaveDir, EmbedMetadata: want.EmbedMetadata, Notifications: want.Notifications}); err != nil {
+		t.Fatal(err)
+	}
+	if got := LoadConfig(); got != want {
+		t.Errorf("got %+v, want the defaults", got)
+	}
+}

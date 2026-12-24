@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/KabosuNeko/anpan/internal/core"
@@ -48,6 +49,53 @@ func TestAppHistoryNavigation(t *testing.T) {
 	}
 	if model2.historyPos != -1 {
 		t.Errorf("Expected historyPos to be -1, got %d", model2.historyPos)
+	}
+}
+
+func TestHistoryKeysInBothInputs(t *testing.T) {
+	up, down := tea.KeyPressMsg{Code: tea.KeyUp}, tea.KeyPressMsg{Code: tea.KeyDown}
+	typed := tea.KeyPressMsg{Code: 'x', Text: "x"}
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("USERPROFILE", t.TempDir())
+
+	link := NewModel("test", "", "")
+	search := NewModel("test", "", "")
+	search.stage = StageSearch
+	for name, tc := range map[string]struct {
+		m      Model
+		input  func(*Model) *textinput.Model
+		submit func(m *Model, text string)
+	}{
+		"link": {link, func(m *Model) *textinput.Model { return &m.urlInput }, func(m *Model, text string) {
+			m.beginInspect(text)
+			m.stage = StageInput
+		}},
+		"search": {search, func(m *Model) *textinput.Model { return &m.browseInput }, func(m *Model, text string) {
+			m.browseRegion = "search"
+			m.browseInput.SetValue(text)
+			*m = press(t, *m, tea.KeyPressMsg{Code: tea.KeyEnter}, tea.KeyPressMsg{Code: '/', Text: "/"})
+		}},
+	} {
+		m := tc.m
+		tc.input(&m).SetValue("draft")
+		if m = press(t, m, up, down); tc.input(&m).Value() != "draft" {
+			t.Errorf("%s: an empty history changed the input to %q", name, tc.input(&m).Value())
+		}
+		tc.submit(&m, "old")
+		tc.submit(&m, "new")
+		tc.input(&m).Focus()
+		tc.input(&m).SetValue("draft")
+		for i, step := range []struct {
+			key  tea.KeyPressMsg
+			want string
+		}{
+			{down, "draft"}, {up, "new"}, {up, "old"}, {up, "old"}, {down, "new"}, {down, "draft"}, {down, "draft"},
+			{up, "new"}, {typed, "newx"}, {up, "new"}, {down, "newx"}, // an edited entry is the new draft
+		} {
+			if m = press(t, m, step.key); tc.input(&m).Value() != step.want {
+				t.Errorf("%s, key %d: got %q, want %q", name, i, tc.input(&m).Value(), step.want)
+			}
+		}
 	}
 }
 
