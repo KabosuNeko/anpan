@@ -242,14 +242,12 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 	}
 
 	hasVideo := false
-	var videoStreams []RawStream
-	heightMap := make(map[int]bool)
+	byHeight := make(map[int][]RawStream)
 	for _, s := range streams {
 		if s.hasVideo() {
 			hasVideo = true
 			if s.Height != nil && *s.Height > 0 {
-				videoStreams = append(videoStreams, s)
-				heightMap[*s.Height] = true
+				byHeight[*s.Height] = append(byHeight[*s.Height], s)
 			}
 		}
 	}
@@ -258,21 +256,8 @@ func ExtractPortions(meta VideoMeta, opts *ExtractPortionsOptions) []Portion {
 		hasVideo = hasVideo || slices.ContainsFunc(e.Formats, RawStream.hasVideo)
 	}
 
-	var heights = slices.SortedFunc(maps.Keys(heightMap), func(a, b int) int {
-		return b - a
-	})
-
-	for _, height := range heights {
-		var candidates []RawStream
-		for _, s := range videoStreams {
-			if s.Height != nil && *s.Height == height {
-				candidates = append(candidates, s)
-			}
-		}
-		if len(candidates) == 0 {
-			continue
-		}
-		best := pickStream(candidates, codec)
+	for _, height := range slices.Backward(slices.Sorted(maps.Keys(byHeight))) {
+		best := pickStream(byHeight[height], codec)
 		isMuxed := best.Acodec != "" && best.Acodec != "none"
 
 		var videoBytes *float64
