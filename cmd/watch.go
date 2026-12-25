@@ -60,10 +60,7 @@ Examples:
 			ctx, cancel := signalContext("\n✦ Stopping watch daemon…")
 			defer cancel()
 
-			config := system.LoadConfig()
-			config.SpeedLimit = watchLimit
-			config.Connections = watchConnections
-			config.TorrentSeedRatio = "off" // a seeding torrent would keep its place in the queue
+			config := watchConfig(cmd)
 
 			cfg := engine.WatcherConfig{
 				WatchDir:      resolvedWatchDir,
@@ -90,6 +87,18 @@ Examples:
 	}
 )
 
+func watchConfig(cmd *cobra.Command) system.AnpanConfig {
+	config := system.LoadConfig()
+	if cmd.Flags().Changed("limit") {
+		config.SpeedLimit = watchLimit
+	}
+	if cmd.Flags().Changed("connections") {
+		config.Connections = watchConnections
+	}
+	config.TorrentSeedRatio = "off" // a seeding torrent would keep its place in the queue
+	return config
+}
+
 func watchDownload(ctx context.Context, config system.AnpanConfig, link, dir string) error {
 	direct := &core.TargetInspection{Type: core.TargetDirect, URL: link}
 	target := direct
@@ -109,8 +118,8 @@ func watchDownload(ctx context.Context, config system.AnpanConfig, link, dir str
 
 func init() {
 	watchCmd.Flags().StringVarP(&watchOutDir, "out-dir", "o", "", "Destination directory for downloaded content (default <watch_dir>/done)")
-	watchCmd.Flags().StringVarP(&watchLimit, "limit", "l", "", "Download speed limit (e.g. 5M, 500K)")
-	watchCmd.Flags().IntVarP(&watchConnections, "connections", "x", 16, "Maximum aria2c connections")
+	watchCmd.Flags().StringVarP(&watchLimit, "limit", "l", "", "Download speed limit (e.g. 5M, 500K); if not set, uses speedLimit from config.json")
+	watchCmd.Flags().IntVarP(&watchConnections, "connections", "x", 16, "Maximum aria2c connections; if not set, uses connections from config.json")
 	watchCmd.Flags().IntVar(&watchIntervalSec, "interval", 3, "Scan interval in seconds")
 
 	rootCmd.AddCommand(watchCmd)
