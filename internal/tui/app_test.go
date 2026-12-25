@@ -1164,6 +1164,54 @@ func TestSeedingTabDoesNotActOnHiddenResults(t *testing.T) {
 	}
 }
 
+func TestSearchFromSeedingTabShowsAllResults(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	for _, tc := range []struct {
+		query, category string
+		stage           StageName
+	}{
+		{"frieren", "all", StageSearch},
+		{"magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567", "seeding", StageProbing},
+		{"0123456789abcdef0123456789abcdef01234567", "seeding", StageProbing},
+	} {
+		m := NewModel("test", "", "")
+		m.stage, m.browseRegion, m.browseCategory = StageSearch, "search", "seeding"
+		m.browseInput.SetValue(tc.query)
+		next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+		m = next.(Model)
+		if m.browseCategory != tc.category || m.stage != tc.stage || cmd == nil {
+			t.Errorf("%s: category %s, stage %s, command %t; want %s, %s, true", tc.query, m.browseCategory, m.stage, cmd != nil, tc.category, tc.stage)
+		}
+		m.Stop()
+	}
+}
+
+func TestSeedingTabHasNoPages(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	for _, key := range "[<p]>n" {
+		m := NewModel("test", "", "")
+		m.stage, m.browseRegion, m.browseCategory = StageSearch, "content", "seeding"
+		m.browsePage, m.browseCursor = 2, 3
+		next, cmd := m.Update(tea.KeyPressMsg{Code: key, Text: string(key)})
+		got := next.(Model)
+		if cmd != nil || got.searchSeq != m.searchSeq || got.browsePage != 2 || got.browseCursor != 3 || got.browseSearching {
+			t.Errorf("%c: command %t, page %d, cursor %d, searching %t; want no change", key, cmd != nil, got.browsePage, got.browseCursor, got.browseSearching)
+		}
+		got.Stop()
+	}
+}
+
+func TestSeedingIsNoDefaultSearchCategory(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	m := NewModel("test", "", "")
+	defer m.Stop()
+	m.config.DefaultSearchCat = "seeding" // written by hand, the settings do not offer it
+	m = press(t, m, tea.KeyPressMsg{Code: 'f', Mod: tea.ModCtrl})
+	if m.stage != StageSearch || m.browseCategory != "all" {
+		t.Errorf("stage %s, category %s; want the results of all categories", m.stage, m.browseCategory)
+	}
+}
+
 func TestCancelledSeedMakesNoTorrent(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	file := filepath.Join(t.TempDir(), "disk.iso")
