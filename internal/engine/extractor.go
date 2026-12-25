@@ -97,6 +97,7 @@ func CleanErrorOutput(stderr string) string {
 func ProbeVideo(ctx context.Context, ytdlpBin, rawURL, cookiesBrowser string) (*ProbeResult, error) {
 	args := append(cookieArgs(cookiesBrowser), "-J", "--no-playlist", "--no-warnings", "--", rawURL)
 	cmd := exec.CommandContext(ctx, ytdlpBin, args...)
+	interruptOnCancel(cmd)
 	out, err := cmd.Output()
 	if err != nil {
 		stderr := ""
@@ -435,6 +436,7 @@ type PlaylistMeta struct {
 func ProbePlaylist(ctx context.Context, ytdlpBin, rawURL, cookiesBrowser string) (*PlaylistMeta, error) {
 	args := append(cookieArgs(cookiesBrowser), "--flat-playlist", "-J", "--no-warnings", "--", rawURL)
 	cmd := exec.CommandContext(ctx, ytdlpBin, args...)
+	interruptOnCancel(cmd)
 	out, err := cmd.Output()
 	if err != nil {
 		return nil, err

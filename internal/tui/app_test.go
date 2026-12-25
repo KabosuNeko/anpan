@@ -2,9 +2,13 @@ package tui
 
 import (
 	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
@@ -1145,5 +1149,59 @@ func TestChooseFilesFromSearch(t *testing.T) {
 	m = press(t, m, tea.KeyPressMsg{Code: 'c', Text: "c"})
 	if m.stage != StageProbing || m.target == nil || m.target.Target != "magnet:?xt=a" {
 		t.Errorf("stage %s, target %+v; want the file list of the result", m.stage, m.target)
+	}
+}
+
+func TestSeedingTabDoesNotActOnHiddenResults(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	for _, key := range []tea.KeyPressMsg{{Code: tea.KeyEnter}, {Code: 'd', Text: "d"}, {Code: 'c', Text: "c"}, {Code: 'i', Text: "i"}} {
+		m := NewModel("test", "", "")
+		m.stage, m.browseRegion, m.browseCategory = StageSearch, "content", "seeding"
+		m.browseResults = []engine.TorrentSearchResult{{Title: "hidden", Magnet: "magnet:?xt=a"}}
+		if m = press(t, m, key); m.stage != StageSearch || m.browseRegion != "content" {
+			t.Errorf("%s: stage %s, region %s: it acted on a result that is not shown", key, m.stage, m.browseRegion)
+		}
+	}
+}
+
+func TestCancelledSeedMakesNoTorrent(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	file := filepath.Join(t.TempDir(), "disk.iso")
+	if err := os.WriteFile(file, []byte("data"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m := NewModel("test", "", "")
+	m.stage = StageProbing
+	seed := m.startSeed(file)
+	press(t, m, tea.KeyPressMsg{Code: tea.KeyEscape})
+	seed()
+	if _, err := os.Stat(file + ".torrent"); err == nil {
+		t.Error("a cancelled seed still read the file and wrote its .torrent")
+	}
+}
+
+type roundTripper func(*http.Request) (*http.Response, error)
+
+func (f roundTripper) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestNewSearchStopsTheLastOne(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	old := http.DefaultTransport
+	t.Cleanup(func() { http.DefaultTransport = old })
+	http.DefaultTransport = roundTripper(func(r *http.Request) (*http.Response, error) {
+		<-r.Context().Done()
+		return nil, r.Context().Err()
+	})
+
+	m := NewModel("test", "", "")
+	defer m.Stop()
+	first := m.startSearch("a", "all", 1)
+	done := make(chan struct{})
+	go func() { first(); close(done) }()
+	m.startSearch("b", "all", 1)
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Error("the replaced search still runs")
 	}
 }

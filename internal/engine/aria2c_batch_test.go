@@ -84,3 +84,14 @@ func TestDirectDownloadRetriesBusyServer(t *testing.T) {
 		t.Errorf("two 503 answers must not fail the download: %v", err)
 	}
 }
+
+func TestBatchRefusesNamesOutsideTheFolder(t *testing.T) {
+	for _, name := range []string{"tiktok_a_x/../../../evil.jpg", "../evil.jpg", "/tmp/evil.jpg"} {
+		dir := t.TempDir()
+		items := []BatchItem{{URL: "https://example.com/a", Filename: name}}
+		_, err := BakeBatchDownload(t.Context(), BatchDownloadOptions{Aria2cBin: "aria2c-must-not-run", Items: items, OutputDir: dir}, BakeHandlers{})
+		if err == nil || !strings.Contains(err.Error(), "unsafe file name") {
+			t.Errorf("%q was given to aria2c: %v", name, err)
+		}
+	}
+}

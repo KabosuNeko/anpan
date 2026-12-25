@@ -368,6 +368,10 @@ func BakeBatchDownload(ctx context.Context, opts BatchDownloadOptions, handlers 
 		if strings.ContainsAny(strings.Join(append(fields, item.Headers...), ""), "\r\n") {
 			return "", fmt.Errorf("refusing batch item with a line break: %q", item.URL)
 		}
+		// aria2c follows "../" in out=, so a name from a site could leave the download folder.
+		if item.Filename != "" && !filepath.IsLocal(item.Filename) {
+			return "", fmt.Errorf("refusing batch item with an unsafe file name: %q", item.Filename)
+		}
 		uris := item.URL
 		if len(item.Mirrors) > 0 {
 			uris = strings.Join(item.Mirrors, "\t")

@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestBakeVideoCancelInterruptsYtDlp(t *testing.T) {
@@ -104,5 +105,48 @@ func TestBakeVideoLimitsNameLength(t *testing.T) {
 		if !strings.Contains(string(args), "%(title).180B") || strings.Contains(string(args), "%(title)s") {
 			t.Errorf("playlist=%t: a long title would exceed the file name limit: %q", playlist, args)
 		}
+	}
+}
+
+func TestProbeCancelInterruptsYtDlp(t *testing.T) {
+	probes := map[string]func(context.Context, string) error{
+		"video": func(ctx context.Context, bin string) error {
+			_, err := ProbeVideo(ctx, bin, "https://x/v", "")
+			return err
+		},
+		"playlist": func(ctx context.Context, bin string) error {
+			_, err := ProbePlaylist(ctx, bin, "https://x/l", "")
+			return err
+		},
+		"tiktok": func(ctx context.Context, bin string) error {
+			_, err := ProbeTikTokPhotos(ctx, bin, "https://x/t", "")
+			return err
+		},
+	}
+	for name, probe := range probes {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			fake, ready, mark := filepath.Join(dir, "yt-dlp"), filepath.Join(dir, "ready"), filepath.Join(dir, "interrupted")
+			script := "#!/bin/sh\ntrap 'echo > \"" + mark + "\"; exit 1' INT\necho > \"" + ready + "\"\nwhile :; do sleep 0.1; done\n"
+			if err := os.WriteFile(fake, []byte(script), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+			defer cancel()
+			go func() {
+				for ctx.Err() == nil {
+					if _, err := os.Stat(ready); err == nil {
+						cancel()
+					}
+					time.Sleep(10 * time.Millisecond)
+				}
+			}()
+			if probe(ctx, fake) == nil {
+				t.Fatal("expected an error")
+			}
+			if _, err := os.Stat(mark); err != nil {
+				t.Error("yt-dlp was killed: its own child processes run on")
+			}
+		})
 	}
 }

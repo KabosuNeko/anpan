@@ -66,6 +66,7 @@ func probeTikTokPage(ctx context.Context, ytdlpBin, fetchURL, webpageURL, cookie
 	args := append(cookieArgs(cookiesBrowser),
 		"--write-pages", "--skip-download", "--ignore-no-formats-error", "--no-warnings", "--no-playlist", "--", fetchURL)
 	cmd := exec.CommandContext(ctx, ytdlpBin, args...)
+	interruptOnCancel(cmd)
 	cmd.Dir = dir
 	cmd.Stdout = io.Discard
 	var stderr bytes.Buffer

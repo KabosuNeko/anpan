@@ -281,6 +281,7 @@ type Model struct {
 	browseMinSeeds  int
 	searchHistory   inputHistory
 	searchSeq       int
+	searchCancel    context.CancelFunc
 
 	// Seeding stage
 	seedInput       textinput.Model
@@ -723,11 +724,15 @@ func (m Model) queueUsed() bool {
 
 // startSearch runs a torrent search; only the newest request's results are shown.
 func (m *Model) startSearch(query, category string, page int) tea.Cmd {
+	if m.searchCancel != nil {
+		m.searchCancel()
+	}
+	ctx, cancel := context.WithTimeout(m.ctx, 12*time.Second)
+	m.searchCancel = cancel
 	m.searchSeq++
 	seq := m.searchSeq
 	sortBy := m.browseSort
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(m.ctx, 12*time.Second)
 		defer cancel()
 		results, err := engine.SearchTorrents(ctx, query, &engine.SearchOptions{
 			Category: category,
@@ -739,6 +744,9 @@ func (m *Model) startSearch(query, category string, page int) tea.Cmd {
 }
 
 func (m Model) getFilteredBrowseResults() []engine.TorrentSearchResult {
+	if m.browseCategory == "seeding" { // it shows the session, not the results of the last search
+		return nil
+	}
 	if m.browseMinSeeds <= 0 {
 		return m.browseResults
 	}
@@ -936,7 +944,9 @@ func (m *Model) cycleBrowseFocus(forward bool) {
 
 func (m Model) startSeed(targetPath string) tea.Cmd {
 	return m.asOp(func() tea.Msg {
-		res, err := engine.CreateTorrent(targetPath, "", nil)
+		m.background.Add(1)
+		defer m.background.Done()
+		res, err := engine.CreateTorrent(m.ctx, targetPath, "", nil)
 		if err != nil {
 			return seedCreatedMsg{err: err}
 		}

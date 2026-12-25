@@ -23,7 +23,7 @@ func TestListTorrentFiles(t *testing.T) {
 		}
 	}
 	torrent := filepath.Join(filepath.Dir(root), "-t.torrent")
-	if _, err := CreateTorrent(root, torrent, nil); err != nil {
+	if _, err := CreateTorrent(t.Context(), root, torrent, nil); err != nil {
 		t.Fatal(err)
 	}
 	got, err := ListTorrentFiles(t.Context(), aria2c, torrent)

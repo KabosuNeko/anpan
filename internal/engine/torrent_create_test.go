@@ -20,7 +20,7 @@ func TestCreateTorrentSingleFile(t *testing.T) {
 	_, _ = tmpFile.WriteString(content)
 	tmpFile.Close()
 
-	created, err := CreateTorrent(tmpFile.Name(), "", nil)
+	created, err := CreateTorrent(t.Context(), tmpFile.Name(), "", nil)
 	if err != nil {
 		t.Fatalf("unexpected error creating torrent: %v", err)
 	}
@@ -55,7 +55,7 @@ func TestCreateTorrentDirectory(t *testing.T) {
 	_ = os.WriteFile(f2, []byte("file 2 content"), 0644)
 
 	outTorrent := filepath.Join(tmpDir, "custom.torrent")
-	created, err := CreateTorrent(tmpDir, outTorrent, nil)
+	created, err := CreateTorrent(t.Context(), tmpDir, outTorrent, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -85,7 +85,7 @@ func TestCreateTorrentSkipsHiddenFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	created, err := CreateTorrent(srcDir, filepath.Join(t.TempDir(), "out.torrent"), nil)
+	created, err := CreateTorrent(t.Context(), srcDir, filepath.Join(t.TempDir(), "out.torrent"), nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -107,7 +107,7 @@ func TestCreateTorrentSkipsSymlinks(t *testing.T) {
 		t.Skip("symlinks unsupported:", err)
 	}
 
-	created, err := CreateTorrent(src, filepath.Join(dir, "out.torrent"), nil)
+	created, err := CreateTorrent(t.Context(), src, filepath.Join(dir, "out.torrent"), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ func TestCreateTorrentKeepsForeignTorrentFile(t *testing.T) {
 	}
 	want := src + " (2).torrent"
 	for range 2 { // the second time it replaces our own file
-		created, err := CreateTorrent(src, "", nil)
+		created, err := CreateTorrent(t.Context(), src, "", nil)
 		if err != nil || created.TorrentPath != want {
 			t.Fatalf("got %+v, %v; want %s", created, err, want)
 		}
