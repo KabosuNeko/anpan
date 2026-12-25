@@ -1064,6 +1064,9 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		}
 		m.stage = StageSearch
 		m.browseCategory = m.config.DefaultSearchCat
+		if m.browseCategory == "seeding" { // from a config edited by hand: the tab shows no results
+			m.browseCategory = "all"
+		}
 		m.browseRegion = "search"
 		m.browseInput.Focus()
 		m.browsePage = 1
@@ -1286,7 +1289,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			return m, nil, true
 		}
 		if m.stage == StageSearch && m.browseRegion != "search" {
-			if m.browsePage > 1 {
+			if m.browsePage > 1 && m.browseCategory != "seeding" {
 				m.browsePage--
 				m.browseSearching = true
 				m.browseCursor = 0
@@ -1302,6 +1305,9 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 			return m, nil, true
 		}
 		if m.stage == StageSearch && m.browseRegion != "search" {
+			if m.browseCategory == "seeding" {
+				return m, nil, true
+			}
 			m.browsePage++
 			m.browseSearching = true
 			m.browseCursor = 0
@@ -1400,6 +1406,9 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 				m.browseRegion = "content"
 				m.browseInput.Blur()
 				m.browsePage = 1
+				if m.browseCategory == "seeding" { // that tab would hide the results
+					m.browseCategory = "all"
+				}
 				cmd := m.startSearch(q, m.browseCategory, 1)
 				return m, tea.Batch(m.spinner.Tick, cmd), true
 			}
