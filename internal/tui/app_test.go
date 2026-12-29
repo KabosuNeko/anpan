@@ -97,6 +97,60 @@ func TestHistoryKeysInBothInputs(t *testing.T) {
 	}
 }
 
+func TestHistoryChangesDuringRecall(t *testing.T) {
+	up, down, enter := tea.KeyPressMsg{Code: tea.KeyUp}, tea.KeyPressMsg{Code: tea.KeyDown}, tea.KeyPressMsg{Code: tea.KeyEnter}
+	tab, focusSearch := tea.KeyPressMsg{Code: tea.KeyTab}, tea.KeyPressMsg{Code: '/', Text: "/"}
+	type step struct {
+		key  tea.KeyPressMsg
+		want string
+	}
+	check := func(t *testing.T, m *Model, input *textinput.Model, steps ...step) {
+		t.Helper()
+		for i, s := range steps {
+			if *m = press(t, *m, s.key); input.Value() != s.want {
+				t.Fatalf("key %d: got %q, want %q", i, input.Value(), s.want)
+			}
+		}
+	}
+	newModel := func(t *testing.T) Model {
+		home := t.TempDir()
+		t.Setenv("HOME", home)
+		t.Setenv("USERPROFILE", home)
+		system.AddToHistory("https://x/first")
+		system.AddToHistory("https://x/second")
+		m := NewModel("test", "", "")
+		m.urlInput.SetValue("draft")
+		return m
+	}
+
+	t.Run("a queued link is added but the position stays", func(t *testing.T) {
+		m := newModel(t)
+		check(t, &m, &m.urlInput, step{up, "https://x/second"})
+		m.enqueue("https://x/new")
+		check(t, &m, &m.urlInput, step{up, "https://x/second"}, step{up, "https://x/first"},
+			step{down, "https://x/second"}, step{down, "https://x/new"}, step{down, "draft"})
+	})
+
+	t.Run("a pasted clipboard link is the new draft", func(t *testing.T) {
+		m := newModel(t)
+		m.clipboardURL = "https://x/clip"
+		check(t, &m, &m.urlInput, step{up, "https://x/second"}, step{tab, "https://x/clip"},
+			step{up, "https://x/second"}, step{down, "https://x/clip"})
+	})
+
+	t.Run("a repeated or empty search is not added", func(t *testing.T) {
+		m := newModel(t)
+		m.stage = StageSearch
+		for _, q := range []string{"old", "new", ""} {
+			m.browseRegion = "search"
+			m.browseInput.SetValue(q)
+			m = press(t, m, enter)
+		}
+		check(t, &m, &m.browseInput, step{focusSearch, ""}, step{up, "new"}, step{enter, "new"}, step{focusSearch, "new"},
+			step{up, "new"}, step{up, "old"}, step{up, "old"})
+	})
+}
+
 func TestAppDestPromptNavigation(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageDest

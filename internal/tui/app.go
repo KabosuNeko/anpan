@@ -637,7 +637,7 @@ func (m *Model) enqueue(text string) {
 	if added == 0 {
 		m.queueNote = "not a link"
 	}
-	m.history.items = system.LoadHistory()
+	m.history.reload()
 }
 
 // queueStep records how the running download ended and starts the next link,
@@ -886,6 +886,24 @@ func (h *inputHistory) step(input *textinput.Model, older bool) {
 		input.SetValue(h.items[h.pos-1])
 	}
 	input.CursorEnd()
+}
+
+// endRecall makes the text now in the input the draft of the next step.
+func (h *inputHistory) endRecall() {
+	h.pos = 0
+}
+
+// submit ends the recall and adds text, unless it is empty or the newest entry.
+func (h *inputHistory) submit(text string) {
+	if text != "" && (len(h.items) == 0 || h.items[0] != text) {
+		h.items = append([]string{text}, h.items...)
+	}
+	h.endRecall()
+}
+
+// reload reads the saved links again and keeps the position of a recall.
+func (h *inputHistory) reload() {
+	h.items = system.LoadHistory()
 }
 
 // cycleCategory moves the sidebar selection by delta, wrapping around, and searches
@@ -1172,7 +1190,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		}
 		if m.stage == StageInput && m.clipboardURL != "" {
 			m.urlInput.SetValue(m.clipboardURL)
-			m.history.pos = 0
+			m.history.endRecall()
 			return m, nil, true
 		}
 
@@ -1396,12 +1414,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 					m.urlInput.SetValue(q)
 					return m, m.beginInspect(q), true
 				}
-				if q != "" {
-					if h := m.searchHistory.items; len(h) == 0 || h[0] != q {
-						m.searchHistory.items = append([]string{q}, h...)
-					}
-				}
-				m.searchHistory.pos = 0
+				m.searchHistory.submit(q)
 				m.browseSearching = true
 				m.browseRegion = "content"
 				m.browseInput.Blur()
@@ -2118,7 +2131,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		prevVal := m.urlInput.Value()
 		m.urlInput, cmd = m.urlInput.Update(msg)
 		if m.urlInput.Value() != prevVal {
-			m.history.pos = 0
+			m.history.endRecall()
 		}
 		return m, cmd
 	} else if m.stage == StageBaking && m.addingLink {
@@ -2134,7 +2147,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		prevVal := m.browseInput.Value()
 		m.browseInput, cmd = m.browseInput.Update(msg)
 		if m.browseInput.Value() != prevVal {
-			m.searchHistory.pos = 0
+			m.searchHistory.endRecall()
 		}
 		return m, cmd
 	} else if m.stage == StageSeedPrompt {
