@@ -1,0 +1,62 @@
+window: urlWidth=34
+window wide: urlWidth=58
+window tiny: urlWidth=8
+paste: url="https://x/p" true; cmd
+paste while baking: adding=true "https://x/p" true ; cmd
+paste into search: search="p" true; cmd
+paste beside search: 
+paste into dest: destInput="/datap" true; cmd
+paste into dest list: 
+paste into settings: settingsDir="/datap" true; cmd
+paste into seed: seed="p" true; cmd
+old operation: 
+operation: stage=baked; final=/dl/x 0 <nil>
+update: version=9 h
+processing: progress=2 true false
+seeding: progress=5 false true
+progress: progress=5 false false
+status: status=s
+late status: 
+inspect error: stage=error; err=boom
+inspect direct: stage=direct_prompt; target=direct https://x/a []
+inspect torrent: stage=torrent_prompt; target=torrent magnet:? []
+inspect video: status=extracting formats with yt-dlp…; target=video  []; cmd
+inspect search: stage=search; target=search  []; portions=[]; search="q" false; searching=true 1; cmd
+inspect seed: stage=seed_prompt; target=seed /s []; seed="/s" true
+inspect post: stage=selecting; history=0 ["https://x/post"]; target=archive  []; portions=["📦 all files (2 items) · New post" "📄 " "📄 "]
+inspect post of one: stage=dest; history=0 ["https://x/post"]; target=archive  []; archive=[""]; dest=0 false "New post" "Archive file download"
+inspect post of one, no question: stage=baking; history=0 ["https://x/post"]; target=archive  []; archive=[""]; chosen=~/Downloads; progress=1 false false; cmd
+inspect no post: stage=dest; target=archive  []; dest=0 false "" "Archive file download"
+results: results=3 Item 1; cursor=0
+results of page: results=3 Item 1; cursor=0; note=Loaded page 3 (3 items); cmd
+no results: results=0 none
+no more pages: page=2; note=No more results on page 3 (returned to page 2); cmd
+search error: note=Search failed: boom; cmd
+page error: page=2; note=Page error: boom (returned to page 2); cmd
+old results: 
+toast: note=
+seed error: stage=error; err=boom
+seed without aria2c: stage=error; err=torrent created at /t (copy failed), but aria2c was not found; install aria2c to seed; seeding=false   copy failed
+seed failed: stage=error; err=seeding stopped: boom; seeding=false my files magnet:?xt=s Magnet copied to clipboard!
+seed failed late: 
+seed progress: 
+files error: stage=error; err=boom
+files: stage=selecting; portions=["📦 all files (2 items)" "📄 …d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/a · 5 B" "📄 b · "]
+playlist: stage=playlist_prompt
+probe error: stage=error; err=boom
+probe: stage=selecting; probed=true; portions=["2160p · MP4" "1080p · MP4" "MP3"]
+probe best: stage=dest; probed=true; portions=["2160p · MP4" "1080p · MP4" "MP3"]; dest=0 false "New video" "2160p · MP4"
+probe best, no question: stage=baking; probed=true; portions=["2160p · MP4" "1080p · MP4" "MP3"]; chosen=~/Downloads; progress=1 false false; cmd
+probe audio: stage=baking; probed=true; portions=["2160p · MP4" "1080p · MP4" "MP3"]; portion=2; chosen=~/Downloads; progress=1 false false; cmd
+probe 1080p: stage=dest; probed=true; portions=["2160p · MP4" "1080p · MP4" "MP3"]; portion=1; dest=0 false "New video" "1080p · MP4"
+probe unknown quality: stage=selecting; probed=true; portions=["2160p · MP4" "1080p · MP4" "MP3"]
+probe without formats: stage=selecting; probed=true
+done: stage=baked; final=/dl/x 0 <nil>
+failed: stage=error; err=boom
+partly done: stage=baked; final=/dl 2 2 items failed: r
+done, more waiting: target=  []; dest=0 false "https://x/2" ""; queue=["https://x/3"] 2 ["https://x/1: gone"]; final=/dl/x 0 <nil>; cmd
+failed, more waiting: err=boom; target=  []; dest=0 false "https://x/2" ""; queue=["https://x/3"] 1 ["https://x/1: gone" "A torrent: boom"]; cmd
+last done: stage=baked; queue=[] 2 ["https://x/1: gone"]; final=/dl 1 <nil>
+last failed: stage=baked; err=boom; queue=[] 1 ["https://x/1: gone" "A torrent: boom"]; final=/dl 2 <nil>
+done in batch: stage=baked; final=/dl/x 0 <nil>; cmd
+failed in batch: stage=error; err=boom; ended=false boom; cmd

@@ -1,0 +1,158 @@
+== General, General
+askSaveDir, "ask save location"
+  from null, step +1: always ask > use default > always ask > use default > always ask > use default > always ask > use default
+  from null, step -1: always ask > use default > always ask > use default > always ask > use default > always ask > use default
+  from "odd", step +1: always ask > use default > always ask > use default > always ask > use default > always ask > use default
+  from "odd", step -1: always ask > use default > always ask > use default > always ask > use default > always ask > use default
+  from 5, step +1: always ask > use default > always ask > use default > always ask > use default > always ask > use default
+  from 5, step -1: always ask > use default > always ask > use default > always ask > use default > always ask > use default
+outDir, "default save dir"
+  from null, step +1: ~/Downloads > ~/Videos > ~/Desktop > ~/work > ~/Downloads > ~/Videos > ~/Desktop > ~/work
+  from null, step -1: ~/Downloads > ~/work > ~/Desktop > ~/Videos > ~/Downloads > ~/work > ~/Desktop > ~/Videos
+  from "odd", step +1: odd > ~/Videos > ~/Desktop > ~/work > ~/Downloads > ~/Videos > ~/Desktop > ~/work
+  from "odd", step -1: odd > ~/work > ~/Desktop > ~/Videos > ~/Downloads > ~/work > ~/Desktop > ~/Videos
+  from 5, step +1: ~/Downloads > ~/Videos > ~/Desktop > ~/work > ~/Downloads > ~/Videos > ~/Desktop > ~/work
+  from 5, step -1: ~/Downloads > ~/work > ~/Desktop > ~/Videos > ~/Downloads > ~/work > ~/Desktop > ~/Videos
+colorTheme, "color theme"
+  from null, step +1: bakery > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3)
+  from null, step -1: bakery > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3)
+  from "odd", step +1: odd > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3)
+  from "odd", step -1: odd > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3)
+  from 5, step +1: bakery > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3)
+  from 5, step -1: bakery > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3) > bakery ({203 144 77 255}) > terminal (3)
+notifications, "desktop notifications"
+  from null, step +1: on > off > on > off > on > off > on > off
+  from null, step -1: on > off > on > off > on > off > on > off
+  from "odd", step +1: on > off > on > off > on > off > on > off
+  from "odd", step -1: on > off > on > off > on > off > on > off
+  from 5, step +1: on > off > on > off > on > off > on > off
+  from 5, step -1: on > off > on > off > on > off > on > off
+autoPaste, "auto-paste clipboard"
+  from null, step +1: off > on > off > on > off > on > off > on
+  from null, step -1: off > on > off > on > off > on > off > on
+  from "odd", step +1: off > on > off > on > off > on > off > on
+  from "odd", step -1: off > on > off > on > off > on > off > on
+  from 5, step +1: off > on > off > on > off > on > off > on
+  from 5, step -1: off > on > off > on > off > on > off > on
+speedLimit, "speed limit"
+  from null, step +1: unlimited > 1M > 5M > 10M > 20M > 50M > unlimited > 1M
+  from null, step -1: unlimited > 50M > 20M > 10M > 5M > 1M > unlimited > 50M
+  from "odd", step +1: odd > 1M > 5M > 10M > 20M > 50M > unlimited > 1M
+  from "odd", step -1: odd > 50M > 20M > 10M > 5M > 1M > unlimited > 50M
+  from 5, step +1: unlimited > 1M > 5M > 10M > 20M > 50M > unlimited > 1M
+  from 5, step -1: unlimited > 50M > 20M > 10M > 5M > 1M > unlimited > 50M
+== Video (yt-dlp), Video
+videoContainer, "video format (container)"
+  from null, step +1: mp4 > mkv > webm > mp4 > mkv > webm > mp4 > mkv
+  from null, step -1: mp4 > webm > mkv > mp4 > webm > mkv > mp4 > webm
+  from "odd", step +1: odd > mkv > webm > mp4 > mkv > webm > mp4 > mkv
+  from "odd", step -1: odd > webm > mkv > mp4 > webm > mkv > mp4 > webm
+  from 5, step +1: mp4 > mkv > webm > mp4 > mkv > webm > mp4 > mkv
+  from 5, step -1: mp4 > webm > mkv > mp4 > webm > mkv > mp4 > webm
+videoCodec, "video codec preference"
+  from null, step +1: auto > av1 > vp9 > avc > auto > av1 > vp9 > avc
+  from null, step -1: auto > avc > vp9 > av1 > auto > avc > vp9 > av1
+  from "odd", step +1: odd > av1 > vp9 > avc > auto > av1 > vp9 > avc
+  from "odd", step -1: odd > avc > vp9 > av1 > auto > avc > vp9 > av1
+  from 5, step +1: auto > av1 > vp9 > avc > auto > av1 > vp9 > avc
+  from 5, step -1: auto > avc > vp9 > av1 > auto > avc > vp9 > av1
+preferQuality, "auto-select quality"
+  from null, step +1: ask > best > 1080p > audio > ask > best > 1080p > audio
+  from null, step -1: ask > audio > 1080p > best > ask > audio > 1080p > best
+  from "odd", step +1: odd > best > 1080p > audio > ask > best > 1080p > audio
+  from "odd", step -1: odd > audio > 1080p > best > ask > audio > 1080p > best
+  from 5, step +1: ask > best > 1080p > audio > ask > best > 1080p > audio
+  from 5, step -1: ask > audio > 1080p > best > ask > audio > 1080p > best
+subtitles, "subtitles"
+  from null, step +1: off > embed > write > off > embed > write > off > embed
+  from null, step -1: off > write > embed > off > write > embed > off > write
+  from "odd", step +1: odd > embed > write > off > embed > write > off > embed
+  from "odd", step -1: odd > write > embed > off > write > embed > off > write
+  from 5, step +1: off > embed > write > off > embed > write > off > embed
+  from 5, step -1: off > write > embed > off > write > embed > off > write
+subLangs, "subtitle languages"
+  from null, step +1: vi,en > all > en > vi,en > all > en > vi,en > all
+  from null, step -1: vi,en > en > all > vi,en > en > all > vi,en > en
+  from "odd", step +1: odd > all > en > vi,en > all > en > vi,en > all
+  from "odd", step -1: odd > en > all > vi,en > en > all > vi,en > en
+  from 5, step +1: vi,en > all > en > vi,en > all > en > vi,en > all
+  from 5, step -1: vi,en > en > all > vi,en > en > all > vi,en > en
+sponsorBlock, "sponsorblock"
+  from null, step +1: off > remove > mark > off > remove > mark > off > remove
+  from null, step -1: off > mark > remove > off > mark > remove > off > mark
+  from "odd", step +1: odd > remove > mark > off > remove > mark > off > remove
+  from "odd", step -1: odd > mark > remove > off > mark > remove > off > mark
+  from 5, step +1: off > remove > mark > off > remove > mark > off > remove
+  from 5, step -1: off > mark > remove > off > mark > remove > off > mark
+cookiesBrowser, "browser cookies"
+  from null, step +1: none > chrome > firefox > brave > edge > safari > none > chrome
+  from null, step -1: none > safari > edge > brave > firefox > chrome > none > safari
+  from "odd", step +1: odd > chrome > firefox > brave > edge > safari > none > chrome
+  from "odd", step -1: odd > safari > edge > brave > firefox > chrome > none > safari
+  from 5, step +1: none > chrome > firefox > brave > edge > safari > none > chrome
+  from 5, step -1: none > safari > edge > brave > firefox > chrome > none > safari
+== Audio & Music, Audio
+audioFormat, "audio format"
+  from null, step +1: mp3 > m4a > opus > flac > wav > mp3 > m4a > opus
+  from null, step -1: mp3 > wav > flac > opus > m4a > mp3 > wav > flac
+  from "odd", step +1: odd > m4a > opus > flac > wav > mp3 > m4a > opus
+  from "odd", step -1: odd > wav > flac > opus > m4a > mp3 > wav > flac
+  from 5, step +1: mp3 > m4a > opus > flac > wav > mp3 > m4a > opus
+  from 5, step -1: mp3 > wav > flac > opus > m4a > mp3 > wav > flac
+embedMetadata, "embed audio tags & cover"
+  from null, step +1: on > off > on > off > on > off > on > off
+  from null, step -1: on > off > on > off > on > off > on > off
+  from "odd", step +1: on > off > on > off > on > off > on > off
+  from "odd", step -1: on > off > on > off > on > off > on > off
+  from 5, step +1: on > off > on > off > on > off > on > off
+  from 5, step -1: on > off > on > off > on > off > on > off
+lyrics, "download synced lyrics (.lrc)"
+  from null, step +1: synced > off > synced > off > synced > off > synced > off
+  from null, step -1: synced > off > synced > off > synced > off > synced > off
+  from "odd", step +1: odd > off > synced > off > synced > off > synced > off
+  from "odd", step -1: odd > off > synced > off > synced > off > synced > off
+  from 5, step +1: synced > off > synced > off > synced > off > synced > off
+  from 5, step -1: synced > off > synced > off > synced > off > synced > off
+writeThumbnail, "write thumbnail image"
+  from null, step +1: off > on > off > on > off > on > off > on
+  from null, step -1: off > on > off > on > off > on > off > on
+  from "odd", step +1: off > on > off > on > off > on > off > on
+  from "odd", step -1: off > on > off > on > off > on > off > on
+  from 5, step +1: off > on > off > on > off > on > off > on
+  from 5, step -1: off > on > off > on > off > on > off > on
+== Torrent & aria2c, Torrent
+aria2c, "aria2c accelerator"
+  from null, step +1: on > off > on > off > on > off > on > off
+  from null, step -1: on > off > on > off > on > off > on > off
+  from "odd", step +1: on > off > on > off > on > off > on > off
+  from "odd", step -1: on > off > on > off > on > off > on > off
+  from 5, step +1: on > off > on > off > on > off > on > off
+  from 5, step -1: on > off > on > off > on > off > on > off
+connections, "aria2c connections (-x -s)"
+  from null, step +1: 16 > 4 > 8 > 16 > 4 > 8 > 16 > 4
+  from null, step -1: 16 > 8 > 4 > 16 > 8 > 4 > 16 > 8
+  from "odd", step +1: 16 > 4 > 8 > 16 > 4 > 8 > 16 > 4
+  from "odd", step -1: 16 > 8 > 4 > 16 > 8 > 4 > 16 > 8
+  from 5, step +1: 5 > 4 > 8 > 16 > 4 > 8 > 16 > 4
+  from 5, step -1: 5 > 8 > 4 > 16 > 8 > 4 > 16 > 8
+torrentSeedRatio, "torrent seed ratio"
+  from null, step +1: off > 1.0 > 2.0 > unlimited > off > 1.0 > 2.0 > unlimited
+  from null, step -1: off > unlimited > 2.0 > 1.0 > off > unlimited > 2.0 > 1.0
+  from "odd", step +1: odd > 1.0 > 2.0 > unlimited > off > 1.0 > 2.0 > unlimited
+  from "odd", step -1: odd > unlimited > 2.0 > 1.0 > off > unlimited > 2.0 > 1.0
+  from 5, step +1: off > 1.0 > 2.0 > unlimited > off > 1.0 > 2.0 > unlimited
+  from 5, step -1: off > unlimited > 2.0 > 1.0 > off > unlimited > 2.0 > 1.0
+defaultSearchCat, "default search category"
+  from null, step +1: all > anime > movies > tv > games > all > anime > movies
+  from null, step -1: all > games > tv > movies > anime > all > games > tv
+  from "odd", step +1: odd > anime > movies > tv > games > all > anime > movies
+  from "odd", step -1: odd > games > tv > movies > anime > all > games > tv
+  from 5, step +1: all > anime > movies > tv > games > all > anime > movies
+  from 5, step -1: all > games > tv > movies > anime > all > games > tv
+defaultSearchSort, "default search sort"
+  from null, step +1: seeds > size > size-asc > peers > name > source > seeds > size
+  from null, step -1: seeds > source > name > peers > size-asc > size > seeds > source
+  from "odd", step +1: odd > size > size-asc > peers > name > source > seeds > size
+  from "odd", step -1: odd > source > name > peers > size-asc > size > seeds > source
+  from 5, step +1: seeds > size > size-asc > peers > name > source > seeds > size
+  from 5, step -1: seeds > source > name > peers > size-asc > size > seeds > source
