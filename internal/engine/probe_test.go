@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-var updateGolden = flag.Bool("update", false, "rewrite testdata/probes.txt")
+var updateGolden = flag.Bool("update", false, "rewrite the files in testdata")
 
 // trackedBody counts what is read of an answer and whether it is closed.
 type trackedBody struct {
@@ -196,9 +196,15 @@ func TestProbesGolden(t *testing.T) {
 		}
 	}
 
-	golden := filepath.Join("testdata", "probes.txt")
+	checkGolden(t, "probes.txt", out.String())
+}
+
+// checkGolden compares got with testdata/name, or writes it there with -update.
+func checkGolden(t *testing.T, name, out string) {
+	t.Helper()
+	golden := filepath.Join("testdata", name)
 	if *updateGolden {
-		if err := os.WriteFile(golden, []byte(out.String()), 0o644); err != nil {
+		if err := os.WriteFile(golden, []byte(out), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		return
@@ -208,7 +214,7 @@ func TestProbesGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Git may check the file out with other line ends.
-	got, want := strings.Split(out.String(), "\n"), strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
+	got, want := strings.Split(out, "\n"), strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
 	section := ""
 	for i := range min(len(got), len(want)) {
 		if strings.HasPrefix(want[i], "== ") {

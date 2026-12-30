@@ -1,0 +1,231 @@
+== plain
+-f
+b
+--no-playlist
+--no-warnings
+--newline
+--no-quiet
+--progress
+--progress-template
+download:ANPAN|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--print
+after_move:filepath
+--no-simulate
+-o
+OUT/%(title).180B [%(id)s].%(ext)s
+--
+-https://x/v
+== cached
+--load-info-json
+/c.json
+-f
+b
+--no-playlist
+--no-warnings
+--newline
+--no-quiet
+--progress
+--progress-template
+download:ANPAN|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--print
+after_move:filepath
+--no-simulate
+-o
+OUT/%(title).180B [%(id)s].%(ext)s
+== playlist ignores the cache
+-f
+b
+--yes-playlist
+--ignore-errors
+--replace-in-metadata
+playlist_title
+(?i)^(?:album|ep|single)\s*[-:–—]\s*
+
+--replace-in-metadata
+playlist
+(?i)^(?:album|ep|single)\s*[-:–—]\s*
+
+--no-warnings
+--newline
+--no-quiet
+--progress
+--progress-template
+download:ANPAN|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--print
+after_move:filepath
+--no-simulate
+-o
+OUT/%(playlist_title,playlist).180B/%(playlist_index)02d - %(title).180B.%(ext)s
+--download-sections
+*1-2
+--
+-https://x/v
+== time range
+-f
+b
+--no-playlist
+--no-warnings
+--newline
+--no-quiet
+--progress
+--progress-template
+download:ANPAN|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--print
+after_move:filepath
+--no-simulate
+-o
+OUT/%(title).180B [%(id)s] [1.02-.3.04].%(ext)s
+--download-sections
+*1:02-*3:04
+--
+-https://x/v
+== opus without mutagen
+-x
+--embed-metadata
+--no-playlist
+--no-warnings
+--newline
+--no-quiet
+--progress
+--progress-template
+download:ANPAN|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--print
+after_move:filepath
+--no-simulate
+-o
+OUT/%(title).180B [%(id)s].%(ext)s
+--
+-https://x/v
+== opus with mutagen
+-x
+--embed-thumbnail
+--embed-metadata
+--no-playlist
+--convert-thumbnails
+jpg
+--no-warnings
+--newline
+--no-quiet
+--progress
+--progress-template
+download:ANPAN|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--print
+after_move:filepath
+--no-simulate
+-o
+OUT/%(title).180B [%(id)s].%(ext)s
+--
+-https://x/v
+== vorbis without mutagen
+-x
+--embed-metadata
+--no-playlist
+--no-warnings
+--newline
+--no-quiet
+--progress
+--progress-template
+download:ANPAN|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--print
+after_move:filepath
+--no-simulate
+-o
+OUT/%(title).180B [%(id)s].%(ext)s
+--
+-https://x/v
+== mp3 without mutagen
+-x
+--embed-thumbnail
+--embed-metadata
+--no-playlist
+--convert-thumbnails
+jpg
+--no-warnings
+--newline
+--no-quiet
+--progress
+--progress-template
+download:ANPAN|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--print
+after_move:filepath
+--no-simulate
+-o
+OUT/%(title).180B [%(id)s].%(ext)s
+--
+-https://x/v
+== everything
+--load-info-json
+/c.json
+-f
+b
+--no-playlist
+--no-warnings
+--newline
+--no-quiet
+--progress
+--progress-template
+download:ANPAN|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--print
+after_move:filepath
+--no-simulate
+-o
+OUT/%(title).180B [%(id)s] [1-2].%(ext)s
+--download-sections
+*1-2
+--ffmpeg-location
+/ff
+--downloader
+aria2c
+--cookies-from-browser
+firefox
+--sponsorblock-remove
+all
+--embed-subs
+--sub-langs
+vi,en
+--write-thumbnail
+--limit-rate
+1M
+== other choices
+-f
+b
+--no-playlist
+--no-warnings
+--newline
+--no-quiet
+--progress
+--progress-template
+download:ANPAN|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--print
+after_move:filepath
+--no-simulate
+-o
+OUT/%(title).180B [%(id)s].%(ext)s
+--sponsorblock-mark
+all
+--write-subs
+--sub-langs
+fr
+--limit-rate
+off
+--
+-https://x/v
+== off
+-f
+b
+--no-playlist
+--no-warnings
+--newline
+--no-quiet
+--progress
+--progress-template
+download:ANPAN|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--print
+after_move:filepath
+--no-simulate
+-o
+OUT/%(title).180B [%(id)s].%(ext)s
+--limit-rate
+0
+--
+-https://x/v
