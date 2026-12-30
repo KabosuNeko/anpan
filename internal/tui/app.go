@@ -706,13 +706,7 @@ func (m Model) View() tea.View {
 	}
 	var content string
 	if m.stage == StageSearch {
-		content = RenderBrowseView(BrowseViewState{
-			Width: width - 2, Height: height, ActiveCategory: m.browse.category, FocusedRegion: m.browse.region,
-			SearchInput: m.browse.input.Value(), Results: m.browse.visible(), Cursor: m.browse.cursor, Page: m.browse.page,
-			SortMode: m.browse.sort, Searching: m.browse.searching, StatusMsg: m.browse.status, DetailResult: m.browse.detail,
-			MinSeeds: m.browse.minSeeds, SeedingActive: m.seeding.active, SeedingName: m.seeding.name,
-			SeedingProgress: m.seeding.progress, SeedingMagnet: m.seeding.magnet,
-		})
+		content = m.browse.view(width-2, height, m.seeding)
 	} else {
 		content = m.panelView(height)
 	}
