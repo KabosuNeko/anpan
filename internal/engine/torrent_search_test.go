@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -292,5 +294,78 @@ func TestParse1337xRowsKeepsOnlyMatchingTitles(t *testing.T) {
 	}
 	if rows := parse1337xRows(page, ""); len(rows) != 4 {
 		t.Errorf("browsing without a query must keep every row, got %d", len(rows))
+	}
+}
+
+var allSortModes = []string{"seeds", "size", "size-asc", "peers", "source", "name"}
+
+func TestSortSearchResultsIgnoresInputOrder(t *testing.T) {
+	var results []TorrentSearchResult
+	for i := range 32 {
+		r := TorrentSearchResult{Title: "same", Source: "Nyaa", InfoHash: "aa", Magnet: "m", Seeders: 5, Leechers: 5, SizeBytes: 100, Category: "tv"}
+		switch i % 8 {
+		case 1:
+			r.Title = "SAME"
+		case 2:
+			r.Source = "nyaa"
+		case 3:
+			r.InfoHash = "bb"
+		case 4:
+			r.Magnet = "n"
+		case 5:
+			r.Leechers = 6
+		case 6:
+			r.SizeBytes = 0
+		case 7:
+			r.Category = "anime"
+		}
+		results = append(results, r)
+	}
+	for _, mode := range allSortModes {
+		SortSearchResults(results, mode)
+		want := slices.Clone(results)
+		for range 20 {
+			rand.Shuffle(len(results), func(i, j int) { results[i], results[j] = results[j], results[i] })
+			SortSearchResults(results, mode)
+			if !slices.Equal(results, want) {
+				t.Errorf("%s: equal results changed places", mode)
+				break
+			}
+		}
+	}
+}
+
+func TestSearchTorrentsOrderIsStable(t *testing.T) {
+	useFakeSites(t, func(r *http.Request) (*http.Response, error) {
+		body := ""
+		switch r.URL.Host {
+		case "subsplease.org":
+			var shows []string
+			for i := range 20 {
+				shows = append(shows, fmt.Sprintf(`"%d":{"show":"Show %d","episode":"1","downloads":[{"res":"720","magnet":"magnet:?xt=urn:btih:%040d"}]}`, i, i, i))
+			}
+			body = "{" + strings.Join(shows, ",") + "}"
+		case "nyaa.net": // the same torrents under other names, as well seeded
+			for i := range 20 {
+				body += fmt.Sprintf("<item><title>Copy %d</title><infoHash>%040d</infoHash></item>", i, i)
+			}
+			body = "<rss><channel>" + body + "</channel></rss>"
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})
+	for _, mode := range allSortModes {
+		var want []TorrentSearchResult
+		for i := range 30 {
+			got, err := SearchTorrents(t.Context(), "x", &SearchOptions{Category: "anime", SortBy: mode, Limit: 10})
+			if err != nil || len(got) != 10 {
+				t.Fatalf("%s: %d results, %v", mode, len(got), err)
+			}
+			if i == 0 {
+				want = got
+			} else if !slices.Equal(got, want) {
+				t.Errorf("%s: run %d gave another order", mode, i)
+				break
+			}
+		}
 	}
 }
