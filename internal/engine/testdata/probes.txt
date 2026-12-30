@@ -1,0 +1,698 @@
+== kemono, answer {"post":{"title":" A/B ","file":{"name":"a b.jpg","path":"/x/a.jpg"},"attachments":[{"name":"a","path":"/x/a.jpg"},{"path":"/y/c.zip"},{"name":"..","path":"/z"},7,{"name":"none"}]}}
+GET https://kemono.cr/api/v1/fanbox/user/1/post/2 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"Title":"A_B","Service":"fanbox","Files":[{"Name":"a b.jpg","URL":"https://file.pawchive.pw/data/x/a.jpg?f=a+b.jpg","Mirrors":["https://file.pawchive.pw/data/x/a.jpg?f=a+b.jpg","https://kemono.cr/data/x/a.jpg?f=a+b.jpg"],"Headers":null,"Frames":null},{"Name":"c.zip","URL":"https://file.pawchive.pw/data/y/c.zip?f=c.zip","Mirrors":["https://file.pawchive.pw/data/y/c.zip?f=c.zip","https://kemono.cr/data/y/c.zip?f=c.zip"],"Headers":null,"Frames":null},{"Name":"file","URL":"https://file.pawchive.pw/data/z?f=file","Mirrors":["https://file.pawchive.pw/data/z?f=file","https://kemono.cr/data/z?f=file"],"Headers":null,"Frames":null}],"WebpageURL":"https://kemono.su/fanbox/user/1/post/2"}
+== kemono, answer {"title":"","file":{}}
+GET https://kemono.cr/api/v1/fanbox/user/1/post/2 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"Title":"fanbox post by 1","Service":"fanbox","Files":null,"WebpageURL":"https://kemono.su/fanbox/user/1/post/2"}
+== kemono, answer {"title":"."}
+GET https://kemono.cr/api/v1/fanbox/user/1/post/2 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"Title":"Archive Post","Service":"fanbox","Files":null,"WebpageURL":"https://kemono.su/fanbox/user/1/post/2"}
+== kemono, answer 404
+GET https://kemono.cr/api/v1/fanbox/user/1/post/2 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: archive api returned 404 Not Found
+== kemono, answer oops
+GET https://kemono.cr/api/v1/fanbox/user/1/post/2 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: invalid character 'o' looking for beginning of value
+== kemono, answer endless
+GET https://kemono.cr/api/v1/fanbox/user/1/post/2 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: unexpected EOF
+read 1048576 bytes
+== kemono, answer offline
+GET https://kemono.cr/api/v1/fanbox/user/1/post/2 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: Get "https://kemono.cr/api/v1/fanbox/user/1/post/2": no network
+== coomer, answer {"title":"t","file":{"name":"a","path":"/x"}}
+GET https://coomer.st/api/v1/onlyfans/user/u/post/3 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"Title":"t","Service":"onlyfans","Files":[{"Name":"a","URL":"https://coomer.st/data/x?f=a","Mirrors":["https://coomer.st/data/x?f=a"],"Headers":null,"Frames":null}],"WebpageURL":"coomer.party/onlyfans/user/u/post/3"}
+== coomer, answer 404
+GET https://coomer.st/api/v1/onlyfans/user/u/post/3 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: archive api returned 404 Not Found
+== coomer, answer oops
+GET https://coomer.st/api/v1/onlyfans/user/u/post/3 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: invalid character 'o' looking for beginning of value
+== coomer, answer endless
+GET https://coomer.st/api/v1/onlyfans/user/u/post/3 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: unexpected EOF
+read 1048576 bytes
+== coomer, answer offline
+GET https://coomer.st/api/v1/onlyfans/user/u/post/3 within 10s
+  Accept: text/css
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: Get "https://coomer.st/api/v1/onlyfans/user/u/post/3": no network
+== pawchive, answer {"title":"t","file":{"name":"a","path":"/x"}}
+GET https://pawchive.pw/api/v1/fanbox/user/u/post/3 within 10s
+  Accept: application/json
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"Title":"t","Service":"fanbox","Files":[{"Name":"a","URL":"https://file.pawchive.pw/data/x?f=a","Mirrors":["https://file.pawchive.pw/data/x?f=a","https://kemono.cr/data/x?f=a"],"Headers":null,"Frames":null}],"WebpageURL":"https://pawchive.st/api/v1/fanbox/user/u/post/3"}
+== pawchive, answer 404
+GET https://pawchive.pw/api/v1/fanbox/user/u/post/3 within 10s
+  Accept: application/json
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: archive api returned 404 Not Found
+== pawchive, answer oops
+GET https://pawchive.pw/api/v1/fanbox/user/u/post/3 within 10s
+  Accept: application/json
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: invalid character 'o' looking for beginning of value
+== pawchive, answer endless
+GET https://pawchive.pw/api/v1/fanbox/user/u/post/3 within 10s
+  Accept: application/json
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: unexpected EOF
+read 1048576 bytes
+== pawchive, answer offline
+GET https://pawchive.pw/api/v1/fanbox/user/u/post/3 within 10s
+  Accept: application/json
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: Get "https://pawchive.pw/api/v1/fanbox/user/u/post/3": no network
+== yandere, answer [{"file_url":"https://files.yande.re/a.png?x=1","author":"me/you"}]
+GET https://yande.re/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+result: {"Title":"[me_you] yandere_12","Service":"yandere","Files":[{"Name":"yandere_12.png","URL":"https://files.yande.re/a.png?x=1","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":" https://yande.re/post/show/12 "}
+== yandere, answer [{"file_url":"//files.yande.re/a"}]
+GET https://yande.re/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+result: {"Title":"yandere_12","Service":"yandere","Files":[{"Name":"yandere_12.jpg","URL":"https://files.yande.re/a","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":" https://yande.re/post/show/12 "}
+== yandere, answer [{"file_url":"/data/a.gif","author":5}]
+GET https://yande.re/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+result: {"Title":"yandere_12","Service":"yandere","Files":[{"Name":"yandere_12.gif","URL":"https://yande.re/data/a.gif","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":" https://yande.re/post/show/12 "}
+== yandere, answer []
+GET https://yande.re/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+error: could not find high-res image url for post 12
+== yandere, answer 404
+GET https://yande.re/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+error: yandere api error: HTTP 404
+== yandere, answer oops
+GET https://yande.re/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+error: could not find high-res image url for post 12
+== yandere, answer endless
+GET https://yande.re/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+error: could not find high-res image url for post 12
+read 1048576 bytes
+== yandere, answer offline
+GET https://yande.re/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+error: Get "https://yande.re/post.json?tags=id:12": no network
+== konachan, answer [{"file_url":"https://k/a.jpg"}]
+GET https://konachan.net/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+result: {"Title":"konachan_12","Service":"konachan","Files":[{"Name":"konachan_12.jpg","URL":"https://k/a.jpg","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://konachan.com/post/show/12/tags"}
+== konachan, answer 404
+GET https://konachan.net/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+error: konachan api error: HTTP 404
+== konachan, answer oops
+GET https://konachan.net/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+error: could not find high-res image url for post 12
+== konachan, answer endless
+GET https://konachan.net/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+error: could not find high-res image url for post 12
+read 1048576 bytes
+== konachan, answer offline
+GET https://konachan.net/post.json?tags=id:12 within 10s
+  User-Agent: anpan
+error: Get "https://konachan.net/post.json?tags=id:12": no network
+== safebooru, answer [{"file_url":"https://s/a.jpg"}]
+GET https://safebooru.org/index.php?page=dapi&s=post&q=index&json=1&id=12 within 10s
+  User-Agent: anpan
+result: {"Title":"safebooru_12","Service":"safebooru","Files":[{"Name":"safebooru_12.jpg","URL":"https://s/a.jpg","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://safebooru.org/index.php?page=post\u0026s=view\u0026id=12"}
+== safebooru, answer 404
+GET https://safebooru.org/index.php?page=dapi&s=post&q=index&json=1&id=12 within 10s
+  User-Agent: anpan
+error: safebooru api error: HTTP 404
+== safebooru, answer oops
+GET https://safebooru.org/index.php?page=dapi&s=post&q=index&json=1&id=12 within 10s
+  User-Agent: anpan
+error: could not find high-res image url for post 12
+== safebooru, answer endless
+GET https://safebooru.org/index.php?page=dapi&s=post&q=index&json=1&id=12 within 10s
+  User-Agent: anpan
+error: could not find high-res image url for post 12
+read 1048576 bytes
+== safebooru, answer offline
+GET https://safebooru.org/index.php?page=dapi&s=post&q=index&json=1&id=12 within 10s
+  User-Agent: anpan
+error: Get "https://safebooru.org/index.php?page=dapi&s=post&q=index&json=1&id=12": no network
+== gelbooru, answer {"post":[{"file_url":"https://g/a.jpg","owner":"o"}]}
+GET https://gelbooru.com/index.php?page=dapi&s=post&q=index&json=1&id=12 within 10s
+  User-Agent: anpan
+result: {"Title":"[o] gelbooru_12","Service":"gelbooru","Files":[{"Name":"gelbooru_12.jpg","URL":"https://g/a.jpg","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://gelbooru.com/posts/12"}
+== gelbooru, answer {"post":[]}
+GET https://gelbooru.com/index.php?page=dapi&s=post&q=index&json=1&id=12 within 10s
+  User-Agent: anpan
+error: could not find high-res image url for post 12
+== gelbooru, answer 404
+GET https://gelbooru.com/index.php?page=dapi&s=post&q=index&json=1&id=12 within 10s
+  User-Agent: anpan
+error: gelbooru api error: HTTP 404
+== gelbooru, answer oops
+GET https://gelbooru.com/index.php?page=dapi&s=post&q=index&json=1&id=12 within 10s
+  User-Agent: anpan
+error: could not find high-res image url for post 12
+== gelbooru, answer endless
+GET https://gelbooru.com/index.php?page=dapi&s=post&q=index&json=1&id=12 within 10s
+  User-Agent: anpan
+error: could not find high-res image url for post 12
+read 1048576 bytes
+== gelbooru, answer offline
+GET https://gelbooru.com/index.php?page=dapi&s=post&q=index&json=1&id=12 within 10s
+  User-Agent: anpan
+error: Get "https://gelbooru.com/index.php?page=dapi&s=post&q=index&json=1&id=12": no network
+== pixeldrain list, answer {"title":"T","files":[{"id":"1","name":"a.zip"},{"id":"2","name":""}]}
+GET https://pixeldrain.com/api/list/ab within 10s
+result: {"Title":"T","Service":"pixeldrain","Files":[{"Name":"a.zip","URL":"https://pixeldrain.com/api/file/1?download","Mirrors":null,"Headers":null,"Frames":null},{"Name":"file_2","URL":"https://pixeldrain.com/api/file/2?download","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://pixeldrain.com/l/ab"}
+== pixeldrain list, answer {"files":[{"id":"1","name":"a"}]}
+GET https://pixeldrain.com/api/list/ab within 10s
+result: {"Title":"pixeldrain_list_ab","Service":"pixeldrain","Files":[{"Name":"a","URL":"https://pixeldrain.com/api/file/1?download","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://pixeldrain.com/l/ab"}
+== pixeldrain list, answer {"files":[]}
+GET https://pixeldrain.com/api/list/ab within 10s
+error: no files found in this pixeldrain list
+== pixeldrain list, answer 404
+GET https://pixeldrain.com/api/list/ab within 10s
+error: pixeldrain list request failed: HTTP 404
+== pixeldrain list, answer oops
+GET https://pixeldrain.com/api/list/ab within 10s
+error: invalid character 'o' looking for beginning of value
+== pixeldrain list, answer endless
+GET https://pixeldrain.com/api/list/ab within 10s
+error: unexpected EOF
+read 1048576 bytes
+== pixeldrain list, answer offline
+GET https://pixeldrain.com/api/list/ab within 10s
+error: Get "https://pixeldrain.com/api/list/ab": no network
+== pixeldrain, answer {"name":"a/b.zip"}
+GET https://pixeldrain.com/api/file/ab/info within 8s
+result: {"URL":"https://pixeldrain.com/api/file/ab?download","Filename":"a_b.zip"}
+== pixeldrain, answer {}
+GET https://pixeldrain.com/api/file/ab/info within 8s
+result: {"URL":"https://pixeldrain.com/api/file/ab?download","Filename":"pixeldrain_ab"}
+== pixeldrain, answer 404
+GET https://pixeldrain.com/api/file/ab/info within 8s
+result: {"URL":"https://pixeldrain.com/api/file/ab?download","Filename":"pixeldrain_ab"}
+== pixeldrain, answer oops
+GET https://pixeldrain.com/api/file/ab/info within 8s
+result: {"URL":"https://pixeldrain.com/api/file/ab?download","Filename":"pixeldrain_ab"}
+== pixeldrain, answer endless
+GET https://pixeldrain.com/api/file/ab/info within 8s
+result: {"URL":"https://pixeldrain.com/api/file/ab?download","Filename":"pixeldrain_ab"}
+read 1048576 bytes
+== pixeldrain, answer offline
+GET https://pixeldrain.com/api/file/ab/info within 8s
+result: {"URL":"https://pixeldrain.com/api/file/ab?download","Filename":"pixeldrain_ab"}
+== google drive, answer 
+HEAD https://drive.usercontent.google.com/download?id=ab&export=download&confirm=t within 8s
+result: {"URL":"https://drive.usercontent.google.com/download?id=ab\u0026export=download\u0026confirm=t","Filename":"gdrive_ab"}
+== google drive, answer 404
+HEAD https://drive.usercontent.google.com/download?id=ab&export=download&confirm=t within 8s
+result: {"URL":"https://drive.usercontent.google.com/download?id=ab\u0026export=download\u0026confirm=t","Filename":"gdrive_ab"}
+== google drive, answer oops
+HEAD https://drive.usercontent.google.com/download?id=ab&export=download&confirm=t within 8s
+result: {"URL":"https://drive.usercontent.google.com/download?id=ab\u0026export=download\u0026confirm=t","Filename":"gdrive_ab"}
+== google drive, answer endless
+HEAD https://drive.usercontent.google.com/download?id=ab&export=download&confirm=t within 8s
+result: {"URL":"https://drive.usercontent.google.com/download?id=ab\u0026export=download\u0026confirm=t","Filename":"gdrive_ab"}
+read 0 bytes
+== google drive, answer offline
+HEAD https://drive.usercontent.google.com/download?id=ab&export=download&confirm=t within 8s
+result: {"URL":"https://drive.usercontent.google.com/download?id=ab\u0026export=download\u0026confirm=t","Filename":"gdrive_ab"}
+== catbox, answer 
+result: {"URL":"https://files.catbox.moe/a%20b.png","Filename":"a b.png"}
+== catbox, answer 404
+result: {"URL":"https://files.catbox.moe/a%20b.png","Filename":"a b.png"}
+== catbox, answer oops
+result: {"URL":"https://files.catbox.moe/a%20b.png","Filename":"a b.png"}
+== catbox, answer endless
+result: {"URL":"https://files.catbox.moe/a%20b.png","Filename":"a b.png"}
+== catbox, answer offline
+result: {"URL":"https://files.catbox.moe/a%20b.png","Filename":"a b.png"}
+== catbox folder, answer 
+result: {"URL":"https://files.catbox.moe/","Filename":"catbox_file"}
+== catbox folder, answer 404
+result: {"URL":"https://files.catbox.moe/","Filename":"catbox_file"}
+== catbox folder, answer oops
+result: {"URL":"https://files.catbox.moe/","Filename":"catbox_file"}
+== catbox folder, answer endless
+result: {"URL":"https://files.catbox.moe/","Filename":"catbox_file"}
+== catbox folder, answer offline
+result: {"URL":"https://files.catbox.moe/","Filename":"catbox_file"}
+== mediafire, answer <a href="https://download12.mediafire.com/k/ab/my+file.zip">
+GET https://www.mediafire.com/file/ab/x within 8s
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"URL":"https://download12.mediafire.com/k/ab/my+file.zip","Filename":"my+file.zip"}
+== mediafire, answer <a href="https://download12.mediafire.com/k/">
+GET https://www.mediafire.com/file/ab/x within 8s
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"URL":"https://download12.mediafire.com/k/","Filename":"mediafire_file"}
+== mediafire, answer <html>captcha</html>
+GET https://www.mediafire.com/file/ab/x within 8s
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: could not get the file from mediafire: no download link on the page (removed, private or asking for a captcha)
+== mediafire, answer 404
+GET https://www.mediafire.com/file/ab/x within 8s
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: could not get the file from mediafire: no download link on the page (removed, private or asking for a captcha)
+== mediafire, answer oops
+GET https://www.mediafire.com/file/ab/x within 8s
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: could not get the file from mediafire: no download link on the page (removed, private or asking for a captcha)
+== mediafire, answer endless
+GET https://www.mediafire.com/file/ab/x within 8s
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: could not get the file from mediafire: no download link on the page (removed, private or asking for a captcha)
+read 262144 bytes
+== mediafire, answer offline
+GET https://www.mediafire.com/file/ab/x within 8s
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: could not get the file from mediafire: Get "https://www.mediafire.com/file/ab/x": no network
+== imgur album, answer {"success":true,"data":{"title":"T","images":[{"id":"1","link":"https://i.imgur.com/1.png?1","title":"one/1"},{"id":"2","link":"https://i.imgur.com/2"},{"id":"3","link":"https://i.imgur.com/3.gif","title":".."}]}}
+GET https://api.imgur.com/3/album/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+result: {"Title":"T","Service":"imgur","Files":[{"Name":"01_one_1.png","URL":"https://i.imgur.com/1.png?1","Mirrors":null,"Headers":null,"Frames":null},{"Name":"02_2.jpg","URL":"https://i.imgur.com/2","Mirrors":null,"Headers":null,"Frames":null},{"Name":"03_3.gif","URL":"https://i.imgur.com/3.gif","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://imgur.com/a/AbCdEfg"}
+== imgur album, answer {"success":true,"data":{"images":[{"id":"1","link":"https://i.imgur.com/1.png"}]}}
+GET https://api.imgur.com/3/album/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+result: {"Title":"imgur_AbCdEfg","Service":"imgur","Files":[{"Name":"01_1.png","URL":"https://i.imgur.com/1.png","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://imgur.com/a/AbCdEfg"}
+== imgur album, answer {"success":false,"data":{"images":[{"id":"1"}]}}
+GET https://api.imgur.com/3/album/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+error: no images found in imgur album
+== imgur album, answer {"success":true}
+GET https://api.imgur.com/3/album/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+error: no images found in imgur album
+== imgur album, answer 404
+GET https://api.imgur.com/3/album/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+error: imgur api error: HTTP 404
+== imgur album, answer oops
+GET https://api.imgur.com/3/album/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+error: invalid character 'o' looking for beginning of value
+== imgur album, answer endless
+GET https://api.imgur.com/3/album/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+error: unexpected EOF
+read 1048576 bytes
+== imgur album, answer offline
+GET https://api.imgur.com/3/album/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+error: Get "https://api.imgur.com/3/album/AbCdEfg": no network
+== imgur image, answer {"success":true,"data":{"link":"https://i.imgur.com/1.png","title":"T"}}
+GET https://api.imgur.com/3/image/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+result: {"Title":"T","Service":"imgur","Files":[{"Name":"T.png","URL":"https://i.imgur.com/1.png","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://imgur.com/AbCdEfg"}
+== imgur image, answer {"success":true,"data":{"link":"https://i.imgur.com/1"}}
+GET https://api.imgur.com/3/image/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+result: {"Title":"imgur_AbCdEfg","Service":"imgur","Files":[{"Name":"AbCdEfg.jpg","URL":"https://i.imgur.com/1","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://imgur.com/AbCdEfg"}
+== imgur image, answer {"success":true,"data":{}}
+GET https://api.imgur.com/3/image/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+error: no image found for imgur post
+== imgur image, answer 404
+GET https://api.imgur.com/3/image/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+error: imgur api error: HTTP 404
+== imgur image, answer oops
+GET https://api.imgur.com/3/image/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+error: invalid character 'o' looking for beginning of value
+== imgur image, answer endless
+GET https://api.imgur.com/3/image/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+error: unexpected EOF
+read 1048576 bytes
+== imgur image, answer offline
+GET https://api.imgur.com/3/image/AbCdEfg within 10s
+  Authorization: Client-ID 546c25a59c58ad7
+  User-Agent: anpan
+error: Get "https://api.imgur.com/3/image/AbCdEfg": no network
+== archive.org, answer {"metadata":{"title":"T"},"files":[{"name":"a b.mp3"},{"name":"/d/c.txt"},{"name":"item_meta.xml"},{"name":"x","format":"Metadata"},{"name":"/"},{"name":".."}]}
+GET https://archive.org/metadata/item-1 within 10s
+  User-Agent: anpan
+result: {"Title":"T","Service":"archive.org","Files":[{"Name":"a b.mp3","URL":"https://archive.org/download/item-1/a%20b.mp3","Mirrors":null,"Headers":null,"Frames":null},{"Name":"d_c.txt","URL":"https://archive.org/download/item-1/d%2Fc.txt","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://archive.org/details/item-1"}
+== archive.org, answer {"files":[{"name":"item_files.xml"}]}
+GET https://archive.org/metadata/item-1 within 10s
+  User-Agent: anpan
+result: {"Title":"item-1","Service":"archive.org","Files":[{"Name":"item_files.xml","URL":"https://archive.org/download/item-1/item_files.xml","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://archive.org/details/item-1"}
+== archive.org, answer {"files":[]}
+GET https://archive.org/metadata/item-1 within 10s
+  User-Agent: anpan
+error: no files found in this archive.org item
+== archive.org, answer 404
+GET https://archive.org/metadata/item-1 within 10s
+  User-Agent: anpan
+error: archive.org metadata request failed: HTTP 404
+== archive.org, answer oops
+GET https://archive.org/metadata/item-1 within 10s
+  User-Agent: anpan
+error: invalid character 'o' looking for beginning of value
+== archive.org, answer endless
+GET https://archive.org/metadata/item-1 within 10s
+  User-Agent: anpan
+error: unexpected EOF
+read 1048576 bytes
+== archive.org, answer offline
+GET https://archive.org/metadata/item-1 within 10s
+  User-Agent: anpan
+error: Get "https://archive.org/metadata/item-1": no network
+== pixiv, answer {"body":{"title":"T","userName":"U","pageCount":1,"urls":{"original":"https://i.pximg.net/7_p0.png"}}}
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"Title":"[U] T","Service":"pixiv","Files":[{"Name":"T_p0.png","URL":"https://i.pximg.net/7_p0.png","Mirrors":null,"Headers":["Referer: https://www.pixiv.net/","User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"],"Frames":null}],"WebpageURL":"https://www.pixiv.net/en/artworks/7"}
+== pixiv, answer {"body":{"urls":{"original":"https://i.pximg.net/7"}}}
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"Title":"[pixiv_artist] pixiv_7","Service":"pixiv","Files":[{"Name":"pixiv_7_p0.jpg","URL":"https://i.pximg.net/7","Mirrors":null,"Headers":["Referer: https://www.pixiv.net/","User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"],"Frames":null}],"WebpageURL":"https://www.pixiv.net/en/artworks/7"}
+== pixiv, answer {"error":true,"message":"deleted"}
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: pixiv api error: deleted
+== pixiv, answer {"body":{}}
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: no original images found for pixiv illust 7
+== pixiv, answer {"body":{"title":"T","pageCount":3,"urls":{"original":"https://i.pximg.net/7_p0.png"}}} | /pages {"body":[{"urls":{"original":"https://i.pximg.net/7_p0.png"}},{"urls":{}},{"urls":{"original":"https://i.pximg.net/7_p2"}}]}
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+GET https://www.pixiv.net/ajax/illust/7/pages within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"Title":"[pixiv_artist] T","Service":"pixiv","Files":[{"Name":"T_p0.png","URL":"https://i.pximg.net/7_p0.png","Mirrors":null,"Headers":["Referer: https://www.pixiv.net/","User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"],"Frames":null},{"Name":"T_p2.jpg","URL":"https://i.pximg.net/7_p2","Mirrors":null,"Headers":["Referer: https://www.pixiv.net/","User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"],"Frames":null}],"WebpageURL":"https://www.pixiv.net/en/artworks/7"}
+== pixiv, answer {"body":{"pageCount":3}} | /pages oops
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+GET https://www.pixiv.net/ajax/illust/7/pages within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: pixiv page list (HTTP 200): invalid character 'o' looking for beginning of value
+== pixiv, answer {"body":{"pageCount":3}} | /pages {"body":[]}
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+GET https://www.pixiv.net/ajax/illust/7/pages within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: pixiv page list failed: HTTP 200
+== pixiv, answer {"body":{"pageCount":3}} | /pages 500
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+GET https://www.pixiv.net/ajax/illust/7/pages within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: pixiv page list (HTTP 500): invalid character 'o' looking for beginning of value
+== pixiv, answer {"body":{"title":"T","illustType":2}} | /ugoira_meta {"body":{"originalSrc":"https://i.pximg.net/7.zip","frames":[{"file":"0.jpg","delay":9}]}}
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+GET https://www.pixiv.net/ajax/illust/7/ugoira_meta within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"Title":"[pixiv_artist] T","Service":"pixiv","Files":[{"Name":"T_ugoira.zip","URL":"https://i.pximg.net/7.zip","Mirrors":null,"Headers":["Referer: https://www.pixiv.net/","User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"],"Frames":[{"file":"0.jpg","delay":9}]}],"WebpageURL":"https://www.pixiv.net/en/artworks/7"}
+== pixiv, answer {"body":{"illustType":2}} | /ugoira_meta oops
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+GET https://www.pixiv.net/ajax/illust/7/ugoira_meta within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: pixiv animation (HTTP 200): invalid character 'o' looking for beginning of value
+== pixiv, answer {"body":{"illustType":2}} | /ugoira_meta {}
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+GET https://www.pixiv.net/ajax/illust/7/ugoira_meta within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: pixiv animation has no frames: HTTP 200
+== pixiv, answer {"body":{"illustType":2}} | /ugoira_meta 500
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+GET https://www.pixiv.net/ajax/illust/7/ugoira_meta within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: pixiv animation (HTTP 500): invalid character 'o' looking for beginning of value
+== pixiv, answer 404
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: pixiv illust request failed: HTTP 404
+== pixiv, answer oops
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: invalid character 'o' looking for beginning of value
+== pixiv, answer endless
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: unexpected EOF
+read 1048576 bytes
+== pixiv, answer offline
+GET https://www.pixiv.net/ajax/illust/7 within 10s
+  Referer: https://www.pixiv.net/
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: Get "https://www.pixiv.net/ajax/illust/7": no network
+== instagram, answer <script>s.handle("init",[],[{"contextJSON":"{\"gql_data\":{\"shortcode_media\":{\"display_url\":\"https://ig/1.jpg\",\"edge_media_to_caption\":{\"edges\":[{\"node\":{\"text\":\"Hi\"}}]}}}}"}]],</script>
+GET https://www.instagram.com/p/Ab_1/embed/captioned/ within 10s
+  Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+  Accept-Language: en-GB,en;q=0.9
+  Cache-Control: max-age=0
+  Dnt: 1
+  Priority: u=0, i
+  Sec-Ch-Ua: "Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"
+  Sec-Ch-Ua-Mobile: ?0
+  Sec-Ch-Ua-Platform: "macOS"
+  Sec-Fetch-Dest: document
+  Sec-Fetch-Mode: navigate
+  Sec-Fetch-Site: none
+  Sec-Fetch-User: ?1
+  Upgrade-Insecure-Requests: 1
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+result: {"Title":"Hi","Service":"instagram","Files":[{"Name":"instagram_Ab_1.jpg","URL":"https://ig/1.jpg","Mirrors":null,"Headers":null,"Frames":null}],"WebpageURL":"https://www.instagram.com/p/Ab_1/"}
+== instagram, answer <script>s.handle("init",[],[{"contextJSON":"{\"gql_data\":{\"shortcode_media\":{}}}"}]],</script>
+GET https://www.instagram.com/p/Ab_1/embed/captioned/ within 10s
+  Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+  Accept-Language: en-GB,en;q=0.9
+  Cache-Control: max-age=0
+  Dnt: 1
+  Priority: u=0, i
+  Sec-Ch-Ua: "Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"
+  Sec-Ch-Ua-Mobile: ?0
+  Sec-Ch-Ua-Platform: "macOS"
+  Sec-Fetch-Dest: document
+  Sec-Fetch-Mode: navigate
+  Sec-Fetch-Site: none
+  Sec-Fetch-User: ?1
+  Upgrade-Insecure-Requests: 1
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: no media found in this instagram post
+== instagram, answer <html></html>
+GET https://www.instagram.com/p/Ab_1/embed/captioned/ within 10s
+  Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+  Accept-Language: en-GB,en;q=0.9
+  Cache-Control: max-age=0
+  Dnt: 1
+  Priority: u=0, i
+  Sec-Ch-Ua: "Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"
+  Sec-Ch-Ua-Mobile: ?0
+  Sec-Ch-Ua-Platform: "macOS"
+  Sec-Fetch-Dest: document
+  Sec-Fetch-Mode: navigate
+  Sec-Fetch-Site: none
+  Sec-Fetch-User: ?1
+  Upgrade-Insecure-Requests: 1
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: instagram post data not found
+== instagram, answer 404
+GET https://www.instagram.com/p/Ab_1/embed/captioned/ within 10s
+  Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+  Accept-Language: en-GB,en;q=0.9
+  Cache-Control: max-age=0
+  Dnt: 1
+  Priority: u=0, i
+  Sec-Ch-Ua: "Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"
+  Sec-Ch-Ua-Mobile: ?0
+  Sec-Ch-Ua-Platform: "macOS"
+  Sec-Fetch-Dest: document
+  Sec-Fetch-Mode: navigate
+  Sec-Fetch-Site: none
+  Sec-Fetch-User: ?1
+  Upgrade-Insecure-Requests: 1
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: instagram embed request failed: HTTP 404
+== instagram, answer oops
+GET https://www.instagram.com/p/Ab_1/embed/captioned/ within 10s
+  Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+  Accept-Language: en-GB,en;q=0.9
+  Cache-Control: max-age=0
+  Dnt: 1
+  Priority: u=0, i
+  Sec-Ch-Ua: "Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"
+  Sec-Ch-Ua-Mobile: ?0
+  Sec-Ch-Ua-Platform: "macOS"
+  Sec-Fetch-Dest: document
+  Sec-Fetch-Mode: navigate
+  Sec-Fetch-Site: none
+  Sec-Fetch-User: ?1
+  Upgrade-Insecure-Requests: 1
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: instagram post data not found
+== instagram, answer endless
+GET https://www.instagram.com/p/Ab_1/embed/captioned/ within 10s
+  Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+  Accept-Language: en-GB,en;q=0.9
+  Cache-Control: max-age=0
+  Dnt: 1
+  Priority: u=0, i
+  Sec-Ch-Ua: "Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"
+  Sec-Ch-Ua-Mobile: ?0
+  Sec-Ch-Ua-Platform: "macOS"
+  Sec-Fetch-Dest: document
+  Sec-Fetch-Mode: navigate
+  Sec-Fetch-Site: none
+  Sec-Fetch-User: ?1
+  Upgrade-Insecure-Requests: 1
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: instagram post data not found
+read 2097152 bytes
+== instagram, answer offline
+GET https://www.instagram.com/p/Ab_1/embed/captioned/ within 10s
+  Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+  Accept-Language: en-GB,en;q=0.9
+  Cache-Control: max-age=0
+  Dnt: 1
+  Priority: u=0, i
+  Sec-Ch-Ua: "Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"
+  Sec-Ch-Ua-Mobile: ?0
+  Sec-Ch-Ua-Platform: "macOS"
+  Sec-Fetch-Dest: document
+  Sec-Fetch-Mode: navigate
+  Sec-Fetch-Site: none
+  Sec-Fetch-User: ?1
+  Upgrade-Insecure-Requests: 1
+  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+error: Get "https://www.instagram.com/p/Ab_1/embed/captioned/": no network
+== lyrics, answer {"trackName":"found","syncedLyrics":"x"}
+GET https://lrclib.net/api/get?artist_name=Artist&duration=100&track_name=Song within 4s
+  User-Agent: anpan
+result: {"trackName":"found","plainLyrics":"","syncedLyrics":"x","duration":0}
+== lyrics, answer [{"trackName":"plain","plainLyrics":"p","duration":99},{"trackName":"synced","syncedLyrics":"s","duration":104}] | /get {}
+GET https://lrclib.net/api/get?artist_name=Artist&duration=100&track_name=Song within 4s
+  User-Agent: anpan
+GET https://lrclib.net/api/search?q=Artist+Song within 4s
+  User-Agent: anpan
+result: {"trackName":"synced","plainLyrics":"","syncedLyrics":"s","duration":104}
+== lyrics, answer [{"trackName":"plain","plainLyrics":"p","duration":99}] | /get 500
+GET https://lrclib.net/api/get?artist_name=Artist&duration=100&track_name=Song within 4s
+  User-Agent: anpan
+GET https://lrclib.net/api/search?q=Artist+Song within 4s
+  User-Agent: anpan
+result: {"trackName":"plain","plainLyrics":"p","syncedLyrics":"","duration":99}
+== lyrics, answer [{"trackName":"other","syncedLyrics":"p","duration":9}] | /get oops
+GET https://lrclib.net/api/get?artist_name=Artist&duration=100&track_name=Song within 4s
+  User-Agent: anpan
+GET https://lrclib.net/api/search?q=Artist+Song within 4s
+  User-Agent: anpan
+error: no lyrics found
+== lyrics, answer 404
+GET https://lrclib.net/api/get?artist_name=Artist&duration=100&track_name=Song within 4s
+  User-Agent: anpan
+GET https://lrclib.net/api/search?q=Artist+Song within 4s
+  User-Agent: anpan
+error: lrclib search error: HTTP 404
+== lyrics, answer oops
+GET https://lrclib.net/api/get?artist_name=Artist&duration=100&track_name=Song within 4s
+  User-Agent: anpan
+GET https://lrclib.net/api/search?q=Artist+Song within 4s
+  User-Agent: anpan
+error: no lyrics found
+== lyrics, answer endless
+GET https://lrclib.net/api/get?artist_name=Artist&duration=100&track_name=Song within 4s
+  User-Agent: anpan
+GET https://lrclib.net/api/search?q=Artist+Song within 4s
+  User-Agent: anpan
+error: no lyrics found
+read 1048576 bytes
+read 1048576 bytes
+== lyrics, answer offline
+GET https://lrclib.net/api/get?artist_name=Artist&duration=100&track_name=Song within 4s
+  User-Agent: anpan
+GET https://lrclib.net/api/search?q=Artist+Song within 4s
+  User-Agent: anpan
+error: Get "https://lrclib.net/api/search?q=Artist+Song": no network
+== lyrics without artist, answer [{"trackName":"first"}]
+GET https://lrclib.net/api/search?q=Song within 4s
+  User-Agent: anpan
+result: {"trackName":"first","plainLyrics":"","syncedLyrics":"","duration":0}
+== lyrics without artist, answer []
+GET https://lrclib.net/api/search?q=Song within 4s
+  User-Agent: anpan
+error: no lyrics found
+== lyrics without artist, answer 404
+GET https://lrclib.net/api/search?q=Song within 4s
+  User-Agent: anpan
+error: lrclib search error: HTTP 404
+== lyrics without artist, answer oops
+GET https://lrclib.net/api/search?q=Song within 4s
+  User-Agent: anpan
+error: no lyrics found
+== lyrics without artist, answer endless
+GET https://lrclib.net/api/search?q=Song within 4s
+  User-Agent: anpan
+error: no lyrics found
+read 1048576 bytes
+== lyrics without artist, answer offline
+GET https://lrclib.net/api/search?q=Song within 4s
+  User-Agent: anpan
+error: Get "https://lrclib.net/api/search?q=Song": no network
