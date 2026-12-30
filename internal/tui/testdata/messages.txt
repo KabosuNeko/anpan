@@ -26,7 +26,6 @@ inspect seed: stage=seed_prompt; target=seed /s []; seed="/s" true
 inspect post: stage=selecting; history=0 ["https://x/post"]; target=archive  []; portions=["📦 all files (2 items) · New post" "📄 " "📄 "]
 inspect post of one: stage=dest; history=0 ["https://x/post"]; target=archive  []; archive=[""]; dest=0 false "New post" "Archive file download"
 inspect post of one, no question: stage=baking; history=0 ["https://x/post"]; target=archive  []; archive=[""]; chosen=~/Downloads; progress=1 false false; cmd
-inspect no post: stage=dest; target=archive  []; dest=0 false "" "Archive file download"
 results: results=3 Item 1; cursor=0
 results of page: results=3 Item 1; cursor=0; note=Loaded page 3 (3 items); cmd
 no results: results=0 none

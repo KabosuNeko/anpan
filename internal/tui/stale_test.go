@@ -38,8 +38,8 @@ func TestCancelledSeedDoesNotStart(t *testing.T) {
 	created := m.asOp(func() tea.Msg { return seedCreatedMsg{torrentPath: "/tmp/x.torrent", name: "x"} })
 	m = send(m, keyEsc)
 	next, cmd := m.Update(created())
-	if got := next.(Model); got.seedingActive || got.stage != StageInput || cmd != nil {
-		t.Errorf("cancelled seed started: stage=%v active=%v", got.stage, got.seedingActive)
+	if got := next.(Model); got.seeding.active || got.stage != StageInput || cmd != nil {
+		t.Errorf("cancelled seed started: stage=%v active=%v", got.stage, got.seeding.active)
 	}
 }
 

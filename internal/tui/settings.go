@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/KabosuNeko/anpan/internal/system"
 	"github.com/KabosuNeko/anpan/internal/units"
@@ -221,6 +222,76 @@ func CycleConfig(cfg *system.AnpanConfig, key string, dir int) {
 		cfg.DefaultSearchCat = cycleChoice(defaultSearchCatChoices, cfg.DefaultSearchCat, 0, dir)
 	case "autoPaste":
 		cfg.AutoPaste = !cfg.AutoPaste
+	}
+}
+
+func (m *Model) openSettings() {
+	m.stage = StageSettings
+	m.openSettingsTab(0)
+}
+
+func (m *Model) openSettingsTab(tab int) {
+	m.settingsTab = tab
+	m.settingsIndex = 0
+}
+
+// settingsKey handles the keys of the settings.
+func (m *Model) settingsKey(key string) (_ tea.Cmd, handled bool) {
+	items, tabs := SettingCategories[m.settingsTab].Items, len(SettingCategories)
+	if m.editingDir {
+		switch key {
+		case "enter":
+			if val := strings.TrimSpace(m.settingsDir.Value()); val != "" {
+				m.config.OutDir = units.ResolveUserPath(val)
+				m.saveConfig()
+			}
+			m.editingDir = false
+		case "esc":
+			m.editingDir = false
+		case "up", "ctrl+k", "down", "ctrl+j":
+		default:
+			return nil, false
+		}
+		return nil, true
+	}
+
+	switch key {
+	case "esc":
+		m.stage = StageInput
+	case "tab", "]", ">", "n":
+		m.openSettingsTab((m.settingsTab + 1) % tabs)
+	case "shift+tab", "[", "<", "p":
+		m.openSettingsTab((m.settingsTab - 1 + tabs) % tabs)
+	case "1", "2", "3", "4":
+		m.openSettingsTab(int(key[0] - '1'))
+	case "left", "h":
+		m.cycleSetting(-1)
+	case "right", "l", "space":
+		m.cycleSetting(1)
+	case "enter":
+		if items[m.settingsIndex].Key != "outDir" {
+			m.cycleSetting(1)
+			break
+		}
+		m.editingDir = true
+		m.settingsDir.SetValue(m.config.OutDir)
+		m.settingsDir.Focus()
+	default:
+		return nil, stepCursor(key, &m.settingsIndex, len(items))
+	}
+	return nil, true
+}
+
+// cycleSetting steps the selected setting to its next (dir 1) or previous (dir -1) value and saves it.
+func (m *Model) cycleSetting(dir int) {
+	CycleConfig(&m.config, SettingCategories[m.settingsTab].Items[m.settingsIndex].Key, dir)
+	m.saveConfig()
+}
+
+// saveConfig writes the settings; a failure is shown, since the change would be lost at the next start.
+func (m *Model) saveConfig() {
+	if err := system.SaveConfig(m.config); err != nil {
+		m.fail("could not save settings: " + err.Error())
 	}
 }
 

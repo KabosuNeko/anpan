@@ -1,12 +1,14 @@
 package tui
 
 import (
+	"cmp"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"charm.land/bubbles/v2/textinput"
-	"charm.land/lipgloss/v2"
+	tea "charm.land/bubbletea/v2"
 	"github.com/KabosuNeko/anpan/internal/units"
 )
 
@@ -57,12 +59,70 @@ func BuildDestOptions(defaultOutDir string) []DestOption {
 	return opts
 }
 
+// bakeOrAsk starts baking parts parts into the default folder, or first asks for the folder
+// if the settings say so and the -o flag does not name one.
+func (m *Model) bakeOrAsk(title, sub string, parts int) tea.Cmd {
+	if m.config.AskSaveDir && m.initialOutDir == "" {
+		m.promptDest(title, sub)
+		return nil
+	}
+	return m.bakeInto(m.outputDir(), parts)
+}
+
+// promptDest opens the destination picker for the pending download.
+func (m *Model) promptDest(title, sub string) {
+	m.stage = StageDest
+	m.isCustomDest = false
+	m.destIndex = 0
+	m.destTargetTitle = title
+	m.destTargetSub = sub
+}
+
+func (m *Model) openCustomDest() {
+	m.isCustomDest = true
+	m.destInput.SetValue(m.outputDir())
+	m.destInput.Focus()
+}
+
+// destKey handles the keys of the question where to save.
+func (m *Model) destKey(key string) (_ tea.Cmd, handled bool) {
+	if m.isCustomDest {
+		switch key {
+		case "esc":
+			m.isCustomDest = false
+			return nil, true
+		case "enter":
+			dest := cmp.Or(strings.TrimSpace(m.destInput.Value()), m.config.OutDir)
+			return m.bakeInto(units.ResolveUserPath(dest), 1), true
+		}
+		return nil, false
+	}
+
+	opts := BuildDestOptions(m.outputDir())
+	switch key {
+	case "esc":
+		m.stage = StageInput
+		if len(m.portions) > 0 {
+			m.stage = StageSelecting
+		}
+		return nil, true
+	case "enter":
+		if opt := opts[m.destIndex]; !opt.IsCustom {
+			return m.bakeInto(opt.Path, 1), true
+		}
+		m.openCustomDest()
+		return nil, true
+	case "o", "O":
+		m.openCustomDest()
+		return nil, true
+	}
+	return nil, stepCursor(key, &m.destIndex, len(opts))
+}
+
 func RenderDestView(width int, title string, subtitle string, isCustom bool, destIndex int, customInput textinput.Model, defaultOutDir string) string {
 	var topBlock string
 	if title != "" {
-		h := lipgloss.NewStyle().Width(width).Align(lipgloss.Center).Render(styleRegular.Render(units.Truncate(title, width)))
-		s := lipgloss.NewStyle().Width(width).Align(lipgloss.Center).Render(styleDim.Render(subtitle))
-		topBlock = fmt.Sprintf("%s\n%s\n\n", h, s)
+		topBlock = centered(width, styleRegular.Render(units.Truncate(title, width))+"\n"+styleDim.Render(subtitle)) + "\n\n"
 	}
 
 	var content string

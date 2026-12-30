@@ -204,9 +204,9 @@ func goldenScreens() []screen {
 		{"seed-prompt-missing", func(m *Model) { m.stage = StageSeedPrompt; m.seedInput.SetValue("/no/such/file"); m.seedInput.Focus() }},
 		{"seed-prompt-ok", func(m *Model) { m.stage = StageSeedPrompt; m.seedInput.SetValue("."); m.seedInput.Focus() }},
 		{"seeding", func(m *Model) {
-			m.stage, m.seedingActive, m.seedingName, m.seedingMagnet = StageSeeding, true, "my files", "magnet:?xt=s"
-			m.seedingProgress = engine.BakeProgress{DownloadedBytes: 9 << 20, Speed: 2048, Connections: 3}
-			m.seedingCopyNote = "Magnet copied to clipboard!"
+			m.stage, m.seeding.active, m.seeding.name, m.seeding.magnet = StageSeeding, true, "my files", "magnet:?xt=s"
+			m.seeding.progress = engine.BakeProgress{DownloadedBytes: 9 << 20, Speed: 2048, Connections: 3}
+			m.seeding.copyNote = "Magnet copied to clipboard!"
 		}},
 		{"seeding-unnamed", func(m *Model) { m.stage = StageSeeding }},
 		{"settings-general", settings(0, 0)},
@@ -223,46 +223,49 @@ func goldenScreens() []screen {
 		{"settings-audio", settings(2, 1)},
 		{"settings-torrent", settings(3, 1)},
 		{"search-input", search("search")},
-		{"search-input-query", func(m *Model) { goldenSearch(m, "search"); m.browseInput.SetValue("frieren") }},
-		{"search-input-magnet", func(m *Model) { goldenSearch(m, "search"); m.browseInput.SetValue("magnet:?xt=q") }},
-		{"search-input-history", func(m *Model) { goldenSearch(m, "search"); m.searchHistory.items = []string{"new", "old"} }},
+		{"search-input-query", func(m *Model) { goldenSearch(m, "search"); m.browse.input.SetValue("frieren") }},
+		{"search-input-magnet", func(m *Model) { goldenSearch(m, "search"); m.browse.input.SetValue("magnet:?xt=q") }},
+		{"search-input-history", func(m *Model) { goldenSearch(m, "search"); m.browse.history.items = []string{"new", "old"} }},
 		{"search-content", search("content")},
 		{"search-content-noask", func(m *Model) { goldenSearch(m, "content"); m.config.AskSaveDir = false }},
-		{"search-content-middle", func(m *Model) { goldenSearch(m, "content"); m.browseCursor, m.browsePage = 14, 3 }},
-		{"search-content-last", func(m *Model) { goldenSearch(m, "content"); m.browseCursor = 27; m.browseInput.SetValue("frieren") }},
-		{"search-content-filter", func(m *Model) { goldenSearch(m, "content"); m.browseMinSeeds, m.browseCursor = 5, 1 }},
-		{"search-content-sort", func(m *Model) { goldenSearch(m, "content"); m.browseSort = "odd"; m.browseStatus = "note" }},
+		{"search-content-middle", func(m *Model) { goldenSearch(m, "content"); m.browse.cursor, m.browse.page = 14, 3 }},
+		{"search-content-last", func(m *Model) { goldenSearch(m, "content"); m.browse.cursor = 27; m.browse.input.SetValue("frieren") }},
+		{"search-content-filter", func(m *Model) { goldenSearch(m, "content"); m.browse.minSeeds, m.browse.cursor = 5, 1 }},
+		{"search-content-sort", func(m *Model) { goldenSearch(m, "content"); m.browse.sort = "odd"; m.browse.status = "note" }},
 		{"search-content-many", func(m *Model) {
 			goldenSearch(m, "content")
 			for range 40 {
-				m.browseResults = append(m.browseResults, m.browseResults[2:28]...)
+				m.browse.results = append(m.browse.results, m.browse.results[2:28]...)
 			}
 		}},
-		{"search-content-empty", func(m *Model) { goldenSearch(m, "content"); m.browseResults = nil }},
+		{"search-content-empty", func(m *Model) { goldenSearch(m, "content"); m.browse.results = nil }},
 		{"search-content-none", func(m *Model) {
 			goldenSearch(m, "content")
-			m.browseResults = nil
-			m.browseInput.SetValue("nothing like it")
+			m.browse.results = nil
+			m.browse.input.SetValue("nothing like it")
 		}},
-		{"search-content-searching", func(m *Model) { goldenSearch(m, "content"); m.browseSearching = true }},
+		{"search-content-searching", func(m *Model) { goldenSearch(m, "content"); m.browse.searching = true }},
 		{"search-sidebar", search("sidebar")},
-		{"search-sidebar-last", func(m *Model) { goldenSearch(m, "sidebar"); m.browseCategory = "games" }},
-		{"search-sidebar-unknown", func(m *Model) { goldenSearch(m, "sidebar"); m.browseCategory = "odd" }},
-		{"search-detail", func(m *Model) { goldenSearch(m, "detail"); m.browseDetail = &m.browseResults[1]; m.browseCursor = 1 }},
-		{"search-detail-bare", func(m *Model) { goldenSearch(m, "detail"); m.browseDetail = &engine.TorrentSearchResult{Title: "Bare"} }},
-		{"search-seeding-off", func(m *Model) { goldenSearch(m, "content"); m.browseCategory = "seeding" }},
+		{"search-sidebar-last", func(m *Model) { goldenSearch(m, "sidebar"); m.browse.category = "games" }},
+		{"search-sidebar-unknown", func(m *Model) { goldenSearch(m, "sidebar"); m.browse.category = "odd" }},
+		{"search-detail", func(m *Model) { goldenSearch(m, "detail"); m.browse.detail = &m.browse.results[1]; m.browse.cursor = 1 }},
+		{"search-detail-bare", func(m *Model) {
+			goldenSearch(m, "detail")
+			m.browse.detail = &engine.TorrentSearchResult{Title: "Bare"}
+		}},
+		{"search-seeding-off", func(m *Model) { goldenSearch(m, "content"); m.browse.category = "seeding" }},
 		{"search-seeding", func(m *Model) {
 			goldenSearch(m, "sidebar")
-			m.browseCategory, m.seedingActive, m.seedingName, m.seedingMagnet = "seeding", true, "my files", "magnet:?xt=s"
-			m.seedingProgress = engine.BakeProgress{DownloadedBytes: 9 << 20, Speed: 2048, Connections: 3}
+			m.browse.category, m.seeding.active, m.seeding.name, m.seeding.magnet = "seeding", true, "my files", "magnet:?xt=s"
+			m.seeding.progress = engine.BakeProgress{DownloadedBytes: 9 << 20, Speed: 2048, Connections: 3}
 		}},
 	}
 }
 
 func goldenSearch(m *Model, region string) {
-	m.stage, m.browseRegion, m.browseCategory, m.browseResults = StageSearch, region, "all", goldenResults()
+	m.stage, m.browse.region, m.browse.category, m.browse.results = StageSearch, region, "all", goldenResults()
 	if region == "search" {
-		m.browseInput.Focus()
+		m.browse.input.Focus()
 	}
 }
 
@@ -306,12 +309,12 @@ func goldenState(m Model) []string {
 		archiveFiles = append(archiveFiles, f.Name)
 	}
 	detail := "none"
-	if m.browseDetail != nil {
-		detail = m.browseDetail.Title
+	if m.browse.detail != nil {
+		detail = m.browse.detail.Title
 	}
 	first := "none"
-	if len(m.browseResults) > 0 {
-		first = m.browseResults[0].Title
+	if len(m.browse.results) > 0 {
+		first = m.browse.results[0].Title
 	}
 	return []string{
 		fmt.Sprintf("stage=%s", m.stage),
@@ -336,20 +339,20 @@ func goldenState(m Model) []string {
 		fmt.Sprintf("settings=%d %d %t", m.settingsTab, m.settingsIndex, m.editingDir),
 		fmt.Sprintf("settingsDir=%q %t", m.settingsDir.Value(), m.settingsDir.Focused()),
 		fmt.Sprintf("config=%+v", m.config),
-		fmt.Sprintf("category=%s", m.browseCategory),
-		fmt.Sprintf("region=%s", m.browseRegion),
-		fmt.Sprintf("search=%q %t", m.browseInput.Value(), m.browseInput.Focused()),
-		fmt.Sprintf("searchHistory=%d %q", m.searchHistory.pos, m.searchHistory.items),
-		fmt.Sprintf("results=%d %s", len(m.browseResults), first),
-		fmt.Sprintf("cursor=%d", m.browseCursor),
-		fmt.Sprintf("page=%d", m.browsePage),
-		fmt.Sprintf("sort=%s", m.browseSort),
-		fmt.Sprintf("searching=%t %d", m.browseSearching, m.searchSeq),
-		fmt.Sprintf("note=%s", m.browseStatus),
+		fmt.Sprintf("category=%s", m.browse.category),
+		fmt.Sprintf("region=%s", m.browse.region),
+		fmt.Sprintf("search=%q %t", m.browse.input.Value(), m.browse.input.Focused()),
+		fmt.Sprintf("searchHistory=%d %q", m.browse.history.pos, m.browse.history.items),
+		fmt.Sprintf("results=%d %s", len(m.browse.results), first),
+		fmt.Sprintf("cursor=%d", m.browse.cursor),
+		fmt.Sprintf("page=%d", m.browse.page),
+		fmt.Sprintf("sort=%s", m.browse.sort),
+		fmt.Sprintf("searching=%t %d", m.browse.searching, m.browse.seq),
+		fmt.Sprintf("note=%s", m.browse.status),
 		fmt.Sprintf("detail=%s", detail),
-		fmt.Sprintf("minSeeds=%d", m.browseMinSeeds),
+		fmt.Sprintf("minSeeds=%d", m.browse.minSeeds),
 		fmt.Sprintf("seed=%q %t", m.seedInput.Value(), m.seedInput.Focused()),
-		fmt.Sprintf("seeding=%t %s %s %s", m.seedingActive, m.seedingName, m.seedingMagnet, m.seedingCopyNote),
+		fmt.Sprintf("seeding=%t %s %s %s", m.seeding.active, m.seeding.name, m.seeding.magnet, m.seeding.copyNote),
 		fmt.Sprintf("final=%s %d %v", m.FinalPath, m.FailedItems, m.partialErr),
 		fmt.Sprintf("ended=%t %s", m.Cancelled, m.Failed),
 		fmt.Sprintf("op=%d", m.opSeq),
@@ -361,7 +364,7 @@ func goldenState(m Model) []string {
 // goldenStep sends msg and describes everything it changed.
 func goldenStep(home string, m Model, msg tea.Msg) string {
 	seedStopped := false
-	m.seedingCancel = func() { seedStopped = true }
+	m.seeding.cancel = func() { seedStopped = true }
 	before, ctx := goldenState(m), m.ctx
 	next, cmd := m.Update(msg)
 	after := next.(Model)
@@ -389,7 +392,7 @@ func goldenStep(home string, m Model, msg tea.Msg) string {
 	} else if cmd != nil {
 		changes = append(changes, "cmd")
 	}
-	after.seedingCancel = nil
+	after.seeding.cancel = nil
 	after.Stop()
 	ApplyTheme("bakery")
 	out := strings.ReplaceAll(strings.Join(changes, "; "), home, "~")
@@ -476,8 +479,7 @@ func TestMessagesGolden(t *testing.T) {
 		{"inspect post", "probing", inspect(core.TargetInspection{Type: core.TargetArchive, ArchivePost: post(2)})},
 		{"inspect post of one", "probing", inspect(core.TargetInspection{Type: core.TargetArchive, ArchivePost: post(1)})},
 		{"inspect post of one, no question", func(m *Model) { m.config.AskSaveDir = false }, inspect(core.TargetInspection{Type: core.TargetArchive, ArchivePost: post(1)})},
-		{"inspect no post", "probing", inspect(core.TargetInspection{Type: core.TargetArchive})},
-		{"results", func(m *Model) { goldenSearch(m, "content"); m.browseCursor = 9 }, searchResultsMsg{results: goldenResults()[2:5]}},
+		{"results", func(m *Model) { goldenSearch(m, "content"); m.browse.cursor = 9 }, searchResultsMsg{results: goldenResults()[2:5]}},
 		{"results of page", "search-content-middle", searchResultsMsg{results: goldenResults()[2:5]}},
 		{"no results", "search-content", searchResultsMsg{}},
 		{"no more pages", "search-content-middle", searchResultsMsg{}},

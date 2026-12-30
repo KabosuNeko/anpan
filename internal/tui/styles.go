@@ -51,6 +51,10 @@ func ApplyTheme(theme string) {
 	}
 }
 
+func centered(width int, text string) string {
+	return lipgloss.NewStyle().Width(width).Align(lipgloss.Center).Render(text)
+}
+
 // renderChoices lists choices one per line and marks the selected one.
 func renderChoices(choices []string, selected int) string {
 	lines := make([]string, len(choices))
