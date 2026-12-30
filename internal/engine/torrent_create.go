@@ -66,7 +66,7 @@ func CreateTorrent(ctx context.Context, sourcePath string, outPath string, opts 
 				return nil
 			}
 			// Symlinks report their own size, not the target's, and FIFOs block on open.
-			if !info.Mode().IsRegular() || strings.HasPrefix(info.Name(), ".") || strings.HasSuffix(info.Name(), ".torrent") {
+			if !info.Mode().IsRegular() || strings.HasPrefix(info.Name(), ".") || strings.HasSuffix(strings.ToLower(info.Name()), ".torrent") {
 				return nil
 			}
 			rel, relErr := filepath.Rel(absPath, path)

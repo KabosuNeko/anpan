@@ -135,3 +135,26 @@ func TestCreateTorrentKeepsForeignTorrentFile(t *testing.T) {
 		t.Errorf("the torrent the user already had was overwritten: %q", got)
 	}
 }
+
+func TestCreateTorrentSkipsTorrentFilesInAnyCase(t *testing.T) {
+	src := filepath.Join(t.TempDir(), "src")
+	if err := os.Mkdir(src, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"a.bin", "b.torrent", "C.TORRENT"} {
+		if err := os.WriteFile(filepath.Join(src, name), []byte("data"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	created, err := CreateTorrent(t.Context(), src, filepath.Join(t.TempDir(), "out.torrent"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(created.TorrentPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(data, []byte("a.bin")) || bytes.Contains(data, []byte("b.torrent")) || bytes.Contains(data, []byte("C.TORRENT")) {
+		t.Errorf("wrong files in the torrent: %q", data)
+	}
+}

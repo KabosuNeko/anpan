@@ -65,7 +65,7 @@
 "local.torrent"
    {"Name":"local","Target":"DIR/local.torrent","Type":"torrent"}
 "UPPER.TORRENT"
-   {"Name":"UPPER.TORRENT","Target":"DIR/UPPER.TORRENT","Type":"torrent"}
+   {"Name":"UPPER","Target":"DIR/UPPER.TORRENT","Type":"torrent"}
 "."
    {"Filename":".","Name":".","Target":".","Type":"seed"}
 "magnet:?xt=urn:btih:abababababababababababababababababababab&dn=A+B"
@@ -89,8 +89,7 @@
 "https://x.test/a.torrent?k=1&x=.torrent"
    {"Name":"a","Target":"https://x.test/a.torrent?k=1\u0026x=.torrent","Type":"torrent"}
 "https://x.test/A.TORRENT"
-   HEAD https://x.test/A.TORRENT as "anpan" within 1.5s
-   {"CleanURL":"https://x.test/A.TORRENT","Type":"video"}
+   {"Name":"A","Target":"https://x.test/A.TORRENT","Type":"torrent"}
 "https://x.test/a.zip"
    {"Filename":"a.zip","Type":"direct","URL":"https://x.test/a.zip"}
 "https://x.test/A.ISO?k=1"

@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -160,5 +162,41 @@ func TestMediafireErrorIsShown(t *testing.T) {
 	res, err := InspectTarget(t.Context(), "https://www.mediafire.com/file/abc123/a.zip/file")
 	if err == nil || !strings.Contains(err.Error(), "no download link") {
 		t.Errorf("got %+v, %v; want the reason instead of a yt-dlp attempt", res, err)
+	}
+}
+
+func TestTorrentExtensionInAnyCase(t *testing.T) {
+	t.Chdir(t.TempDir())
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"lower.torrent", "UPPER.TORRENT", "Mixed.Torrent"} {
+		if err := os.WriteFile(name, nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for input, want := range map[string]TargetInspection{
+		"lower.torrent":                    {Target: filepath.Join(cwd, "lower.torrent"), Name: "lower"},
+		"UPPER.TORRENT":                    {Target: filepath.Join(cwd, "UPPER.TORRENT"), Name: "UPPER"},
+		"Mixed.Torrent":                    {Target: filepath.Join(cwd, "Mixed.Torrent"), Name: "Mixed"},
+		"https://x.test/Dir/a.torrent":     {Target: "https://x.test/Dir/a.torrent", Name: "a"},
+		"https://x.test/Dir/A.TORRENT":     {Target: "https://x.test/Dir/A.TORRENT", Name: "A"},
+		"https://x.test/A.Torrent?Key=Ab":  {Target: "https://x.test/A.Torrent?Key=Ab", Name: "A"},
+		"https://x.test/A.TORRENT?k=v.zip": {Target: "https://x.test/A.TORRENT?k=v.zip", Name: "A"},
+	} {
+		// No server may be asked about these.
+		got, err := inspectText(input)
+		if err != nil || got == nil || got.Type != TargetTorrent || got.Target != want.Target || got.Name != want.Name {
+			t.Errorf("%s: got %+v, %v; want torrent %+v", input, got, err, want)
+		}
+		if !IsLikelyTarget(input) {
+			t.Errorf("%s: not a likely target", input)
+		}
+	}
+	for _, input := range []string{"https://x.test/a.torrents", "https://x.test/TORRENT", "torrent"} {
+		if got, err := inspectText(input); got != nil || err != nil {
+			t.Errorf("%s: got %+v, %v; want nothing", input, got, err)
+		}
 	}
 }
