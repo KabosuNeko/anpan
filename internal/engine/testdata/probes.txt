@@ -232,7 +232,7 @@ HEAD https://drive.usercontent.google.com/download?id=ab&export=download&confirm
 result: {"URL":"https://drive.usercontent.google.com/download?id=ab\u0026export=download\u0026confirm=t","Filename":"gdrive_ab"}
 == google drive, answer 404
 HEAD https://drive.usercontent.google.com/download?id=ab&export=download&confirm=t within 8s
-result: {"URL":"https://drive.usercontent.google.com/download?id=ab\u0026export=download\u0026confirm=t","Filename":"gdrive_ab"}
+error: google drive did not serve the file (private, removed or over its quota)
 == google drive, answer oops
 HEAD https://drive.usercontent.google.com/download?id=ab&export=download&confirm=t within 8s
 result: {"URL":"https://drive.usercontent.google.com/download?id=ab\u0026export=download\u0026confirm=t","Filename":"gdrive_ab"}

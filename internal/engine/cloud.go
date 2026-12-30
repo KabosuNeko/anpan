@@ -125,7 +125,9 @@ func probeGoogleDrive(ctx context.Context, id string) (*CloudDirectFile, error) 
 	}
 	defer resp.Body.Close()
 	disposition := resp.Header.Get("Content-Disposition")
-	if strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") && disposition == "" {
+	isPage := strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") && disposition == ""
+	// Other error codes may be about HEAD only; the download can still work.
+	if isPage || resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone {
 		return nil, fmt.Errorf("google drive did not serve the file (private, removed or over its quota)")
 	}
 	if _, params, err := mime.ParseMediaType(disposition); err == nil {

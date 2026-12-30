@@ -85,6 +85,23 @@ func TestDrivePageIsNotAFile(t *testing.T) {
 	}
 }
 
+func TestDriveMissingFileIsAnError(t *testing.T) {
+	old := http.DefaultTransport
+	t.Cleanup(func() { http.DefaultTransport = old })
+	for status, isError := range map[int]bool{404: true, 410: true, 200: false, 403: false, 405: false, 429: false, 500: false} {
+		http.DefaultTransport = fakeSite(func(*http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: status, Header: http.Header{"Content-Type": {"application/json"}}, Body: http.NoBody}, nil
+		})
+		f, err := ProbeCloudHost(t.Context(), "https://drive.google.com/file/d/abc/view")
+		if isError && (err == nil || !strings.Contains(err.Error(), "google drive did not serve the file")) {
+			t.Errorf("HTTP %d: got %+v, %v; want an error", status, f, err)
+		}
+		if !isError && (err != nil || f.Filename != "gdrive_abc") {
+			t.Errorf("HTTP %d: got %+v, %v; want the file", status, f, err)
+		}
+	}
+}
+
 func TestPixivPageListFailureIsReported(t *testing.T) {
 	fakeWeb(t, "application/json", func(url string) string {
 		if strings.HasSuffix(url, "/pages") {
