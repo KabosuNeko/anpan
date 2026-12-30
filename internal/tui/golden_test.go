@@ -573,14 +573,14 @@ func TestSettingsGolden(t *testing.T) {
 			for _, start := range []string{"null", `"odd"`, "5"} {
 				for _, dir := range []int{1, -1} {
 					cfg := load(start)
-					fmt.Fprintf(&out, "  from %s, step %+d: %s", start, dir, FormatSettingVal(item.Key, cfg))
+					fmt.Fprintf(&out, "  from %s, step %+d: %s", start, dir, item.Value(cfg))
 					for range 7 {
 						before := fmt.Sprintf("%+v", cfg)
-						CycleConfig(&cfg, item.Key, dir)
+						item.Cycle(&cfg, dir)
 						if changed := diffFields(before, fmt.Sprintf("%+v", cfg)); len(changed) != 1 {
 							t.Errorf("%s changed %v", item.Key, changed)
 						}
-						fmt.Fprintf(&out, " > %s", FormatSettingVal(item.Key, cfg))
+						fmt.Fprintf(&out, " > %s", item.Value(cfg))
 						if item.Key == "colorTheme" {
 							fmt.Fprintf(&out, " (%v)", colorBreadCrust)
 						}
