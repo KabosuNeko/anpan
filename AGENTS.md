@@ -6,6 +6,7 @@ Pure Go terminal downloader: Bubble Tea TUI, torrent search and seeding, media e
 
 - Build: `go build ./...` (binary: `go build -o anpan .`)
 - Test: `go test -count=1 ./...` (includes live network tests; `-short` skips them, as CI does)
+- Golden files (`testdata/*.txt` in core, engine and tui) hold recorded behaviour. After an intended change: `go test ./internal/<package> -run Golden -update`, then read the diff
 - Format: `gofmt -w .`, then `gofmt -l .` must be empty
 - Vet/lint: `go vet ./...` and `go run honnef.co/go/tools/cmd/staticcheck@latest ./...`
 
@@ -15,7 +16,7 @@ Pure Go terminal downloader: Bubble Tea TUI, torrent search and seeding, media e
 - `internal/core/` — target router: classifies input into torrent, search, seed, video, archive, or direct
 - `internal/engine/` — extractors and download backends (yt-dlp, aria2c, site scrapers, torrent create/search)
 - `internal/system/` — config JSON, history, update check, notifications, clipboard
-- `internal/tui/` — Bubble Tea model, views, settings
+- `internal/tui/` — Bubble Tea model (`app.go` only dispatches), one file per screen
 - `internal/units/` — byte/duration/path formatting
 
 ## Constraints
