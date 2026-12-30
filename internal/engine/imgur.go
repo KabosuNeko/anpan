@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"net/http"
@@ -24,30 +25,16 @@ func isImgurAlbumURL(rawURL string) bool {
 	return strings.Contains(lower, "/a/") || strings.Contains(lower, "/gallery/") || strings.Contains(lower, "/t/")
 }
 
-func newImgurRequest(ctx context.Context, apiURL string) (*http.Request, error) {
-	req, err := http.NewRequestWithContext(ctx, "GET", apiURL, nil)
-	if err != nil {
-		return nil, err
+var imgurHeader = http.Header{"Authorization": {"Client-ID 546c25a59c58ad7"}, "User-Agent": {UserAgent}}
+
+func imgurExt(link string) string {
+	if u, err := url.Parse(link); err == nil {
+		return cmp.Or(filepath.Ext(u.Path), ".jpg")
 	}
-	req.Header.Set("Authorization", "Client-ID 546c25a59c58ad7")
-	req.Header.Set("User-Agent", UserAgent)
-	return req, nil
+	return ".jpg"
 }
 
-func probeImgurImage(ctx context.Context, client *http.Client, id, rawURL string) (*ArchivePost, error) {
-	req, err := newImgurRequest(ctx, fmt.Sprintf("https://api.imgur.com/3/image/%s", id))
-	if err != nil {
-		return nil, err
-	}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("imgur api error: HTTP %d", resp.StatusCode)
-	}
-
+func probeImgurImage(ctx context.Context, id, rawURL string) (*ArchivePost, error) {
 	var res struct {
 		Success bool `json:"success"`
 		Data    struct {
@@ -55,33 +42,17 @@ func probeImgurImage(ctx context.Context, client *http.Client, id, rawURL string
 			Title string `json:"title"`
 		} `json:"data"`
 	}
-	if err := decodeJSON(resp.Body, &res); err != nil {
+	if err := getJSON(ctx, "https://api.imgur.com/3/image/"+id, imgurHeader, "imgur api error", &res); err != nil {
 		return nil, err
 	}
 	if !res.Success || res.Data.Link == "" {
 		return nil, fmt.Errorf("no image found for imgur post")
 	}
-
-	ext := ".jpg"
-	if u, err := url.Parse(res.Data.Link); err == nil {
-		if e := filepath.Ext(u.Path); e != "" {
-			ext = e
-		}
-	}
 	title := SanitizeFilename(res.Data.Title)
-	if title == "" {
-		title = fmt.Sprintf("imgur_%s", id)
-	}
-	name := SanitizeFilename(res.Data.Title)
-	if name == "" {
-		name = id
-	}
-	fn := name + ext
-
 	return &ArchivePost{
-		Title:      title,
+		Title:      cmp.Or(title, "imgur_"+id),
 		Service:    "imgur",
-		Files:      []ArchiveFile{{Name: fn, URL: res.Data.Link}},
+		Files:      []ArchiveFile{{Name: cmp.Or(title, id) + imgurExt(res.Data.Link), URL: res.Data.Link}},
 		WebpageURL: rawURL,
 	}, nil
 }
@@ -89,33 +60,14 @@ func probeImgurImage(ctx context.Context, client *http.Client, id, rawURL string
 func ProbeImgurAlbum(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	trimmed := strings.TrimSpace(rawURL)
 	m := imgurRegex.FindStringSubmatch(trimmed)
-	if len(m) < 2 {
+	if m == nil {
 		return nil, fmt.Errorf("invalid imgur url")
 	}
-	albumID := m[1]
-
-	reqCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	id := m[1]
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-
-	client := &http.Client{Timeout: 10 * time.Second}
 	if !isImgurAlbumURL(trimmed) {
-		return probeImgurImage(reqCtx, client, albumID, rawURL)
-	}
-	apiURL := fmt.Sprintf("https://api.imgur.com/3/album/%s", albumID)
-
-	req, err := newImgurRequest(reqCtx, apiURL)
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("imgur api error: HTTP %d", resp.StatusCode)
+		return probeImgurImage(ctx, id, rawURL)
 	}
 
 	var res struct {
@@ -129,45 +81,21 @@ func ProbeImgurAlbum(ctx context.Context, rawURL string) (*ArchivePost, error) {
 			} `json:"images"`
 		} `json:"data"`
 	}
-
-	if err := decodeJSON(resp.Body, &res); err != nil {
+	if err := getJSON(ctx, "https://api.imgur.com/3/album/"+id, imgurHeader, "imgur api error", &res); err != nil {
 		return nil, err
 	}
-
 	if !res.Success || len(res.Data.Images) == 0 {
 		return nil, fmt.Errorf("no images found in imgur album")
 	}
-
-	title := SanitizeFilename(res.Data.Title)
-	if title == "" {
-		title = fmt.Sprintf("imgur_%s", albumID)
-	}
-
 	var files []ArchiveFile
 	for i, img := range res.Data.Images {
-		link := img.Link
-		ext := ".jpg"
-		if u, err := url.Parse(link); err == nil {
-			if e := filepath.Ext(u.Path); e != "" {
-				ext = e
-			}
-		}
-
-		fn := fmt.Sprintf("%02d_%s%s", i+1, img.ID, ext)
-		if img.Title != "" {
-			if clean := SanitizeFilename(img.Title); clean != "" {
-				fn = fmt.Sprintf("%02d_%s%s", i+1, clean, ext)
-			}
-		}
-
 		files = append(files, ArchiveFile{
-			Name: fn,
-			URL:  link,
+			Name: fmt.Sprintf("%02d_%s%s", i+1, cmp.Or(SanitizeFilename(img.Title), img.ID), imgurExt(img.Link)),
+			URL:  img.Link,
 		})
 	}
-
 	return &ArchivePost{
-		Title:      title,
+		Title:      cmp.Or(SanitizeFilename(res.Data.Title), "imgur_"+id),
 		Service:    "imgur",
 		Files:      files,
 		WebpageURL: rawURL,

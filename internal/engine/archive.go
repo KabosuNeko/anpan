@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"net/http"
@@ -112,40 +113,22 @@ func ProbeArchivePost(ctx context.Context, rawURL string) (*ArchivePost, error) 
 		return nil, fmt.Errorf("not a valid archive post url")
 	}
 
-	isPawchive := strings.HasPrefix(parsed.Domain, "pawchive")
 	isCoomer := strings.HasPrefix(parsed.Domain, "coomer")
-
-	apiHost := "https://kemono.cr"
-	if isPawchive {
-		apiHost = "https://pawchive.pw"
-	} else if isCoomer {
+	apiHost, accept := "https://kemono.cr", "text/css"
+	if isCoomer {
 		apiHost = "https://coomer.st"
+	} else if strings.HasPrefix(parsed.Domain, "pawchive") {
+		apiHost, accept = "https://pawchive.pw", "application/json"
 	}
 
-	endpoint := fmt.Sprintf("%s/api/v1/%s/user/%s/post/%s", apiHost, parsed.Service, parsed.User, parsed.ID)
-
-	reqCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-
-	req, err := http.NewRequestWithContext(reqCtx, "GET", endpoint, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Set("User-Agent", browserUserAgent)
-	if isPawchive {
-		req.Header.Set("Accept", "application/json")
-	} else {
-		req.Header.Set("Accept", "text/css")
-	}
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Do(req)
+	endpoint := fmt.Sprintf("%s/api/v1/%s/user/%s/post/%s", apiHost, parsed.Service, parsed.User, parsed.ID)
+	resp, err := get(ctx, endpoint, http.Header{"User-Agent": {browserUserAgent}, "Accept": {accept}})
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
-
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("archive api returned %s", resp.Status)
 	}
@@ -174,54 +157,33 @@ func ProbeArchivePost(ctx context.Context, rawURL string) (*ArchivePost, error) 
 		}
 		seenPaths[filePath] = true
 
-		fileName, _ := m["name"].(string)
-		if fileName == "" {
-			fileName = path.Base(filePath)
-			if fileName == "" || fileName == "." || fileName == "/" {
-				fileName = "file"
-			}
+		name, _ := m["name"].(string)
+		if name == "" && strings.Trim(filePath, "/") != "" {
+			name = path.Base(filePath)
 		}
-		cleanName := SanitizeFilename(fileName)
-		if cleanName == "" {
-			cleanName = "file"
-		}
-		encodedName := url.QueryEscape(cleanName)
-
-		var mirrors []string
+		name = cmp.Or(SanitizeFilename(name), "file")
+		hosts := []string{"https://file.pawchive.pw", "https://kemono.cr"}
 		if isCoomer {
-			mirrors = append(mirrors, fmt.Sprintf("https://coomer.st/data%s?f=%s", filePath, encodedName))
-		} else {
-			mirrors = append(mirrors, fmt.Sprintf("https://file.pawchive.pw/data%s?f=%s", filePath, encodedName))
-			mirrors = append(mirrors, fmt.Sprintf("https://kemono.cr/data%s?f=%s", filePath, encodedName))
+			hosts = []string{"https://coomer.st"}
 		}
-
-		files = append(files, ArchiveFile{
-			Name:    cleanName,
-			URL:     mirrors[0],
-			Mirrors: mirrors,
-		})
+		var mirrors []string
+		for _, host := range hosts {
+			mirrors = append(mirrors, fmt.Sprintf("%s/data%s?f=%s", host, filePath, url.QueryEscape(name)))
+		}
+		files = append(files, ArchiveFile{Name: name, URL: mirrors[0], Mirrors: mirrors})
 	}
 
-	if postFile, ok := postObj["file"]; ok {
-		addFile(postFile)
-	}
+	addFile(postObj["file"])
 	if attachments, ok := postObj["attachments"].([]any); ok {
 		for _, att := range attachments {
 			addFile(att)
 		}
 	}
 
-	rawTitle, _ := postObj["title"].(string)
-	if strings.TrimSpace(rawTitle) == "" {
-		rawTitle = fmt.Sprintf("%s post by %s", parsed.Service, parsed.User)
-	}
-	cleanTitle := SanitizeFilename(strings.TrimSpace(rawTitle))
-	if cleanTitle == "" {
-		cleanTitle = "Archive Post"
-	}
-
+	title, _ := postObj["title"].(string)
+	title = cmp.Or(strings.TrimSpace(title), fmt.Sprintf("%s post by %s", parsed.Service, parsed.User))
 	return &ArchivePost{
-		Title:      cleanTitle,
+		Title:      cmp.Or(SanitizeFilename(title), "Archive Post"),
 		Service:    parsed.Service,
 		Files:      files,
 		WebpageURL: rawURL,

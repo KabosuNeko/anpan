@@ -1,9 +1,9 @@
 package engine
 
 import (
+	"cmp"
 	"context"
 	"fmt"
-	"net/http"
 	"net/url"
 	"path"
 	"regexp"
@@ -11,68 +11,49 @@ import (
 	"time"
 )
 
-var (
-	yandereRegex   = regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?yande\.re/post/show/(\d+)`)
-	konachanRegex  = regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?konachan\.(?:com|net)/post/show/(\d+)`)
-	safebooruRegex = regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?safebooru\.org/(?:index\.php\?page=post&s=view&id=|posts/)(\d+)`)
-	gelbooruRegex  = regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?gelbooru\.com/(?:index\.php\?page=post&s=view&id=|posts/)(\d+)`)
-)
+// booruSites maps the page of a post to the API that names its image; %s is the ID.
+var booruSites = []struct {
+	service string
+	page    *regexp.Regexp
+	api     string
+}{
+	{"yandere", regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?yande\.re/post/show/(\d+)`), "https://yande.re/post.json?tags=id:%s"},
+	// konachan.net has the same posts and API as konachan.com, which blocks API clients.
+	{"konachan", regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?konachan\.(?:com|net)/post/show/(\d+)`), "https://konachan.net/post.json?tags=id:%s"},
+	{"safebooru", regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?safebooru\.org/(?:index\.php\?page=post&s=view&id=|posts/)(\d+)`), "https://safebooru.org/index.php?page=dapi&s=post&q=index&json=1&id=%s"},
+	{"gelbooru", regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?gelbooru\.com/(?:index\.php\?page=post&s=view&id=|posts/)(\d+)`), "https://gelbooru.com/index.php?page=dapi&s=post&q=index&json=1&id=%s"},
+}
 
 func IsBooruURL(rawURL string) bool {
-	t := strings.TrimSpace(rawURL)
-	return yandereRegex.MatchString(t) ||
-		konachanRegex.MatchString(t) ||
-		safebooruRegex.MatchString(t) ||
-		gelbooruRegex.MatchString(t)
+	for _, site := range booruSites {
+		if site.page.MatchString(strings.TrimSpace(rawURL)) {
+			return true
+		}
+	}
+	return false
 }
 
 func ProbeBooruPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	trimmed := strings.TrimSpace(rawURL)
-	reqCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-
-	client := &http.Client{Timeout: 10 * time.Second}
-
-	var apiURL string
-	var service string
-	var postID string
-
-	if m := yandereRegex.FindStringSubmatch(trimmed); len(m) > 1 {
-		service = "yandere"
-		postID = m[1]
-		apiURL = fmt.Sprintf("https://yande.re/post.json?tags=id:%s", postID)
-	} else if m := konachanRegex.FindStringSubmatch(trimmed); len(m) > 1 {
-		service = "konachan"
-		postID = m[1]
-		// Same posts and API as konachan.com, which blocks API clients.
-		apiURL = fmt.Sprintf("https://konachan.net/post.json?tags=id:%s", postID)
-	} else if m := safebooruRegex.FindStringSubmatch(trimmed); len(m) > 1 {
-		service = "safebooru"
-		postID = m[1]
-		apiURL = fmt.Sprintf("https://safebooru.org/index.php?page=dapi&s=post&q=index&json=1&id=%s", postID)
-	} else if m := gelbooruRegex.FindStringSubmatch(trimmed); len(m) > 1 {
-		service = "gelbooru"
-		postID = m[1]
-		apiURL = fmt.Sprintf("https://gelbooru.com/index.php?page=dapi&s=post&q=index&json=1&id=%s", postID)
-	} else {
+	var service, postID, apiURL string
+	for _, site := range booruSites {
+		if m := site.page.FindStringSubmatch(trimmed); m != nil {
+			service, postID = site.service, m[1]
+			apiURL = fmt.Sprintf(site.api, postID)
+			break
+		}
+	}
+	if service == "" {
 		return nil, fmt.Errorf("unsupported booru url")
 	}
 
-	req, err := http.NewRequestWithContext(reqCtx, "GET", apiURL, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("User-Agent", UserAgent)
-
-	resp, err := client.Do(req)
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	resp, err := getOK(ctx, apiURL, agentHeader, service+" api error")
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("%s api error: HTTP %d", service, resp.StatusCode)
-	}
 
 	var fileURL string
 	var author string
@@ -112,30 +93,16 @@ func ProbeBooruPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 		fileURL = fmt.Sprintf("https://%s%s", u.Host, fileURL)
 	}
 
-	ext := path.Ext(fileURL)
-	if ext == "" {
-		ext = ".jpg"
-	}
-	if idx := strings.Index(ext, "?"); idx != -1 {
-		ext = ext[:idx]
-	}
-
-	cleanTitle := fmt.Sprintf("%s_%s", service, postID)
+	ext, _, _ := strings.Cut(cmp.Or(path.Ext(fileURL), ".jpg"), "?")
+	name := service + "_" + postID
+	title := name
 	if author != "" {
-		cleanTitle = fmt.Sprintf("[%s] %s_%s", SanitizeFilename(author), service, postID)
+		title = fmt.Sprintf("[%s] %s", SanitizeFilename(author), name)
 	}
-
-	fileName := fmt.Sprintf("%s_%s%s", service, postID, ext)
-
 	return &ArchivePost{
-		Title:   cleanTitle,
-		Service: service,
-		Files: []ArchiveFile{
-			{
-				Name: fileName,
-				URL:  fileURL,
-			},
-		},
+		Title:      title,
+		Service:    service,
+		Files:      []ArchiveFile{{Name: name + ext, URL: fileURL}},
 		WebpageURL: rawURL,
 	}, nil
 }

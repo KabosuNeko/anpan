@@ -65,16 +65,6 @@ func fetchHTML(ctx context.Context, endpoint string, userAgent string) ([]byte, 
 	return io.ReadAll(io.LimitReader(resp.Body, maxPageSize))
 }
 
-// The limits are far above any real response, and keep a broken site from filling the memory.
-// A search reads many pages at once; the file list of a large archive.org item is one long JSON.
-const maxPageSize = 8 << 20
-
-var maxJSONSize int64 = 64 << 20
-
-func decodeJSON(body io.Reader, v any) error {
-	return json.NewDecoder(io.LimitReader(body, maxJSONSize)).Decode(v)
-}
-
 func parseFlexibleInt(val interface{}) int {
 	return int(parseFlexibleInt64(val))
 }

@@ -66,7 +66,7 @@ func TestProbesGolden(t *testing.T) {
 		answers [][]string
 	}{
 		{"kemono", post(ProbeArchivePost, "https://kemono.su/fanbox/user/1/post/2"), [][]string{
-			{`{"post":{"title":" A/B ","file":{"name":"a b.jpg","path":"/x/a.jpg"},"attachments":[{"name":"a","path":"/x/a.jpg"},{"path":"/y/c.zip"},{"name":"..","path":"/z"},7,{"name":"none"}]}}`},
+			{`{"post":{"title":" A/B ","file":{"name":"a b.jpg","path":"/x/a.jpg"},"attachments":[{"name":"a","path":"/x/a.jpg"},{"path":"/y/c.zip"},{"path":"/"},{"path":"."},{"name":"..","path":"/z"},7,{"name":"none"}]}}`},
 			{`{"title":"","file":{}}`},
 			{`{"title":"."}`},
 		}},
