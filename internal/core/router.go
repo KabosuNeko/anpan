@@ -134,226 +134,167 @@ func CleanLocalPath(raw string) string {
 	return s
 }
 
+// InspectTarget finds out what the user typed: a file, a search or a link. It asks a server only
+// when the text alone does not tell.
 func InspectTarget(ctx context.Context, rawInput string) (*TargetInspection, error) {
-	trimmed := strings.TrimSpace(rawInput)
+	input := strings.TrimSpace(rawInput)
+	if t, err := inspectText(input); t != nil || err != nil {
+		return t, err
+	}
+	parsed := ParseURLInput(input)
+	return inspectURL(ctx, StripYouTubeMix(parsed.CleanURL), parsed.TimeRange)
+}
 
-	// Bare InfoHash check (check raw trimmed input before path resolution)
-	if engine.IsInfoHash(trimmed) {
-		mag := engine.BuildMagnet(trimmed, "", nil)
-		name := trimmed
-		if len(name) > 10 {
-			name = name[:10]
+// cutCommand returns what follows the command word that input starts with, if any.
+func cutCommand(input string, commands ...string) (string, bool) {
+	for _, c := range commands {
+		if len(input) >= len(c) && strings.EqualFold(input[:len(c)], c) {
+			return input[len(c):], true
 		}
+	}
+	return "", false
+}
+
+// inspectText recognizes what needs no server: an info hash, a command, a local file, a magnet, a
+// .torrent and words to search for. It returns nil for any other input.
+func inspectText(input string) (*TargetInspection, error) {
+	if engine.IsInfoHash(input) {
 		return &TargetInspection{
 			Type:   TargetTorrent,
-			Target: mag,
-			Name:   "Torrent (" + name + ")",
+			Target: engine.BuildMagnet(input, "", nil),
+			Name:   "Torrent (" + input[:10] + ")",
 		}, nil
 	}
 
-	cleaned := CleanLocalPath(trimmed)
-
-	// Explicit seed prefix
-	if strings.HasPrefix(strings.ToLower(trimmed), "seed ") || strings.HasPrefix(strings.ToLower(trimmed), "/seed ") {
-		seedPath := trimmed[5:]
-		if strings.HasPrefix(strings.ToLower(trimmed), "/seed ") {
-			seedPath = trimmed[6:]
-		}
-		cleanSeed := CleanLocalPath(seedPath)
-		fi, err := os.Stat(cleanSeed)
+	if seedPath, ok := cutCommand(input, "seed ", "/seed "); ok {
+		seedPath = CleanLocalPath(seedPath)
+		fi, err := os.Stat(seedPath)
 		if err != nil {
 			return nil, fmt.Errorf("seed path not found: %w", err)
 		}
-		return &TargetInspection{
-			Type:     TargetSeed,
-			Target:   cleanSeed,
-			Name:     fi.Name(),
-			Filename: fi.Name(),
-		}, nil
+		return seedTarget(seedPath, fi), nil
 	}
 
-	// Search prefix: ?, /search, search, s
-	if strings.HasPrefix(trimmed, "?") || strings.HasPrefix(strings.ToLower(trimmed), "/search ") || strings.HasPrefix(strings.ToLower(trimmed), "search ") || strings.HasPrefix(strings.ToLower(trimmed), "s ") {
-		q := strings.TrimPrefix(trimmed, "?")
-		if strings.HasPrefix(strings.ToLower(q), "/search ") {
-			q = q[8:]
-		} else if strings.HasPrefix(strings.ToLower(q), "search ") {
-			q = q[7:]
-		} else if strings.HasPrefix(strings.ToLower(q), "s ") {
-			q = q[2:]
+	query, isSearch := strings.CutPrefix(input, "?")
+	if q, ok := cutCommand(query, "/search ", "search ", "s "); ok {
+		query, isSearch = q, true
+	}
+	if query = strings.TrimSpace(query); isSearch && query != "" {
+		return searchTarget(query), nil
+	}
+
+	localPath := CleanLocalPath(input)
+	if fi, err := os.Stat(localPath); err == nil {
+		if !strings.HasSuffix(strings.ToLower(localPath), ".torrent") {
+			return seedTarget(localPath, fi), nil
 		}
-		q = strings.TrimSpace(q)
-		if q != "" {
-			return &TargetInspection{
-				Type:        TargetSearch,
-				SearchQuery: q,
-				Name:        q,
-			}, nil
-		}
+		absPath, _ := filepath.Abs(localPath)
+		return &TargetInspection{Type: TargetTorrent, Target: absPath, Name: strings.TrimSuffix(fi.Name(), ".torrent")}, nil
 	}
 
-	// Local file or directory on disk (Seed candidate if not .torrent)
-	if fi, err := os.Stat(cleaned); err == nil {
-		if !strings.HasSuffix(strings.ToLower(cleaned), ".torrent") {
-			return &TargetInspection{
-				Type:     TargetSeed,
-				Target:   cleaned,
-				Name:     fi.Name(),
-				Filename: fi.Name(),
-			}, nil
-		}
-		// Local .torrent file
-		absPath, _ := filepath.Abs(cleaned)
-		name := strings.TrimSuffix(fi.Name(), ".torrent")
-		return &TargetInspection{
-			Type:   TargetTorrent,
-			Target: absPath,
-			Name:   name,
-		}, nil
+	if _, ok := cutCommand(input, "magnet:?"); ok {
+		return &TargetInspection{Type: TargetTorrent, Target: engine.EnrichMagnetWithTrackers(input), Name: ParseMagnetName(input)}, nil
 	}
-
-	// Magnet URI check
-	if strings.HasPrefix(strings.ToLower(trimmed), "magnet:?") {
-		enriched := engine.EnrichMagnetWithTrackers(trimmed)
-		return &TargetInspection{
-			Type:   TargetTorrent,
-			Target: enriched,
-			Name:   ParseMagnetName(trimmed),
-		}, nil
+	if strings.Contains(input, " ") && !strings.Contains(input, "://") {
+		return searchTarget(input), nil
 	}
-
-	// Multi-word input that is not a URL -> TargetSearch
-	if strings.Contains(trimmed, " ") && !strings.Contains(trimmed, "://") {
-		return &TargetInspection{
-			Type:        TargetSearch,
-			SearchQuery: trimmed,
-			Name:        trimmed,
-		}, nil
+	if strings.HasSuffix(input, ".torrent") || strings.Contains(input, ".torrent?") {
+		link, _, _ := strings.Cut(input, "?")
+		return &TargetInspection{Type: TargetTorrent, Target: input, Name: strings.TrimSuffix(path.Base(link), ".torrent")}, nil
 	}
+	return nil, nil
+}
 
-	if strings.HasSuffix(trimmed, ".torrent") || strings.Contains(trimmed, ".torrent?") {
-		parts := strings.Split(trimmed, "?")
-		name := strings.TrimSuffix(path.Base(parts[0]), ".torrent")
-		return &TargetInspection{
-			Type:   TargetTorrent,
-			Target: trimmed,
-			Name:   name,
-		}, nil
-	}
+func seedTarget(path string, fi os.FileInfo) *TargetInspection {
+	return &TargetInspection{Type: TargetSeed, Target: path, Name: fi.Name(), Filename: fi.Name()}
+}
 
-	parsedInput := ParseURLInput(trimmed)
-	cleanURL := StripYouTubeMix(parsedInput.CleanURL)
+func searchTarget(query string) *TargetInspection {
+	return &TargetInspection{Type: TargetSearch, SearchQuery: query, Name: query}
+}
 
+func inspectURL(ctx context.Context, cleanURL, timeRange string) (*TargetInspection, error) {
 	for _, ap := range archiveProbes {
 		if !ap.match(cleanURL) {
 			continue
 		}
-		archive, err := ap.probe(ctx, cleanURL)
+		post, err := ap.probe(ctx, cleanURL)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", ap.loadErr, err)
 		}
-		if archive != nil && len(archive.Files) > 0 {
-			return &TargetInspection{
-				Type:        TargetArchive,
-				ArchivePost: archive,
-			}, nil
+		if post == nil || len(post.Files) == 0 {
+			return nil, errors.New(ap.empty)
 		}
-		return nil, errors.New(ap.empty)
+		return &TargetInspection{Type: TargetArchive, ArchivePost: post}, nil
 	}
 
-	if engine.IsCloudHostURL(cleanURL) {
-		cloudFile, err := engine.ProbeCloudHost(ctx, cleanURL)
-		if err == nil && cloudFile != nil {
-			return &TargetInspection{
-				Type:     TargetDirect,
-				URL:      cloudFile.URL,
-				Filename: cloudFile.Filename,
-			}, nil
+	isCloud := engine.IsCloudHostURL(cleanURL)
+	if isCloud {
+		file, err := engine.ProbeCloudHost(ctx, cleanURL)
+		if err == nil {
+			return &TargetInspection{Type: TargetDirect, URL: file.URL, Filename: file.Filename}, nil
 		}
 		if errors.Is(err, engine.ErrMediafire) {
 			return nil, err
 		}
 	}
 
+	video := &TargetInspection{Type: TargetVideo, CleanURL: cleanURL, TimeRange: timeRange}
 	u, err := url.Parse(cleanURL)
-	if err != nil || parsedInput.TimeRange != "" || u.Hostname() == "" {
-		return &TargetInspection{
-			Type:      TargetVideo,
-			CleanURL:  cleanURL,
-			TimeRange: parsedInput.TimeRange,
-		}, nil
+	if err != nil || timeRange != "" || u.Hostname() == "" {
+		return video, nil
 	}
-
 	ext := strings.ToLower(strings.TrimPrefix(path.Ext(u.Path), "."))
 	// Cloud hosts show a page at such links, so those only count when probed above.
-	if directExtensions[ext] && !engine.IsCloudHostURL(cleanURL) {
-		return &TargetInspection{
-			Type:     TargetDirect,
-			URL:      cleanURL,
-			Filename: extractFilenameFromURL(cleanURL),
-		}, nil
+	if directExtensions[ext] && !isCloud {
+		return &TargetInspection{Type: TargetDirect, URL: cleanURL, Filename: extractFilenameFromURL(cleanURL)}, nil
 	}
-
 	isImage := imageExtensions[ext]
 	if IsKnownSite(cleanURL) && !isImage {
-		return &TargetInspection{Type: TargetVideo, CleanURL: cleanURL}, nil
+		return video, nil
 	}
+	if filename := askForFile(ctx, cleanURL, isImage); filename != "" {
+		return &TargetInspection{Type: TargetDirect, URL: cleanURL, Filename: filename}, nil
+	}
+	return video, nil
+}
 
+// askForFile asks the server whether cleanURL is a file and returns its name, or "" for a page.
+func askForFile(ctx context.Context, cleanURL string, isImage bool) string {
 	timeout := 1500 * time.Millisecond
 	if isImage { // yt-dlp is no help with images, so wait for slow hosts
 		timeout = 6 * time.Second
 	}
-	headCtx, cancel := context.WithTimeout(ctx, timeout)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-
-	req, err := http.NewRequestWithContext(headCtx, "HEAD", cleanURL, nil)
-	if err == nil {
-		req.Header.Set("User-Agent", engine.UserAgent) // image hosts refuse the Go default
-		resp, err := http.DefaultClient.Do(req)
-		if err == nil {
-			defer resp.Body.Close()
-			if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-				disposition := resp.Header.Get("Content-Disposition")
-				contentType := strings.ToLower(resp.Header.Get("Content-Type"))
-				lengthHeader := resp.Header.Get("Content-Length")
-				var size *int64
-				if lengthHeader != "" {
-					if s, err := strconv.ParseInt(lengthHeader, 10, 64); err == nil {
-						size = &s
-					}
-				}
-
-				dispositionFilename := ""
-				if disposition != "" {
-					if _, params, err := mime.ParseMediaType(disposition); err == nil {
-						dispositionFilename = engine.SanitizeFilename(params["filename"])
-					}
-				}
-
-				isAttachment := strings.Contains(disposition, "attachment")
-				isBinary := strings.Contains(contentType, "application/octet-stream") ||
-					strings.Contains(contentType, "application/x-") ||
-					strings.Contains(contentType, "application/zip") ||
-					(!strings.Contains(contentType, "text/html") && !strings.Contains(contentType, "application/xhtml+xml"))
-
-				if (isAttachment || isBinary) && (dispositionFilename != "" || (isImage && strings.HasPrefix(contentType, "image/")) || (size != nil && *size > 1_000_000)) {
-					filename := dispositionFilename
-					if filename == "" {
-						filename = extractFilenameFromURL(resp.Request.URL.String()) // the end of any redirects
-					}
-					return &TargetInspection{
-						Type:     TargetDirect,
-						URL:      cleanURL,
-						Filename: filename,
-					}, nil
-				}
-			}
-		}
+	req, err := http.NewRequestWithContext(ctx, "HEAD", cleanURL, nil)
+	if err != nil {
+		return ""
+	}
+	req.Header.Set("User-Agent", engine.UserAgent) // image hosts refuse the Go default
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return ""
 	}
 
-	return &TargetInspection{
-		Type:      TargetVideo,
-		CleanURL:  cleanURL,
-		TimeRange: parsedInput.TimeRange,
-	}, nil
+	disposition := resp.Header.Get("Content-Disposition")
+	contentType := strings.ToLower(resp.Header.Get("Content-Type"))
+	isPage := strings.Contains(contentType, "text/html") || strings.Contains(contentType, "application/xhtml+xml")
+	if isPage && !strings.Contains(disposition, "attachment") {
+		return ""
+	}
+	if _, params, err := mime.ParseMediaType(disposition); err == nil {
+		if name := engine.SanitizeFilename(params["filename"]); name != "" {
+			return name
+		}
+	}
+	size, _ := strconv.ParseInt(resp.Header.Get("Content-Length"), 10, 64)
+	if size > 1_000_000 || (isImage && strings.HasPrefix(contentType, "image/")) {
+		return extractFilenameFromURL(resp.Request.URL.String()) // the end of any redirects
+	}
+	return ""
 }
