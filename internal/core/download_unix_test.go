@@ -16,10 +16,6 @@ import (
 	"github.com/KabosuNeko/anpan/internal/system"
 )
 
-type fakeSite func(*http.Request) (*http.Response, error)
-
-func (f fakeSite) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
-
 // fakePrograms puts an aria2c, a yt-dlp and an ffmpeg in a new home, which is the whole PATH too.
 // The first two write their arguments to home/calls; aria2c adds the list of files it was given.
 func fakePrograms(t *testing.T) (home string) {
@@ -62,7 +58,7 @@ var tempName = regexp.MustCompile(`(anpan-[a-z]+-)\d+`)
 func TestDownload(t *testing.T) {
 	old := http.DefaultTransport
 	t.Cleanup(func() { http.DefaultTransport = old })
-	http.DefaultTransport = fakeSite(func(r *http.Request) (*http.Response, error) {
+	http.DefaultTransport = fakeServer(func(r *http.Request) (*http.Response, error) {
 		page := ""
 		if strings.Contains(r.URL.Path, "/p/photo") {
 			page = `"init",[],[{"contextJSON":"{\"gql_data\":{\"shortcode_media\":{\"display_url\":\"https://ig/1.jpg\"}}}"}]],`

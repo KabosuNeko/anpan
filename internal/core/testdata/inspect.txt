@@ -1,0 +1,206 @@
+"abababababababababababababababababababab"
+   {"Name":"Torrent (ababababab)","Target":"magnet:?xt=urn:btih:abababababababababababababababababababab\u0026tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.demonii.com%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce\u0026tr=udp%3A%2F%2Fexplodie.org%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.openbittorrent.com%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.dler.org%3A6969%2Fannounce\u0026tr=http%3A%2F%2Ftracker.openbittorrent.com%3A80%2Fannounce","Type":"torrent"}
+" ABABABABABABABABABABABABABABABABABABABAB "
+   {"Name":"Torrent (ABABABABAB)","Target":"magnet:?xt=urn:btih:abababababababababababababababababababab\u0026tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.demonii.com%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce\u0026tr=udp%3A%2F%2Fexplodie.org%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.openbittorrent.com%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.dler.org%3A6969%2Fannounce\u0026tr=http%3A%2F%2Ftracker.openbittorrent.com%3A80%2Fannounce","Type":"torrent"}
+"abababababababababababababababababababab0"
+   {"CleanURL":"abababababababababababababababababababab0","Type":"video"}
+"A2A2A2A2A2A2A2A2A2A2A2A2A2A2A2A2"
+   {"Name":"Torrent (A2A2A2A2A2)","Target":"magnet:?xt=urn:btih:0681a0681a0681a0681a0681a0681a0681a0681a\u0026tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.demonii.com%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce\u0026tr=udp%3A%2F%2Fexplodie.org%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.openbittorrent.com%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.dler.org%3A6969%2Fannounce\u0026tr=http%3A%2F%2Ftracker.openbittorrent.com%3A80%2Fannounce","Type":"torrent"}
+"seed movie.mkv"
+   {"Filename":"movie.mkv","Name":"movie.mkv","Target":"movie.mkv","Type":"seed"}
+"SEED  'My Film.mkv' "
+   {"Filename":"My Film.mkv","Name":"My Film.mkv","Target":"My Film.mkv","Type":"seed"}
+"/seed movie.mkv"
+   {"Filename":"movie.mkv","Name":"movie.mkv","Target":"movie.mkv","Type":"seed"}
+"/Seed gone.mkv"
+   error: seed path not found: stat gone.mkv: no such file or directory
+"seed gone.mkv"
+   error: seed path not found: stat gone.mkv: no such file or directory
+"seed "
+   {"CleanURL":"seed","Type":"video"}
+"seed"
+   {"CleanURL":"seed","Type":"video"}
+"? linux"
+   {"Name":"linux","SearchQuery":"linux","Type":"search"}
+"?linux iso"
+   {"Name":"linux iso","SearchQuery":"linux iso","Type":"search"}
+"?"
+   {"CleanURL":"?","Type":"video"}
+"? "
+   {"CleanURL":"?","Type":"video"}
+"/search linux"
+   {"Name":"linux","SearchQuery":"linux","Type":"search"}
+"/SEARCH Linux ISO"
+   {"Name":"Linux ISO","SearchQuery":"Linux ISO","Type":"search"}
+"search linux"
+   {"Name":"linux","SearchQuery":"linux","Type":"search"}
+"s linux"
+   {"Name":"linux","SearchQuery":"linux","Type":"search"}
+"S  linux"
+   {"Name":"linux","SearchQuery":"linux","Type":"search"}
+"? search linux"
+   {"Name":"search linux","SearchQuery":"search linux","Type":"search"}
+"?search linux"
+   {"Name":"linux","SearchQuery":"linux","Type":"search"}
+"?s x"
+   {"Name":"x","SearchQuery":"x","Type":"search"}
+"search me"
+   {"Name":"me","SearchQuery":"me","Type":"search"}
+"s x"
+   {"Name":"x","SearchQuery":"x","Type":"search"}
+"/search "
+   {"CleanURL":"/search","Type":"video"}
+"search"
+   {"CleanURL":"search","Type":"video"}
+"movie.mkv"
+   {"Filename":"movie.mkv","Name":"movie.mkv","Target":"movie.mkv","Type":"seed"}
+"'movie.mkv'"
+   {"Filename":"movie.mkv","Name":"movie.mkv","Target":"movie.mkv","Type":"seed"}
+"My\\ Film.mkv"
+   {"Filename":"My Film.mkv","Name":"My Film.mkv","Target":"My Film.mkv","Type":"seed"}
+"\"My Film.mkv\""
+   {"Filename":"My Film.mkv","Name":"My Film.mkv","Target":"My Film.mkv","Type":"seed"}
+"file://DIR/movie.mkv"
+   {"Filename":"movie.mkv","Name":"movie.mkv","Target":"DIR/movie.mkv","Type":"seed"}
+"local.torrent"
+   {"Name":"local","Target":"DIR/local.torrent","Type":"torrent"}
+"UPPER.TORRENT"
+   {"Name":"UPPER.TORRENT","Target":"DIR/UPPER.TORRENT","Type":"torrent"}
+"."
+   {"Filename":".","Name":".","Target":".","Type":"seed"}
+"magnet:?xt=urn:btih:abababababababababababababababababababab&dn=A+B"
+   {"Name":"A B","Target":"magnet:?dn=A+B\u0026tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.demonii.com%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce\u0026tr=udp%3A%2F%2Fexplodie.org%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.openbittorrent.com%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.dler.org%3A6969%2Fannounce\u0026tr=http%3A%2F%2Ftracker.openbittorrent.com%3A80%2Fannounce\u0026xt=urn%3Abtih%3Aabababababababababababababababababababab","Type":"torrent"}
+"MAGNET:?xt=urn:btih:abababababababababababababababababababab"
+   {"Name":"Torrent (ababababab)","Target":"magnet:?tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.demonii.com%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce\u0026tr=udp%3A%2F%2Fexplodie.org%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.openbittorrent.com%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.dler.org%3A6969%2Fannounce\u0026tr=http%3A%2F%2Ftracker.openbittorrent.com%3A80%2Fannounce\u0026xt=urn%3Abtih%3Aabababababababababababababababababababab","Type":"torrent"}
+"magnet:?dn="
+   {"Name":"BitTorrent Transfer","Target":"magnet:?dn=\u0026tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.demonii.com%3A1337%2Fannounce\u0026tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce\u0026tr=udp%3A%2F%2Fexplodie.org%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.openbittorrent.com%3A6969%2Fannounce\u0026tr=udp%3A%2F%2Ftracker.dler.org%3A6969%2Fannounce\u0026tr=http%3A%2F%2Ftracker.openbittorrent.com%3A80%2Fannounce","Type":"torrent"}
+"magnet:x"
+   {"CleanURL":"magnet:x","Type":"video"}
+"linux iso"
+   {"Name":"linux iso","SearchQuery":"linux iso","Type":"search"}
+"linux"
+   {"CleanURL":"linux","Type":"video"}
+""
+   {"Type":"video"}
+"gone.torrent"
+   {"Name":"gone","Target":"gone.torrent","Type":"torrent"}
+"https://x.test/a.torrent"
+   {"Name":"a","Target":"https://x.test/a.torrent","Type":"torrent"}
+"https://x.test/a.torrent?k=1&x=.torrent"
+   {"Name":"a","Target":"https://x.test/a.torrent?k=1\u0026x=.torrent","Type":"torrent"}
+"https://x.test/A.TORRENT"
+   HEAD https://x.test/A.TORRENT as "anpan" within 1.5s
+   {"CleanURL":"https://x.test/A.TORRENT","Type":"video"}
+"https://x.test/a.zip"
+   {"Filename":"a.zip","Type":"direct","URL":"https://x.test/a.zip"}
+"https://x.test/A.ISO?k=1"
+   {"Filename":"A.ISO","Type":"direct","URL":"https://x.test/A.ISO?k=1"}
+"https://x.test/a%2Fb.zip"
+   {"Filename":"b.zip","Type":"direct","URL":"https://x.test/a%2Fb.zip"}
+"https://x.test/a.zip 1:00-2:00"
+   {"CleanURL":"https://x.test/a.zip","TimeRange":"1:00-2:00","Type":"video"}
+"x.test/a.zip"
+   {"CleanURL":"x.test/a.zip","Type":"video"}
+"https://www.youtube.com/watch?v=a"
+   {"CleanURL":"https://www.youtube.com/watch?v=a","Type":"video"}
+"https://www.youtube.com/watch?v=a&list=RDa&index=2"
+   {"CleanURL":"https://www.youtube.com/watch?v=a","Type":"video"}
+"https://youtu.be/a 0:10 - 0:20"
+   {"CleanURL":"https://youtu.be/a","TimeRange":"0:10-0:20","Type":"video"}
+"https://www.youtube.com/a.zip"
+   {"Filename":"a.zip","Type":"direct","URL":"https://www.youtube.com/a.zip"}
+"https://yande.re/post/show/1"
+   GET https://yande.re/post.json?tags=id:1 as "anpan" within 10s
+   {"ArchivePost":{"Files":[{"Frames":null,"Headers":null,"Mirrors":null,"Name":"yandere_1.png","URL":"https://y/1.png"}],"Service":"yandere","Title":"yandere_1","WebpageURL":"https://yande.re/post/show/1"},"Type":"archive"}
+"https://yande.re/post/show/2"
+   GET https://yande.re/post.json?tags=id:2 as "anpan" within 10s
+   error: booru post could not be loaded: yandere api error: HTTP 404
+"https://yande.re/post/show/1 1-2"
+   GET https://yande.re/post.json?tags=id:1 as "anpan" within 10s
+   {"ArchivePost":{"Files":[{"Frames":null,"Headers":null,"Mirrors":null,"Name":"yandere_1.png","URL":"https://y/1.png"}],"Service":"yandere","Title":"yandere_1","WebpageURL":"https://yande.re/post/show/1"},"Type":"archive"}
+"https://kemono.cr/fanbox/user/1/post/empty"
+   GET https://kemono.cr/api/v1/fanbox/user/1/post/empty as "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36" within 10s
+   error: no downloadable files or attachments found in this post
+"https://pixeldrain.com/u/ab"
+   GET https://pixeldrain.com/api/file/ab/info as "" within 8s
+   {"Filename":"pixeldrain_ab","Type":"direct","URL":"https://pixeldrain.com/api/file/ab?download"}
+"https://files.catbox.moe/a.zip"
+   {"Filename":"a.zip","Type":"direct","URL":"https://files.catbox.moe/a.zip"}
+"https://catbox.moe/a.zip"
+   {"Filename":"a.zip","Type":"direct","URL":"https://catbox.moe/a.zip"}
+"https://www.mediafire.com/file/ab/a.zip"
+   GET https://www.mediafire.com/file/ab/a.zip as "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36" within 8s
+   error: could not get the file from mediafire: no download link on the page (removed, private or asking for a captcha)
+"https://drive.google.com/file/d/ab/view"
+   HEAD https://drive.usercontent.google.com/download?id=ab&export=download&confirm=t as "" within 8s
+   {"Filename":"gdrive_ab","Type":"direct","URL":"https://drive.usercontent.google.com/download?id=ab\u0026export=download\u0026confirm=t"}
+"https://x.test/v"
+   HEAD https://x.test/v as "anpan" within 1.5s
+   {"CleanURL":"https://x.test/v","Type":"video"}
+"https://x.test/v?offline"
+   HEAD https://x.test/v?offline as "anpan" within 1.5s
+   {"CleanURL":"https://x.test/v?offline","Type":"video"}
+"https://x.test/v?status=404&length=2000000&type=video/mp4"
+   HEAD https://x.test/v?status=404&length=2000000&type=video/mp4 as "anpan" within 1.5s
+   {"CleanURL":"https://x.test/v?status=404\u0026length=2000000\u0026type=video/mp4","Type":"video"}
+"https://x.test/v?status=204&length=2000000"
+   HEAD https://x.test/v?status=204&length=2000000 as "anpan" within 1.5s
+   {"Filename":"v","Type":"direct","URL":"https://x.test/v?status=204\u0026length=2000000"}
+"https://x.test/v?length=2000000&type=video/mp4"
+   HEAD https://x.test/v?length=2000000&type=video/mp4 as "anpan" within 1.5s
+   {"Filename":"v","Type":"direct","URL":"https://x.test/v?length=2000000\u0026type=video/mp4"}
+"https://x.test/v?length=1000000&type=video/mp4"
+   HEAD https://x.test/v?length=1000000&type=video/mp4 as "anpan" within 1.5s
+   {"CleanURL":"https://x.test/v?length=1000000\u0026type=video/mp4","Type":"video"}
+"https://x.test/v?length=many&type=video/mp4"
+   HEAD https://x.test/v?length=many&type=video/mp4 as "anpan" within 1.5s
+   {"CleanURL":"https://x.test/v?length=many\u0026type=video/mp4","Type":"video"}
+"https://x.test/v?length=2000000&type=text/html"
+   HEAD https://x.test/v?length=2000000&type=text/html as "anpan" within 1.5s
+   {"CleanURL":"https://x.test/v?length=2000000\u0026type=text/html","Type":"video"}
+"https://x.test/v?length=2000000&type=Text/HTML&disposition=attachment"
+   HEAD https://x.test/v?length=2000000&type=Text/HTML&disposition=attachment as "anpan" within 1.5s
+   {"Filename":"v","Type":"direct","URL":"https://x.test/v?length=2000000\u0026type=Text/HTML\u0026disposition=attachment"}
+"https://x.test/v?length=2000000&type=application/xhtml%2Bxml"
+   HEAD https://x.test/v?length=2000000&type=application/xhtml%2Bxml as "anpan" within 1.5s
+   {"CleanURL":"https://x.test/v?length=2000000\u0026type=application/xhtml%2Bxml","Type":"video"}
+"https://x.test/v?length=2000000&type=application/x-tar"
+   HEAD https://x.test/v?length=2000000&type=application/x-tar as "anpan" within 1.5s
+   {"Filename":"v","Type":"direct","URL":"https://x.test/v?length=2000000\u0026type=application/x-tar"}
+"https://x.test/?length=2000000"
+   HEAD https://x.test/?length=2000000 as "anpan" within 1.5s
+   {"Filename":"download","Type":"direct","URL":"https://x.test/?length=2000000"}
+"https://x.test/v?disposition=attachment%3B+filename%3D%22a/b.mp4%22&type=text/html"
+   HEAD https://x.test/v?disposition=attachment%3B+filename%3D%22a/b.mp4%22&type=text/html as "anpan" within 1.5s
+   {"Filename":"a_b.mp4","Type":"direct","URL":"https://x.test/v?disposition=attachment%3B+filename%3D%22a/b.mp4%22\u0026type=text/html"}
+"https://x.test/v?disposition=inline%3B+filename%3Da.mp4&type=text/html"
+   HEAD https://x.test/v?disposition=inline%3B+filename%3Da.mp4&type=text/html as "anpan" within 1.5s
+   {"CleanURL":"https://x.test/v?disposition=inline%3B+filename%3Da.mp4\u0026type=text/html","Type":"video"}
+"https://x.test/v?disposition=inline%3B+filename%3Da.mp4"
+   HEAD https://x.test/v?disposition=inline%3B+filename%3Da.mp4 as "anpan" within 1.5s
+   {"Filename":"a.mp4","Type":"direct","URL":"https://x.test/v?disposition=inline%3B+filename%3Da.mp4"}
+"https://x.test/v?disposition=attachment%3B+%3D&length=2000000"
+   HEAD https://x.test/v?disposition=attachment%3B+%3D&length=2000000 as "anpan" within 1.5s
+   {"Filename":"v","Type":"direct","URL":"https://x.test/v?disposition=attachment%3B+%3D\u0026length=2000000"}
+"https://x.test/a.jpg?type=image/jpeg"
+   HEAD https://x.test/a.jpg?type=image/jpeg as "anpan" within 6s
+   {"Filename":"a.jpg","Type":"direct","URL":"https://x.test/a.jpg?type=image/jpeg"}
+"https://x.test/a.JPG?type=text/html"
+   HEAD https://x.test/a.JPG?type=text/html as "anpan" within 6s
+   {"CleanURL":"https://x.test/a.JPG?type=text/html","Type":"video"}
+"https://x.test/a.jpg?type=application/octet-stream"
+   HEAD https://x.test/a.jpg?type=application/octet-stream as "anpan" within 6s
+   {"CleanURL":"https://x.test/a.jpg?type=application/octet-stream","Type":"video"}
+"https://i.imgur.com/a.png?type=image/png"
+   HEAD https://i.imgur.com/a.png?type=image/png as "anpan" within 6s
+   {"Filename":"a.png","Type":"direct","URL":"https://i.imgur.com/a.png?type=image/png"}
+"https://x.test/a.jpg?offline"
+   HEAD https://x.test/a.jpg?offline as "anpan" within 6s
+   {"CleanURL":"https://x.test/a.jpg?offline","Type":"video"}
+"https://"
+   {"CleanURL":"https://","Type":"video"}
+"http://[::1"
+   {"CleanURL":"http://[::1","Type":"video"}
+"ftp://x.test/v"
+   HEAD ftp://x.test/v as "anpan" within 1.5s
+   {"CleanURL":"ftp://x.test/v","Type":"video"}
