@@ -22,11 +22,11 @@ func TestScreensDropControlCharacters(t *testing.T) {
 		m.playlistMeta = &engine.PlaylistMeta{Title: evil, Uploader: evil}
 		m.portions = []engine.Portion{{Label: evil}}
 		m.destTargetTitle, m.destTargetSub = evil, evil
-		m.seedingActive, m.seedingName, m.seedingMagnet = true, evil, evil
-		m.browseStatus, m.probeHint, m.statusText, m.errText, m.latestVersion = evil, evil, evil, evil, evil
+		m.seeding.active, m.seeding.name, m.seeding.magnet = true, evil, evil
+		m.browse.status, m.probeHint, m.statusText, m.errText, m.latestVersion = evil, evil, evil, evil, evil
 		m.FinalPath, m.queueFailed = "/dl/"+evil, []string{evil}
-		m.browseResults = []engine.TorrentSearchResult{{Title: evil, Magnet: evil, InfoHash: evil, Category: evil, Source: evil}}
-		m.browseDetail = &m.browseResults[0]
+		m.browse.results = []engine.TorrentSearchResult{{Title: evil, Magnet: evil, InfoHash: evil, Category: evil, Source: evil}}
+		m.browse.detail = &m.browse.results[0]
 		return m
 	}
 	check := func(name string, m Model) {
@@ -49,11 +49,11 @@ func TestScreensDropControlCharacters(t *testing.T) {
 	for _, region := range []string{"content", "detail"} {
 		m := base()
 		m.width = 120
-		m.stage, m.browseRegion = StageSearch, region
+		m.stage, m.browse.region = StageSearch, region
 		check("search "+region, m)
 	}
 	m := base()
-	m.stage, m.browseCategory = StageSearch, "seeding"
+	m.stage, m.browse.category = StageSearch, "seeding"
 	check("search seeding", m)
 
 	m = bakingModel(t)

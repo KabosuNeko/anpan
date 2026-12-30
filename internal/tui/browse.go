@@ -1,8 +1,10 @@
 package tui
 
 import (
+	"cmp"
 	"fmt"
 	"image/color"
+	"strconv"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -68,26 +70,6 @@ func FormatSortLabel(sortMode string) string {
 	}
 }
 
-type BrowseViewState struct {
-	Width           int
-	Height          int
-	ActiveCategory  string
-	FocusedRegion   string // "sidebar" | "search" | "content" | "detail"
-	SearchInput     string
-	Results         []engine.TorrentSearchResult
-	Cursor          int
-	Page            int
-	SortMode        string // "seeds" | "size" | "name"
-	Searching       bool
-	StatusMsg       string
-	DetailResult    *engine.TorrentSearchResult
-	MinSeeds        int // 0 (all), 1, 5, 20
-	SeedingActive   bool
-	SeedingName     string
-	SeedingProgress engine.BakeProgress
-	SeedingMagnet   string
-}
-
 func renderRoundedBox(title string, width int, contentLines []string, focused bool) string {
 	width = max(width, 20)
 	innerW := width - 2
@@ -117,313 +99,253 @@ func renderRoundedBox(title string, width int, contentLines []string, focused bo
 	return strings.Join(all, "\n")
 }
 
-func RenderBrowseView(state BrowseViewState) string {
-	totalWidth := state.Width
-	if totalWidth <= 0 {
-		totalWidth = 80
+// view draws the search screen.
+func (b browse) view(width, height int, seed seeding) string {
+	if width <= 0 {
+		width = 80
 	}
-	totalWidth = max(totalWidth, 48)
-
-	isTwoCol := totalWidth >= 64
-	sidebarWidth := 16
-
-	targetContentLines := max(state.Height-10, 8)
-
-	titleBar := styleTitle.Render("🍞 anpan") + styleDim.Render(" · torrent search & browse")
-	if state.StatusMsg != "" {
-		titleBar += "  " + styleSuccess.Render("✓ "+state.StatusMsg)
+	width = max(width, 48)
+	const sidebarWidth = 16
+	twoColumns := width >= 64
+	rightWidth := width
+	if twoColumns {
+		rightWidth = width - sidebarWidth - 2
 	}
 
-	var sidebarLines []string
-	sidebarLines = append(sidebarLines, "")
+	var title string
+	var lines []string
+	switch {
+	case b.category == "seeding":
+		title, lines = "Seeding", seedingLines(seed, rightWidth)
+	case b.region == "detail" && b.detail != nil:
+		title, lines = b.listTitle(), detailLines(*b.detail, rightWidth)
+	default:
+		title, lines = b.listTitle(), b.listLines(rightWidth, max(height-10, 8))
+	}
+	lines = append(lines, make([]string, max(max(height-10, 8)-len(lines), 0))...)
+	right := b.searchBox(rightWidth) + "\n" +
+		renderRoundedBox(title, rightWidth, lines, b.region == "content" || b.region == "detail")
+
+	header := styleTitle.Render("🍞 anpan") + styleDim.Render(" · torrent search & browse")
+	if b.status != "" {
+		header += "  " + styleSuccess.Render("✓ "+b.status)
+	}
+	var main string
+	if twoColumns {
+		column := lipgloss.NewStyle()
+		main = lipgloss.JoinHorizontal(lipgloss.Top, column.Width(sidebarWidth).Render(b.sidebar()), " ", column.Width(rightWidth).Render(right))
+	} else {
+		main = b.categoryBar() + "\n\n" + right
+	}
+	return header + "\n\n" + main + "\n\n" + centered(width, RenderFooterHints(browseHints(width)))
+}
+
+func browseHints(width int) [][2]string {
+	switch {
+	case width >= 110:
+		return [][2]string{{"↑↓←→", "move"}, {"↵/d", "download"}, {"D", "folder"}, {"c", "files"}, {"i", "info"}, {"f", "filter"}, {"s", "sort"}, {"y", "copy"}, {"tab", "switch"}, {"esc", "back"}, {"^c", "quit"}}
+	case width >= 88:
+		return [][2]string{{"↑↓", "move"}, {"↵", "dl"}, {"D", "folder"}, {"c", "files"}, {"i", "info"}, {"f", "filter"}, {"s", "sort"}, {"y", "copy"}, {"esc", "back"}}
+	}
+	return [][2]string{{"↑↓", "move"}, {"↵", "dl"}, {"i", "info"}, {"esc", "back"}}
+}
+
+func (b browse) sidebar() string {
+	lines := []string{""}
 	for _, cat := range BrowseCategories {
-		active := cat.Key == state.ActiveCategory
-		if active {
-			if state.FocusedRegion == "sidebar" {
-				sidebarLines = append(sidebarLines, styleTitle.Render("▌ ")+styleSelected.Render(cat.Label))
-			} else {
-				sidebarLines = append(sidebarLines, styleDim.Render("▎ ")+styleRegular.Render(cat.Label))
-			}
+		switch {
+		case cat.Key != b.category:
+			lines = append(lines, styleDim.Render("  "+cat.Label))
+		case b.region == "sidebar":
+			lines = append(lines, styleTitle.Render("▌ ")+styleSelected.Render(cat.Label))
+		default:
+			lines = append(lines, styleDim.Render("▎ ")+styleRegular.Render(cat.Label))
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
+// categoryBar takes the place of the sidebar on a narrow screen.
+func (b browse) categoryBar() string {
+	var labels []string
+	for _, cat := range BrowseCategories {
+		if cat.Key == b.category {
+			labels = append(labels, styleTitle.Render("["+cat.Label+"]"))
 		} else {
-			sidebarLines = append(sidebarLines, styleDim.Render("  "+cat.Label))
+			labels = append(labels, styleDim.Render(cat.Label))
 		}
 	}
-	sidebarContent := strings.Join(sidebarLines, "\n")
+	return strings.Join(labels, "  ")
+}
 
-	rightWidth := totalWidth
-	if isTwoCol {
-		rightWidth = totalWidth - sidebarWidth - 2
+func (b browse) searchBox(width int) string {
+	const hint = "Search keywords or paste magnet link…"
+	focused, query := b.region == "search", b.input.Value()
+	prompt, cursor := styleDim.Render("❯ "), ""
+	if focused {
+		prompt, cursor = styleTitle.Render("❯ "), styleTitle.Render("█")
 	}
-	rightWidth = max(rightWidth, 38)
-
-	searchBoxFocused := state.FocusedRegion == "search"
-	searchPrompt := styleDim.Render("❯ ")
-	if searchBoxFocused {
-		searchPrompt = styleTitle.Render("❯ ")
+	var text string
+	switch {
+	case query != "":
+		text = styleRegular.Render(query) + cursor
+	case focused:
+		text = cursor + styleDim.Render(" "+hint)
+	default:
+		text = styleDim.Render(hint)
 	}
-	searchText := state.SearchInput
-	if searchText == "" {
-		if searchBoxFocused {
-			searchText = styleTitle.Render("█") + styleDim.Render(" Search keywords or paste magnet link…")
-		} else {
-			searchText = styleDim.Render("Search keywords or paste magnet link…")
-		}
-	} else {
-		if searchBoxFocused {
-			searchText = styleRegular.Render(searchText) + styleTitle.Render("█")
-		} else {
-			searchText = styleRegular.Render(searchText)
-		}
-	}
-	searchBox := renderRoundedBox("Search", rightWidth, []string{searchPrompt + searchText}, searchBoxFocused)
+	return renderRoundedBox("Search", width, []string{prompt + text}, focused)
+}
 
-	contentBoxFocused := state.FocusedRegion == "content" || state.FocusedRegion == "detail"
-	var contentLines []string
-
-	if state.ActiveCategory == "seeding" {
-		if state.SeedingActive {
-			contentLines = append(contentLines, styleTitle.Render("Active Seeding Session"))
-			contentLines = append(contentLines, "")
-			contentLines = append(contentLines, styleRegular.Render("Name: ")+styleSelected.Render(state.SeedingName))
-			if state.SeedingProgress.Speed > 0 {
-				contentLines = append(contentLines, styleDim.Render("Upload Speed: ")+styleSuccess.Render(units.FormatSpeed(state.SeedingProgress.Speed)))
-			}
-			if state.SeedingProgress.DownloadedBytes > 0 {
-				contentLines = append(contentLines, styleDim.Render("Uploaded: ")+styleRegular.Render(units.FormatBytes(state.SeedingProgress.DownloadedBytes)))
-			}
-			if state.SeedingProgress.Connections > 0 {
-				contentLines = append(contentLines, styleDim.Render(fmt.Sprintf("Peers: %d", state.SeedingProgress.Connections)))
-			}
-			if state.SeedingMagnet != "" {
-				contentLines = append(contentLines, "")
-				magDisplay := units.Truncate(state.SeedingMagnet, rightWidth-10)
-				contentLines = append(contentLines, styleDim.Render("Magnet: ")+styleSelected.Render(magDisplay))
-			}
-		} else {
-			contentLines = append(contentLines, styleDim.Render("No active torrent seeding session."))
-			contentLines = append(contentLines, "")
-			contentLines = append(contentLines, styleRegular.Render("Press ")+styleTitle.Render("^E")+styleRegular.Render(" or drop a file/folder to seed to BitTorrent."))
-		}
-		contentLines = append(contentLines, make([]string, max(targetContentLines-len(contentLines), 0))...)
-	} else if state.FocusedRegion == "detail" && state.DetailResult != nil {
-		r := state.DetailResult
-		tag, col := GetSourceBadge(r.Source)
-		badge := lipgloss.NewStyle().Foreground(col).Bold(true).Render(tag)
-		contentLines = append(contentLines, styleSelected.Render(units.Truncate(r.Title, rightWidth-10))+"  "+badge)
-		contentLines = append(contentLines, styleSubtle.Render(strings.Repeat("─", rightWidth-6)))
-		contentLines = append(contentLines, "")
-		sizeStr := "-"
-		if r.SizeBytes > 0 {
-			sizeStr = units.FormatBytes(float64(r.SizeBytes))
-		}
-		contentLines = append(contentLines, styleDim.Render("Size:    ")+styleRegular.Render(sizeStr))
-		healthStr := "-"
-		if r.Seeders > 0 || r.Leechers > 0 {
-			healthStr = fmt.Sprintf("%d seeders · %d leechers", r.Seeders, r.Leechers)
-		}
-		contentLines = append(contentLines, styleDim.Render("Health:  ")+styleSuccess.Render(healthStr))
-		if r.Category != "" {
-			contentLines = append(contentLines, styleDim.Render("Category:")+styleDim.Render(" "+r.Category))
-		}
-		if r.InfoHash != "" {
-			contentLines = append(contentLines, styleDim.Render("Hash:    ")+styleSelected.Render(r.InfoHash))
-		}
-		if r.Magnet != "" {
-			contentLines = append(contentLines, styleDim.Render("Magnet:  ")+styleSelected.Render(units.Truncate(r.Magnet, rightWidth-14)))
-		}
-		contentLines = append(contentLines, "")
-		contentLines = append(contentLines, styleTitle.Render("↵/d")+styleRegular.Render(" Download   ")+styleTitle.Render("D")+styleRegular.Render(" Folder   ")+styleTitle.Render("c")+styleRegular.Render(" Files   ")+styleTitle.Render("y")+styleRegular.Render(" Copy   ")+styleDim.Render("esc/i Close"))
-		contentLines = append(contentLines, make([]string, max(targetContentLines-len(contentLines), 0))...)
-	} else {
-		count := len(state.Results)
-		headText := ""
-		if state.Searching {
-			headText = styleTitle.Render("Searching torrent sources…")
-		} else if count == 0 {
-			if state.SearchInput != "" {
-				headText = styleDim.Render(fmt.Sprintf("No results for \"%s\". Try other keywords.", units.Truncate(state.SearchInput, 32)))
-			} else {
-				headText = styleDim.Render("Type keywords above or browse latest releases")
-			}
-		} else {
-			sortSuffix := ""
-			if state.SortMode != "" {
-				sortSuffix = fmt.Sprintf(" · sort: %s", FormatSortLabel(state.SortMode))
-			}
-			filterSuffix := ""
-			if state.MinSeeds > 0 {
-				filterSuffix = fmt.Sprintf(" · min seeds: %d+", state.MinSeeds)
-			}
-			headText = styleDim.Render(fmt.Sprintf("%d results across sources%s%s", count, sortSuffix, filterSuffix))
-		}
-		contentLines = append(contentLines, headText)
-		contentLines = append(contentLines, "")
-
-		if count > 0 {
-			contentMaxW := rightWidth - 4
-			numW := 3
-			if count >= 1000 {
-				numW = 4
-			}
-			sizeW := 9
-			seedW := 7
-			srcW := 5
-			// fixedW: pointer(2) + numW + space(1) + space(1) + sizeW(9) + space(1) + seedW(7) + space(1) + srcW(5)
-			fixedW := 2 + numW + 1 + 1 + sizeW + 1 + seedW + 1 + srcW
-			nameW := max(contentMaxW-fixedW, 12)
-
-			headerRow := fmt.Sprintf("  %*s %-*s %*s %*s %*s",
-				numW, "#",
-				nameW, "Title",
-				sizeW, "Size",
-				seedW, "Seeds",
-				srcW, "Src",
-			)
-			contentLines = append(contentLines, styleDim.Render(headerRow))
-
-			maxVisible := max(targetContentLines-4, 5)
-
-			clampedCursor := min(max(state.Cursor, 0), count-1)
-
-			start := 0
-			if clampedCursor >= maxVisible {
-				start = clampedCursor - maxVisible + 1
-			}
-			end := min(start+maxVisible, count)
-
-			for i := start; i < end; i++ {
-				r := state.Results[i]
-				isHere := (i == clampedCursor) && (state.FocusedRegion == "content")
-				pointer := "  "
-				if isHere {
-					pointer = styleTitle.Render("❯ ")
-				}
-
-				numStr := fmt.Sprintf("%*d", numW, i+1)
-				if isHere {
-					numStr = styleTitle.Render(numStr)
-				} else {
-					numStr = styleDim.Render(numStr)
-				}
-
-				nameStr := units.Truncate(r.Title, nameW)
-				namePad := max(nameW-lipgloss.Width(nameStr), 0)
-				if isHere {
-					nameStr = styleSelected.Render(nameStr) + strings.Repeat(" ", namePad)
-				} else {
-					nameStr = styleRegular.Render(nameStr) + strings.Repeat(" ", namePad)
-				}
-
-				sizeVal := "-"
-				if r.SizeBytes > 0 {
-					sizeVal = units.FormatBytes(float64(r.SizeBytes))
-				}
-				sizeStr := fmt.Sprintf("%*s", sizeW, sizeVal)
-				if isHere {
-					sizeStr = styleRegular.Render(sizeStr)
-				} else {
-					sizeStr = styleDim.Render(sizeStr)
-				}
-
-				seedVal := "-"
-				if r.Seeders > 0 || r.Leechers > 0 {
-					seedVal = fmt.Sprintf("%d", r.Seeders)
-				}
-				seedStr := fmt.Sprintf("%*s", seedW, seedVal)
-				if r.Seeders > 0 {
-					seedStr = styleSuccess.Render(seedStr)
-				} else {
-					seedStr = styleDim.Render(seedStr)
-				}
-
-				badgeTag, badgeColor := GetSourceBadge(r.Source)
-				badgeRendered := lipgloss.NewStyle().Foreground(badgeColor).Bold(isHere).Render(fmt.Sprintf("%*s", srcW, badgeTag))
-
-				rowLine := fmt.Sprintf("%s%s %s %s %s %s", pointer, numStr, nameStr, sizeStr, seedStr, badgeRendered)
-				contentLines = append(contentLines, rowLine)
-			}
-
-			currPage := max(state.Page, 1)
-			scrollInfo := fmt.Sprintf("[▲ %d–%d of %d ▼]   ·   page %d   (press \"[\" or \"]\" for prev/next page)", start+1, end, count, currPage)
-			contentLines = append(contentLines, styleDim.Render(scrollInfo))
-		}
-
-		contentLines = append(contentLines, make([]string, max(targetContentLines-len(contentLines), 0))...)
-	}
-
-	panelTitle := "Results"
-	if state.ActiveCategory == "seeding" {
-		panelTitle = "Seeding"
-	} else if state.SearchInput == "" {
-		panelTitle = "Latest"
-	}
-	if len(state.Results) > 0 && state.ActiveCategory != "seeding" {
-		currPage := max(state.Page, 1)
-		filterTag := ""
-		if state.MinSeeds > 0 {
-			filterTag = fmt.Sprintf(" [≥%ds]", state.MinSeeds)
-		}
-		panelTitle = fmt.Sprintf("%s (%d%s) · Page %d", panelTitle, len(state.Results), filterTag, currPage)
-	}
-
-	contentBox := renderRoundedBox(panelTitle, rightWidth, contentLines, contentBoxFocused)
-
-	rightPane := fmt.Sprintf("%s\n%s", searchBox, contentBox)
-
-	var mainLayout string
-	if isTwoCol {
-		sbStyled := lipgloss.NewStyle().Width(sidebarWidth).Render(sidebarContent)
-		rpStyled := lipgloss.NewStyle().Width(rightWidth).Render(rightPane)
-		mainLayout = lipgloss.JoinHorizontal(lipgloss.Top, sbStyled, " ", rpStyled)
-	} else {
-		var catPills []string
-		for _, cat := range BrowseCategories {
-			if cat.Key == state.ActiveCategory {
-				catPills = append(catPills, styleTitle.Render("["+cat.Label+"]"))
-			} else {
-				catPills = append(catPills, styleDim.Render(cat.Label))
-			}
-		}
-		topBar := strings.Join(catPills, "  ")
-		mainLayout = fmt.Sprintf("%s\n\n%s", topBar, rightPane)
-	}
-
-	var footerHints [][2]string
-	if totalWidth >= 110 {
-		footerHints = [][2]string{
-			{"↑↓←→", "move"},
-			{"↵/d", "download"},
-			{"D", "folder"},
-			{"c", "files"},
-			{"i", "info"},
-			{"f", "filter"},
-			{"s", "sort"},
-			{"y", "copy"},
-			{"tab", "switch"},
-			{"esc", "back"},
-			{"^c", "quit"},
-		}
-	} else if totalWidth >= 88 {
-		footerHints = [][2]string{
-			{"↑↓", "move"},
-			{"↵", "dl"},
-			{"D", "folder"},
-			{"c", "files"},
-			{"i", "info"},
-			{"f", "filter"},
-			{"s", "sort"},
-			{"y", "copy"},
-			{"esc", "back"},
-		}
-	} else {
-		footerHints = [][2]string{
-			{"↑↓", "move"},
-			{"↵", "dl"},
-			{"i", "info"},
-			{"esc", "back"},
+func seedingLines(seed seeding, width int) []string {
+	if !seed.active {
+		return []string{
+			styleDim.Render("No active torrent seeding session."),
+			"",
+			styleRegular.Render("Press ") + styleTitle.Render("^E") + styleRegular.Render(" or drop a file/folder to seed to BitTorrent."),
 		}
 	}
-	footerLine := lipgloss.NewStyle().Width(totalWidth).Align(lipgloss.Center).Render(RenderFooterHints(footerHints))
+	lines := []string{
+		styleTitle.Render("Active Seeding Session"),
+		"",
+		styleRegular.Render("Name: ") + styleSelected.Render(seed.name),
+	}
+	if seed.progress.Speed > 0 {
+		lines = append(lines, styleDim.Render("Upload Speed: ")+styleSuccess.Render(units.FormatSpeed(seed.progress.Speed)))
+	}
+	if seed.progress.DownloadedBytes > 0 {
+		lines = append(lines, styleDim.Render("Uploaded: ")+styleRegular.Render(units.FormatBytes(seed.progress.DownloadedBytes)))
+	}
+	if seed.progress.Connections > 0 {
+		lines = append(lines, styleDim.Render(fmt.Sprintf("Peers: %d", seed.progress.Connections)))
+	}
+	if seed.magnet != "" {
+		lines = append(lines, "", styleDim.Render("Magnet: ")+styleSelected.Render(units.Truncate(seed.magnet, width-10)))
+	}
+	return lines
+}
 
-	return fmt.Sprintf("%s\n\n%s\n\n%s", titleBar, mainLayout, footerLine)
+func detailLines(r engine.TorrentSearchResult, width int) []string {
+	tag, color := GetSourceBadge(r.Source)
+	health := "-"
+	if r.Seeders > 0 || r.Leechers > 0 {
+		health = fmt.Sprintf("%d seeders · %d leechers", r.Seeders, r.Leechers)
+	}
+	lines := []string{
+		styleSelected.Render(units.Truncate(r.Title, width-10)) + "  " + lipgloss.NewStyle().Foreground(color).Bold(true).Render(tag),
+		styleSubtle.Render(strings.Repeat("─", width-6)),
+		"",
+		styleDim.Render("Size:    ") + styleRegular.Render(sizeText(r)),
+		styleDim.Render("Health:  ") + styleSuccess.Render(health),
+	}
+	if r.Category != "" {
+		lines = append(lines, styleDim.Render("Category:")+styleDim.Render(" "+r.Category))
+	}
+	if r.InfoHash != "" {
+		lines = append(lines, styleDim.Render("Hash:    ")+styleSelected.Render(r.InfoHash))
+	}
+	if r.Magnet != "" {
+		lines = append(lines, styleDim.Render("Magnet:  ")+styleSelected.Render(units.Truncate(r.Magnet, width-14)))
+	}
+	keys := ""
+	for _, k := range [][2]string{{"↵/d", "Download"}, {"D", "Folder"}, {"c", "Files"}, {"y", "Copy"}} {
+		keys += styleTitle.Render(k[0]) + styleRegular.Render(" "+k[1]+"   ")
+	}
+	return append(lines, "", keys+styleDim.Render("esc/i Close"))
+}
+
+func sizeText(r engine.TorrentSearchResult) string {
+	return cmp.Or(units.FormatBytes(float64(r.SizeBytes)), "-")
+}
+
+func (b browse) listTitle() string {
+	title := "Results"
+	if b.input.Value() == "" {
+		title = "Latest"
+	}
+	count := len(b.visible())
+	if count == 0 {
+		return title
+	}
+	filter := ""
+	if b.minSeeds > 0 {
+		filter = fmt.Sprintf(" [≥%ds]", b.minSeeds)
+	}
+	return fmt.Sprintf("%s (%d%s) · Page %d", title, count, filter, max(b.page, 1))
+}
+
+// listHead is the line above the results, or in place of them.
+func (b browse) listHead(count int) string {
+	switch {
+	case b.searching:
+		return styleTitle.Render("Searching torrent sources…")
+	case count == 0 && b.input.Value() != "":
+		return styleDim.Render(fmt.Sprintf("No results for \"%s\". Try other keywords.", units.Truncate(b.input.Value(), 32)))
+	case count == 0:
+		return styleDim.Render("Type keywords above or browse latest releases")
+	}
+	head := fmt.Sprintf("%d results across sources", count)
+	if b.sort != "" {
+		head += " · sort: " + FormatSortLabel(b.sort)
+	}
+	if b.minSeeds > 0 {
+		head += fmt.Sprintf(" · min seeds: %d+", b.minSeeds)
+	}
+	return styleDim.Render(head)
+}
+
+const (
+	sizeWidth   = 9
+	seedsWidth  = 7
+	sourceWidth = 5
+)
+
+// listLines shows the results around the cursor.
+func (b browse) listLines(width, height int) []string {
+	results := b.visible()
+	count := len(results)
+	lines := []string{b.listHead(count), ""}
+	if count == 0 {
+		return lines
+	}
+	numWidth := 3
+	if count >= 1000 {
+		numWidth = 4
+	}
+	// 4 for the box, 2 for the pointer, 4 for the spaces between the columns.
+	titleWidth := max(width-4-2-4-numWidth-sizeWidth-seedsWidth-sourceWidth, 12)
+	lines = append(lines, styleDim.Render(fmt.Sprintf("  %*s %-*s %*s %*s %*s",
+		numWidth, "#", titleWidth, "Title", sizeWidth, "Size", seedsWidth, "Seeds", sourceWidth, "Src")))
+
+	rows := max(height-4, 5)
+	cursor := min(max(b.cursor, 0), count-1)
+	start := max(cursor-rows+1, 0)
+	end := min(start+rows, count)
+	for i := start; i < end; i++ {
+		lines = append(lines, resultRow(results[i], fmt.Sprintf("%*d", numWidth, i+1), titleWidth, i == cursor && b.region == "content"))
+	}
+	return append(lines, styleDim.Render(fmt.Sprintf("[▲ %d–%d of %d ▼]   ·   page %d   (press \"[\" or \"]\" for prev/next page)", start+1, end, count, max(b.page, 1))))
+}
+
+func resultRow(r engine.TorrentSearchResult, num string, titleWidth int, selected bool) string {
+	pointer, numStyle, titleStyle, sizeStyle := "  ", styleDim, styleRegular, styleDim
+	if selected {
+		pointer, numStyle, titleStyle, sizeStyle = styleTitle.Render("❯ "), styleTitle, styleSelected, styleRegular
+	}
+	seeds, seedsStyle := "-", styleDim
+	if r.Seeders > 0 {
+		seedsStyle = styleSuccess
+	}
+	if r.Seeders > 0 || r.Leechers > 0 {
+		seeds = strconv.Itoa(r.Seeders)
+	}
+	title := units.Truncate(r.Title, titleWidth)
+	tag, color := GetSourceBadge(r.Source)
+	return pointer + strings.Join([]string{
+		numStyle.Render(num),
+		titleStyle.Render(title) + strings.Repeat(" ", max(titleWidth-lipgloss.Width(title), 0)),
+		sizeStyle.Render(fmt.Sprintf("%*s", sizeWidth, sizeText(r))),
+		seedsStyle.Render(fmt.Sprintf("%*s", seedsWidth, seeds)),
+		lipgloss.NewStyle().Foreground(color).Bold(selected).Render(fmt.Sprintf("%*s", sourceWidth, tag)),
+	}, " ")
 }

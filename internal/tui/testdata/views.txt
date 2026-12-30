@@ -1,0 +1,1909 @@
+== input, width 40, altscreen true, hash 86a52a9e
+== input, width 60, altscreen true, hash 5d474494
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+  ╭─ url / magnet / file ─────────────────────────┬──────╮
+  │ > https://... or magnet:?...                  │ bake │
+  ╰───────────────────────────────────────────────┴──────╯
+             ↵ bake  ^f search torrent  ^c quit
+== input, width 100, altscreen true, hash 317f97aa
+== input-clipboard, width 40, altscreen true, hash d91d441f
+== input-clipboard, width 60, altscreen true, hash b95885c9
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+  ╭─ url / magnet / file ─────────────────────────┬──────╮
+  │ > typed                                       │ bake │
+  ╰───────────────────────────────────────────────┴──────╯
+             ↵ bake  ^f search torrent  ^c quit
+== input-clipboard, width 100, altscreen true, hash e34c43eb
+== input-update, width 40, altscreen true, hash bf9c7cc9
+== input-update, width 60, altscreen true, hash b76e3efe
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+   ✦ update available: 1.0.0 → v9.9.9 (run: anpan update)
+  ╭─ url / magnet / file ─────────────────────────┬──────╮
+  │ > https://... or magnet:?...                  │ bake │
+  ╰───────────────────────────────────────────────┴──────╯
+             ↵ bake  ^f search torrent  ^c quit
+== input-update, width 100, altscreen true, hash 9e5acd78
+== probing, width 40, altscreen true, hash 69f5c9ac
+== probing, width 60, altscreen true, hash e105d1e2
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                     ⣾  probing target…
+                    esc cancel  ^c quit
+== probing, width 100, altscreen true, hash 43ce4519
+== probing-batch, width 40, altscreen true, hash 27cf8018
+== probing-batch, width 60, altscreen true, hash acc0db22
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                            ⣾
+                    esc cancel  ^c quit
+== probing-batch, width 100, altscreen true, hash 56042e39
+== direct, width 40, altscreen true, hash 96ff35c2
+== direct, width 60, altscreen true, hash a503a136
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                           a.zip
+                16 connections · direct file
+  ╭─ direct file download ───────────────────────────────╮
+  │ ❯ download file (16 connections)                     │
+  │   cancel                                             │
+  ╰──────────────────────────────────────────────────────╯
+         ↑↓ choose  ↵ download  esc cancel  ^c quit
+== direct, width 100, altscreen true, hash 053f7979
+== direct-cancel, width 40, altscreen true, hash a6a8e956
+== direct-cancel, width 60, altscreen true, hash 90a0379a
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                           a.zip
+                16 connections · direct file
+  ╭─ direct file download ───────────────────────────────╮
+  │   download file (16 connections)                     │
+  │ ❯ cancel                                             │
+  ╰──────────────────────────────────────────────────────╯
+         ↑↓ choose  ↵ download  esc cancel  ^c quit
+== direct-cancel, width 100, altscreen true, hash 5e56c08d
+== direct-noask, width 40, altscreen true, hash 96ff35c2
+== direct-noask, width 60, altscreen true, hash a503a136
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                           a.zip
+                16 connections · direct file
+  ╭─ direct file download ───────────────────────────────╮
+  │ ❯ download file (16 connections)                     │
+  │   cancel                                             │
+  ╰──────────────────────────────────────────────────────╯
+         ↑↓ choose  ↵ download  esc cancel  ^c quit
+== direct-noask, width 100, altscreen true, hash 053f7979
+== direct-outdir, width 40, altscreen true, hash 96ff35c2
+== direct-outdir, width 60, altscreen true, hash a503a136
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                           a.zip
+                16 connections · direct file
+  ╭─ direct file download ───────────────────────────────╮
+  │ ❯ download file (16 connections)                     │
+  │   cancel                                             │
+  ╰──────────────────────────────────────────────────────╯
+         ↑↓ choose  ↵ download  esc cancel  ^c quit
+== direct-outdir, width 100, altscreen true, hash 053f7979
+== torrent, width 40, altscreen true, hash a0f80a2e
+== torrent, width 60, altscreen true, hash 06b90b85
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+              BitTorrent P2P transfer · aria2c
+    ⚠ P2P swarm exposes your public IP. Consider using a
+                            VPN.
+  ╭─ bittorrent transfer ────────────────────────────────╮
+  │ ❯ start BitTorrent download (P2P)                    │
+  │   choose files                                       │
+  │   cancel                                             │
+  ╰──────────────────────────────────────────────────────╯
+         ↑↓ choose  ↵ download  esc cancel  ^c quit
+== torrent, width 100, altscreen true, hash 434115f7
+== torrent-files, width 40, altscreen true, hash b1c195de
+== torrent-files, width 60, altscreen true, hash 736aea51
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+              BitTorrent P2P transfer · aria2c
+    ⚠ P2P swarm exposes your public IP. Consider using a
+                            VPN.
+  ╭─ bittorrent transfer ────────────────────────────────╮
+  │   start BitTorrent download (P2P)                    │
+  │ ❯ choose files                                       │
+  │   cancel                                             │
+  ╰──────────────────────────────────────────────────────╯
+         ↑↓ choose  ↵ download  esc cancel  ^c quit
+== torrent-files, width 100, altscreen true, hash bbfcd293
+== torrent-cancel, width 40, altscreen true, hash 80830eda
+== torrent-cancel, width 60, altscreen true, hash f7b35b2d
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+              BitTorrent P2P transfer · aria2c
+    ⚠ P2P swarm exposes your public IP. Consider using a
+                            VPN.
+  ╭─ bittorrent transfer ────────────────────────────────╮
+  │   start BitTorrent download (P2P)                    │
+  │   choose files                                       │
+  │ ❯ cancel                                             │
+  ╰──────────────────────────────────────────────────────╯
+         ↑↓ choose  ↵ download  esc cancel  ^c quit
+== torrent-cancel, width 100, altscreen true, hash 9db1a43f
+== torrent-noask, width 40, altscreen true, hash a0f80a2e
+== torrent-noask, width 60, altscreen true, hash 06b90b85
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+              BitTorrent P2P transfer · aria2c
+    ⚠ P2P swarm exposes your public IP. Consider using a
+                            VPN.
+  ╭─ bittorrent transfer ────────────────────────────────╮
+  │ ❯ start BitTorrent download (P2P)                    │
+  │   choose files                                       │
+  │   cancel                                             │
+  ╰──────────────────────────────────────────────────────╯
+         ↑↓ choose  ↵ download  esc cancel  ^c quit
+== torrent-noask, width 100, altscreen true, hash 434115f7
+== playlist, width 40, altscreen true, hash 32f4c0f7
+== playlist, width 60, altscreen true, hash ef56b083
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                           A list
+                    Someone · 12 tracks
+  ╭─ playlist detected ──────────────────────────────────╮
+  │ ❯ download full playlist (12 tracks)                 │
+  │   download single track only                         │
+  ╰──────────────────────────────────────────────────────╯
+          ↑↓ choose  ↵ select  esc cancel  ^c quit
+== playlist, width 100, altscreen true, hash c4a44980
+== playlist-single, width 40, altscreen true, hash ca4d0b3b
+== playlist-single, width 60, altscreen true, hash 705e65df
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                           A list
+                    Someone · 12 tracks
+  ╭─ playlist detected ──────────────────────────────────╮
+  │   download full playlist (12 tracks)                 │
+  │ ❯ download single track only                         │
+  ╰──────────────────────────────────────────────────────╯
+          ↑↓ choose  ↵ select  esc cancel  ^c quit
+== playlist-single, width 100, altscreen true, hash 33d2a9ac
+== select-video, width 40, altscreen true, hash eb8dd545
+== select-video, width 60, altscreen true, hash bfb7203f
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                          A video
+                       Someone · 3:35
+  ╭─ format ─────────────────────────────────────────────╮
+  │ ❯ 1080p · MP4                                        │
+  │   720p · MP4                                         │
+  │   MP3                                                │
+  ╰──────────────────────────────────────────────────────╯
+          ↑↓ choose  ↵ download  esc back  ^c quit
+== select-video, width 100, altscreen true, hash aebcc054
+== select-video-last, width 40, altscreen true, hash 271f269d
+== select-video-last, width 60, altscreen true, hash ea6e9b67
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                          A video
+                       Someone · 3:35
+                        install deno
+  ╭─ format ─────────────────────────────────────────────╮
+  │   1080p · MP4                                        │
+  │   720p · MP4                                         │
+  │ ❯ MP3                                                │
+  ╰──────────────────────────────────────────────────────╯
+          ↑↓ choose  ↵ download  esc back  ^c quit
+== select-video-last, width 100, altscreen true, hash c6ba7ada
+== select-video-noask, width 40, altscreen true, hash eb8dd545
+== select-video-noask, width 60, altscreen true, hash bfb7203f
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                          A video
+                       Someone · 3:35
+  ╭─ format ─────────────────────────────────────────────╮
+  │ ❯ 1080p · MP4                                        │
+  │   720p · MP4                                         │
+  │   MP3                                                │
+  ╰──────────────────────────────────────────────────────╯
+          ↑↓ choose  ↵ download  esc back  ^c quit
+== select-video-noask, width 100, altscreen true, hash aebcc054
+== select-archive, width 40, altscreen true, hash a4c32413
+== select-archive, width 60, altscreen true, hash 9837b473
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                           A post
+                      30 files · site
+  ╭─ files · 1/31 ───────────────────────────────────────╮
+  │ ❯ 📦 all files (30 items) · A post                   │
+  │   [ ] 📄 file-1.jpg                                  │
+  │   [ ] 📄 file-2.jpg                                  │
+  │   [ ] 📄 file-3.jpg                                  │
+  │   [ ] 📄 file-4.jpg                                  │
+  │   [ ] 📄 file-5.jpg                                  │
+  │   [ ] 📄 file-6.jpg                                  │
+  │   [ ] 📄 file-7.jpg                                  │
+  │   [ ] 📄 file-8.jpg                                  │
+  ╰──────────────────────────────────────────────────────╯
+    ↑↓ move  space choose  ↵ download  esc back  ^c quit
+== select-archive, width 100, altscreen true, hash e447bbfc
+== select-archive-one, width 40, altscreen true, hash bee7a867
+== select-archive-one, width 60, altscreen true, hash d618e079
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                           A post
+                      30 files · site
+  ╭─ files · 26/31 ──────────────────────────────────────╮
+  │   [ ] 📄 file-21.jpg                                 │
+  │   [ ] 📄 file-22.jpg                                 │
+  │   [ ] 📄 file-23.jpg                                 │
+  │   [ ] 📄 file-24.jpg                                 │
+  │ ❯ [ ] 📄 file-25.jpg                                 │
+  │   [ ] 📄 file-26.jpg                                 │
+  │   [ ] 📄 file-27.jpg                                 │
+  │   [ ] 📄 file-28.jpg                                 │
+  │   [ ] 📄 file-29.jpg                                 │
+  ╰──────────────────────────────────────────────────────╯
+    ↑↓ move  space choose  ↵ download  esc back  ^c quit
+== select-archive-one, width 100, altscreen true, hash 3548589d
+== select-archive-picked, width 40, altscreen true, hash 3c16d39e
+== select-archive-picked, width 60, altscreen true, hash cb72137c
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                           A post
+                      30 files · site
+  ╭─ files · 3/31 · 2 chosen ────────────────────────────╮
+  │   📦 all files (30 items) · A post                   │
+  │   [x] 📄 file-1.jpg                                  │
+  │ ❯ [x] 📄 file-2.jpg                                  │
+  │   [ ] 📄 file-3.jpg                                  │
+  │   [ ] 📄 file-4.jpg                                  │
+  │   [ ] 📄 file-5.jpg                                  │
+  │   [ ] 📄 file-6.jpg                                  │
+  │   [ ] 📄 file-7.jpg                                  │
+  │   [ ] 📄 file-8.jpg                                  │
+  ╰──────────────────────────────────────────────────────╯
+    ↑↓ move  space choose  ↵ download  esc back  ^c quit
+== select-archive-picked, width 100, altscreen true, hash 053c81e7
+== select-archive-noask, width 40, altscreen true, hash a4c32413
+== select-archive-noask, width 60, altscreen true, hash 9837b473
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                           A post
+                      30 files · site
+  ╭─ files · 1/31 ───────────────────────────────────────╮
+  │ ❯ 📦 all files (30 items) · A post                   │
+  │   [ ] 📄 file-1.jpg                                  │
+  │   [ ] 📄 file-2.jpg                                  │
+  │   [ ] 📄 file-3.jpg                                  │
+  │   [ ] 📄 file-4.jpg                                  │
+  │   [ ] 📄 file-5.jpg                                  │
+  │   [ ] 📄 file-6.jpg                                  │
+  │   [ ] 📄 file-7.jpg                                  │
+  │   [ ] 📄 file-8.jpg                                  │
+  ╰──────────────────────────────────────────────────────╯
+    ↑↓ move  space choose  ↵ download  esc back  ^c quit
+== select-archive-noask, width 100, altscreen true, hash e447bbfc
+== select-torrent, width 40, altscreen true, hash 49415fc8
+== select-torrent, width 60, altscreen true, hash 54ccef50
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+                    2 files · BitTorrent
+  ╭─ files ──────────────────────────────────────────────╮
+  │ ❯ 📦 all files (2 items)                             │
+  │   [ ] 📄 e1.mkv · 1 GB                               │
+  │   [ ] 📄 …/sub/sub/sub/sub/sub/sub/sub/sub/sub/e2…   │
+  ╰──────────────────────────────────────────────────────╯
+    ↑↓ move  space choose  ↵ download  esc back  ^c quit
+== select-torrent, width 100, altscreen true, hash 492334d9
+== select-torrent-one, width 40, altscreen true, hash c0fef280
+== select-torrent-one, width 60, altscreen true, hash fc934fa8
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+                    2 files · BitTorrent
+  ╭─ files ──────────────────────────────────────────────╮
+  │   📦 all files (2 items)                             │
+  │   [ ] 📄 e1.mkv · 1 GB                               │
+  │ ❯ [ ] 📄 …/sub/sub/sub/sub/sub/sub/sub/sub/sub/e2…   │
+  ╰──────────────────────────────────────────────────────╯
+    ↑↓ move  space choose  ↵ download  esc back  ^c quit
+== select-torrent-one, width 100, altscreen true, hash 2ca218cd
+== select-torrent-noask, width 40, altscreen true, hash c3f12fcc
+== select-torrent-noask, width 60, altscreen true, hash b1c2ef8c
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+                    2 files · BitTorrent
+  ╭─ files ──────────────────────────────────────────────╮
+  │   📦 all files (2 items)                             │
+  │ ❯ [ ] 📄 e1.mkv · 1 GB                               │
+  │   [ ] 📄 …/sub/sub/sub/sub/sub/sub/sub/sub/sub/e2…   │
+  ╰──────────────────────────────────────────────────────╯
+    ↑↓ move  space choose  ↵ download  esc back  ^c quit
+== select-torrent-noask, width 100, altscreen true, hash 75658df5
+== dest, width 40, altscreen true, hash b3e0907c
+== dest, width 60, altscreen true, hash 72be84d8
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+                         BitTorrent
+  ╭─ choose save folder ─────────────────────────────────╮
+  │ ❯ [↵] ~/Downloads (default)                          │
+  │   ~/Videos                                           │
+  │   Current folder (./)                                │
+  │   [O] Custom path…                                   │
+  ╰──────────────────────────────────────────────────────╯
+     ↑↓ choose  ↵ confirm  o custom  esc back  ^c quit
+== dest, width 100, altscreen true, hash b41d3491
+== dest-last, width 40, altscreen true, hash add99cfc
+== dest-last, width 60, altscreen true, hash 3c165bb8
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+                         BitTorrent
+  ╭─ choose save folder ─────────────────────────────────╮
+  │   [↵] ~/Downloads (default)                          │
+  │   ~/Videos                                           │
+  │   Current folder (./)                                │
+  │ ❯ [O] Custom path…                                   │
+  ╰──────────────────────────────────────────────────────╯
+     ↑↓ choose  ↵ confirm  o custom  esc back  ^c quit
+== dest-last, width 100, altscreen true, hash 48c09a91
+== dest-from-formats, width 40, altscreen true, hash c30dc7b1
+== dest-from-formats, width 60, altscreen true, hash a237c389
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                          A video
+                           1080p
+  ╭─ choose save folder ─────────────────────────────────╮
+  │ ❯ [↵] ~/Downloads (default)                          │
+  │   ~/Videos                                           │
+  │   Current folder (./)                                │
+  │   [O] Custom path…                                   │
+  ╰──────────────────────────────────────────────────────╯
+     ↑↓ choose  ↵ confirm  o custom  esc back  ^c quit
+== dest-from-formats, width 100, altscreen true, hash a491f48c
+== dest-custom, width 40, altscreen true, hash 46b3bcc0
+== dest-custom, width 60, altscreen true, hash cf45c46f
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+                         BitTorrent
+  ╭─ choose save folder ─────────────────────────────────╮
+  │ enter directory path (↵ confirm, esc back):          │
+  │ > /data                                              │
+  ╰──────────────────────────────────────────────────────╯
+     ↑↓ choose  ↵ confirm  o custom  esc back  ^c quit
+== dest-custom, width 100, altscreen true, hash 6c40c202
+== baking-start, width 40, altscreen true, hash 3a5e95a6
+== baking-start, width 60, altscreen true, hash 7320aacd
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+          ⣾  connecting to server…  · aria2c (16)
+              a add link  esc cancel  ^c quit
+== baking-start, width 100, altscreen true, hash 24937d6c
+== baking, width 40, altscreen true, hash 5d2da245
+== baking, width 60, altscreen true, hash a0d39588
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+       ██████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  25%
+       [2/2]     2 KB/s  1:30 left     · aria2c (16)
+              a add link  esc cancel  ^c quit
+== baking, width 100, altscreen true, hash 32a529df
+== baking-peers, width 40, altscreen true, hash 4e35ddf5
+== baking-peers, width 60, altscreen true, hash b7f7267b
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+       ██████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  25%
+                  · P2P (5 peers, 7 seeds)
+              a add link  esc cancel  ^c quit
+== baking-peers, width 100, altscreen true, hash e3e4179a
+== baking-playlist, width 40, altscreen true, hash 6fb629aa
+== baking-playlist, width 60, altscreen true, hash 604a3a41
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+         [2/9]     1 MB  2 KB/s      · aria2c (16)
+              a add link  esc cancel  ^c quit
+== baking-playlist, width 100, altscreen true, hash 15505794
+== baking-files, width 40, altscreen true, hash 7cefc7fc
+== baking-files, width 60, altscreen true, hash f4d6ee92
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+       ████████████████████░░░░░░░░░░░░░░░░░░░░  50%
+    [3/9 files]     10 B/s                · aria2c (16)
+              a add link  esc cancel  ^c quit
+== baking-files, width 100, altscreen true, hash cbc514cd
+== baking-unknown, width 40, altscreen true, hash 186d57f2
+== baking-unknown, width 60, altscreen true, hash 43f190d6
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+   [38;2;220;216;208m⣾ [m                       · aria2c
+                            (16)
+              a add link  esc cancel  ^c quit
+== baking-unknown, width 100, altscreen true, hash 468eaca4
+== baking-noaria, width 40, altscreen true, hash 12076a5c
+== baking-noaria, width 60, altscreen true, hash d0327dc2
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+                            5 B
+              a add link  esc cancel  ^c quit
+== baking-noaria, width 100, altscreen true, hash 04ccbf35
+== baking-processing, width 40, altscreen true, hash 7cb723ab
+== baking-processing, width 60, altscreen true, hash 1dbe2365
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+                  ⣾  processing / merging…
+              a add link  esc cancel  ^c quit
+== baking-processing, width 100, altscreen true, hash d41c742a
+== baking-seeding, width 40, altscreen true, hash 459ce401
+== baking-seeding, width 60, altscreen true, hash 263b66da
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+                  downloaded, now seeding
+          2 KB/s UL  ·  9 MB uploaded  ·  3 peers
+           a add link  esc stop seeding  ^c quit
+== baking-seeding, width 100, altscreen true, hash 2c02815b
+== baking-batch, width 40, altscreen true, hash 3a5e95a6
+== baking-batch, width 60, altscreen true, hash 7320aacd
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+          ⣾  connecting to server…  · aria2c (16)
+              a add link  esc cancel  ^c quit
+== baking-batch, width 100, altscreen true, hash 24937d6c
+== queue, width 40, altscreen true, hash 19d326ae
+== queue, width 60, altscreen true, hash 8305e068
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+       ██████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  25%
+                       · aria2c (16)
+               2 waiting · 1 done · 1 failed
+              a add link  esc cancel  ^c quit
+== queue, width 100, altscreen true, hash 97c00cab
+== queue-seeding, width 40, altscreen true, hash e91162bb
+== queue-seeding, width 60, altscreen true, hash c42d5f8f
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+                  downloaded, now seeding
+                 1 MB uploaded  ·  0 peers
+                     1 done · 1 failed
+           a add link  esc stop seeding  ^c quit
+== queue-seeding, width 100, altscreen true, hash bfad8798
+== queue-adding, width 40, altscreen true, hash ef5756a7
+== queue-adding, width 60, altscreen true, hash 9369d1bd
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+       ██████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  25%
+                       · aria2c (16)
+               2 waiting · 1 done · 1 failed
+  ╭─ next link ───────────────────────────────────┬──────╮
+  │ > https://x/4                                 │ add  │
+  ╰───────────────────────────────────────────────┴──────╯
+                 ↵ add  esc close  ^c quit
+== queue-adding, width 100, altscreen true, hash 0fc117d8
+== queue-adding-text, width 40, altscreen true, hash 85040cd1
+== queue-adding-text, width 60, altscreen true, hash ccc50753
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+       ██████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  25%
+                       · aria2c (16)
+               2 waiting · 1 done · 1 failed
+  ╭─ next link ───────────────────────────────────┬──────╮
+  │ > nope                                        │ add  │
+  ╰───────────────────────────────────────────────┴──────╯
+                 ↵ add  esc close  ^c quit
+== queue-adding-text, width 100, altscreen true, hash de3639b2
+== queue-note, width 40, altscreen true, hash 5e49f170
+== queue-note, width 60, altscreen true, hash e1a569e3
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         A torrent
+       ██████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  25%
+                       · aria2c (16)
+         2 waiting · 1 done · 1 failed · not a link
+              a add link  esc cancel  ^c quit
+== queue-note, width 100, altscreen true, hash 07bd02e0
+== baked, width 40, altscreen true, hash 7725b6e1
+== baked, width 60, altscreen true, hash d75a9587
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                         downloaded
+                         /dl/a.zip
+                     ↵ download another
+               ↵ again  ^s settings  ^c quit
+== baked, width 100, altscreen true, hash fed7bce2
+== baked-partial, width 40, altscreen true, hash 72078e7b
+== baked-partial, width 60, altscreen true, hash b06feb0c
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+           ✦ update available: 1.0.0 → v9.9.9 ()
+                   downloaded · 2 failed
+                            /dl
+                        ✗ disk full
+                     ↵ download another
+               ↵ again  ^s settings  ^c quit
+== baked-partial, width 100, altscreen true, hash cb562aa9
+== baked-failures, width 40, altscreen true, hash 59f88432
+== baked-failures, width 60, altscreen true, hash 937042f0
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                   downloaded · 7 failed
+                            /dl
+                           ✗ 3: c
+                           ✗ 4: d
+                           ✗ 5: e
+                           ✗ 6: f
+   ✗ 7: long long long long long long long long long long
+   long long long long long long long long long long long
+                             l…
+                     ↵ download another
+               ↵ again  ^s settings  ^c quit
+== baked-failures, width 100, altscreen true, hash eebb8322
+== error, width 40, altscreen true, hash d9bde494
+== error, width 60, altscreen true, hash 256e63b1
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                      download failed
+  something went wrong something went wrong something went
+      wrong something went wrong something went wrong
+  something went wrong something went wrong something went
+                           wrong
+                          ↵ retry
+                      ↵ retry  ^c quit
+== error, width 100, altscreen true, hash aa87a59b
+== seed-prompt, width 40, altscreen true, hash e59fdf24
+== seed-prompt, width 60, altscreen true, hash dd42f43b
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+   Enter local file or folder path. A .torrent and magnet
+                  link will be generated.
+  ╭─ seed file or directory ──────────────────────┬──────╮
+  │ > /path/to/folder or file to seed...          │ seed │
+  ╰───────────────────────────────────────────────┴──────╯
+                ↵ seed  esc cancel  ^c quit
+== seed-prompt, width 100, altscreen true, hash 7cc75ea6
+== seed-prompt-missing, width 40, altscreen true, hash 55443fb1
+== seed-prompt-missing, width 60, altscreen true, hash 30d01682
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+   Enter local file or folder path. A .torrent and magnet
+                  link will be generated.
+  ╭─ seed file or directory ──────────────────────┬──────╮
+  │ > /no/such/file                               │ seed │
+  ╰───────────────────────────────────────────────┴──────╯
+                ↵ seed  esc cancel  ^c quit
+== seed-prompt-missing, width 100, altscreen true, hash 28b4522b
+== seed-prompt-ok, width 40, altscreen true, hash cd97e5b0
+== seed-prompt-ok, width 60, altscreen true, hash 93f92463
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+   Enter local file or folder path. A .torrent and magnet
+                  link will be generated.
+  ╭─ seed file or directory ──────────────────────┬──────╮
+  │ > .                                           │ seed │
+  ╰───────────────────────────────────────────────┴──────╯
+                ↵ seed  esc cancel  ^c quit
+== seed-prompt-ok, width 100, altscreen true, hash 4fbb28ea
+== seeding, width 40, altscreen true, hash 921ace95
+== seeding, width 60, altscreen true, hash e1cb5747
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                          my files
+          2 KB/s UL  ·  9 MB uploaded  ·  3 peers
+    Magnet copied to clipboard! (press y to copy again)
+              y copy magnet  esc stop  ^c quit
+== seeding, width 100, altscreen true, hash 9f6829ea
+== seeding-unnamed, width 40, altscreen true, hash f886aaca
+== seeding-unnamed, width 60, altscreen true, hash 1c59b860
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+                       Seeding Active
+                          0 peers
+                   (press y to copy again)
+              y copy magnet  esc stop  ^c quit
+== seeding-unnamed, width 100, altscreen true, hash 245e69d5
+== settings-general, width 40, altscreen true, hash 8fe602ef
+== settings-general, width 60, altscreen true, hash 5be8f413
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+  ╭─ settings ───────────────────────────────────────────╮
+  │ [General]  Video   Audio   Torrent                   │
+  │ ──────────────────────────────────────────────────── │
+  │ > ask save location                   [ always ask ] │
+  │   default save dir                   [ ~/Downloads ] │
+  │   color theme                             [ bakery ] │
+  │   desktop notifications                      [ off ] │
+  │   auto-paste clipboard                       [ off ] │
+  │   speed limit                          [ unlimited ] │
+  ╰──────────────────────────────────────────────────────╯
+     tab/[/] tab  ↑↓ select  ⇄ cycle  ↵ edit  esc close
+== settings-general, width 100, altscreen true, hash 12224f9e
+== settings-dir, width 40, altscreen true, hash d3ebae45
+== settings-dir, width 60, altscreen true, hash 5348a831
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+  ╭─ settings ───────────────────────────────────────────╮
+  │ [General]  Video   Audio   Torrent                   │
+  │ ──────────────────────────────────────────────────── │
+  │   ask save location                   [ always ask ] │
+  │ > default save dir                   [ ~/Downloads ] │
+  │   color theme                             [ bakery ] │
+  │   desktop notifications                      [ off ] │
+  │   auto-paste clipboard                       [ off ] │
+  │   speed limit                          [ unlimited ] │
+  ╰──────────────────────────────────────────────────────╯
+     tab/[/] tab  ↑↓ select  ⇄ cycle  ↵ edit  esc close
+== settings-dir, width 100, altscreen true, hash 728a1324
+== settings-dir-edit, width 40, altscreen true, hash 1e832c0a
+== settings-dir-edit, width 60, altscreen true, hash 32a40a28
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+  ╭─ settings ───────────────────────────────────────────╮
+  │ [General]  Video   Audio   Torrent                   │
+  │ ──────────────────────────────────────────────────── │
+  │   ask save location                   [ always ask ] │
+  │ > default save dir       [ /data                   ] │
+  │   color theme                             [ bakery ] │
+  │   desktop notifications                      [ off ] │
+  │   auto-paste clipboard                       [ off ] │
+  │   speed limit                          [ unlimited ] │
+  ╰──────────────────────────────────────────────────────╯
+     tab/[/] tab  ↑↓ select  ⇄ cycle  ↵ edit  esc close
+== settings-dir-edit, width 100, altscreen true, hash 8b944605
+== settings-dir-edit-empty, width 40, altscreen true, hash c84c1c11
+== settings-dir-edit-empty, width 60, altscreen true, hash 7e80066d
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+  ╭─ settings ───────────────────────────────────────────╮
+  │ [General]  Video   Audio   Torrent                   │
+  │ ──────────────────────────────────────────────────── │
+  │   ask save location                   [ always ask ] │
+  │ > default save dir       [                         ] │
+  │   color theme                             [ bakery ] │
+  │   desktop notifications                      [ off ] │
+  │   auto-paste clipboard                       [ off ] │
+  │   speed limit                          [ unlimited ] │
+  ╰──────────────────────────────────────────────────────╯
+     tab/[/] tab  ↑↓ select  ⇄ cycle  ↵ edit  esc close
+== settings-dir-edit-empty, width 100, altscreen true, hash 43335b08
+== settings-theme, width 40, altscreen true, hash a4d38069
+== settings-theme, width 60, altscreen true, hash 272062dd
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+  ╭─ settings ───────────────────────────────────────────╮
+  │ [General]  Video   Audio   Torrent                   │
+  │ ──────────────────────────────────────────────────── │
+  │   ask save location                   [ always ask ] │
+  │   default save dir                   [ ~/Downloads ] │
+  │ > color theme                             [ bakery ] │
+  │   desktop notifications                      [ off ] │
+  │   auto-paste clipboard                       [ off ] │
+  │   speed limit                          [ unlimited ] │
+  ╰──────────────────────────────────────────────────────╯
+     tab/[/] tab  ↑↓ select  ⇄ cycle  ↵ edit  esc close
+== settings-theme, width 100, altscreen true, hash 7f5e9d10
+== settings-video, width 40, altscreen true, hash 1eb34634
+== settings-video, width 60, altscreen true, hash aaa7fc2c
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+  ╭─ settings ───────────────────────────────────────────╮
+  │  General  [Video]  Audio   Torrent                   │
+  │ ──────────────────────────────────────────────────── │
+  │   video format (container)                   [ mp4 ] │
+  │   video codec preference                    [ auto ] │
+  │   auto-select quality                        [ ask ] │
+  │   subtitles                                  [ off ] │
+  │   subtitle languages                       [ vi,en ] │
+  │   sponsorblock                               [ off ] │
+  │ > browser cookies                           [ none ] │
+  ╰──────────────────────────────────────────────────────╯
+     tab/[/] tab  ↑↓ select  ⇄ cycle  ↵ edit  esc close
+== settings-video, width 100, altscreen true, hash 7bdc148f
+== settings-audio, width 40, altscreen true, hash 4194377e
+== settings-audio, width 60, altscreen true, hash 28ba54f2
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+  ╭─ settings ───────────────────────────────────────────╮
+  │  General   Video  [Audio]  Torrent                   │
+  │ ──────────────────────────────────────────────────── │
+  │   audio format                               [ mp3 ] │
+  │ > embed audio tags & cover                    [ on ] │
+  │   download synced lyrics (.lrc)              [ off ] │
+  │   write thumbnail image                      [ off ] │
+  ╰──────────────────────────────────────────────────────╯
+     tab/[/] tab  ↑↓ select  ⇄ cycle  ↵ edit  esc close
+== settings-audio, width 100, altscreen true, hash 9f963419
+== settings-torrent, width 40, altscreen true, hash 572d58e1
+== settings-torrent, width 60, altscreen true, hash c174655a
+                    .,cdxkkxoc,.
+                 'cdkdxxdkkdxkkkd:.
+               .dkkkkdxxdkdxkxxkkkko
+               okkkkkkkkkkkkkkOKXXXXXK0Okc.
+                dkkkkkkkkkkx0WNNK000000KXNWk
+                  .kkkkkkkkOMKdc::::::::cd0Mx
+                            'xc:::::::::::d;
+                 feed a link, bake a file.
+    youtube · x · instagram · soundcloud · torrent · and
+                            more
+  ╭─ settings ───────────────────────────────────────────╮
+  │  General   Video   Audio  [Torrent]                  │
+  │ ──────────────────────────────────────────────────── │
+  │   aria2c accelerator                          [ on ] │
+  │ > aria2c connections (-x -s)                  [ 16 ] │
+  │   torrent seed ratio                         [ off ] │
+  │   default search category                    [ all ] │
+  │   default search sort                      [ seeds ] │
+  ╰──────────────────────────────────────────────────────╯
+     tab/[/] tab  ↑↓ select  ⇄ cycle  ↵ edit  esc close
+== settings-torrent, width 100, altscreen true, hash db277287
+== search-input, width 40, altscreen true, hash 2ebcd55d
+== search-input, width 60, altscreen true, hash 525161a5
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ █ Search keywords or paste magnet link…              │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 1 ─────────────────────────────────╮
+ │ 28 results across sources · sort: seeds ↓              │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │     1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 1   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-input, width 100, altscreen true, hash d99d646a
+== search-input, width 130, altscreen true, hash 7ae412cb
+== search-input-query, width 40, altscreen true, hash f21f0194
+== search-input-query, width 60, altscreen true, hash ddd5f27e
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ frieren█                                             │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Results (28) · Page 1 ────────────────────────────────╮
+ │ 28 results across sources · sort: seeds ↓              │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │     1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 1   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-input-query, width 100, altscreen true, hash b173c0e9
+== search-input-query, width 130, altscreen true, hash 9bcf14e8
+== search-input-magnet, width 40, altscreen true, hash 9ec0d45e
+== search-input-magnet, width 60, altscreen true, hash 232d9290
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ magnet:?xt=q█                                        │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Results (28) · Page 1 ────────────────────────────────╮
+ │ 28 results across sources · sort: seeds ↓              │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │     1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 1   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-input-magnet, width 100, altscreen true, hash 66077c57
+== search-input-magnet, width 130, altscreen true, hash 1b0689e2
+== search-input-history, width 40, altscreen true, hash 2ebcd55d
+== search-input-history, width 60, altscreen true, hash 525161a5
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ █ Search keywords or paste magnet link…              │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 1 ─────────────────────────────────╮
+ │ 28 results across sources · sort: seeds ↓              │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │     1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 1   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-input-history, width 100, altscreen true, hash d99d646a
+== search-input-history, width 130, altscreen true, hash 7ae412cb
+== search-content, width 40, altscreen true, hash fd32c05a
+== search-content, width 60, altscreen true, hash 54e6226a
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 1 ─────────────────────────────────╮
+ │ 28 results across sources · sort: seeds ↓              │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │ ❯   1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 1   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-content, width 100, altscreen true, hash 7bb714e1
+== search-content, width 130, altscreen true, hash 3413d90c
+== search-content-noask, width 40, altscreen true, hash fd32c05a
+== search-content-noask, width 60, altscreen true, hash 54e6226a
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 1 ─────────────────────────────────╮
+ │ 28 results across sources · sort: seeds ↓              │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │ ❯   1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 1   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-content-noask, width 100, altscreen true, hash 7bb714e1
+== search-content-noask, width 130, altscreen true, hash 3413d90c
+== search-content-middle, width 40, altscreen true, hash 18319454
+== search-content-middle, width 60, altscreen true, hash 199953d2
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 3 ─────────────────────────────────╮
+ │ 28 results across sources · sort: seeds ↓              │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │     1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │ ❯  15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 3   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-content-middle, width 100, altscreen true, hash c40a81c5
+== search-content-middle, width 130, altscreen true, hash 10e300a4
+== search-content-last, width 40, altscreen true, hash b45bf479
+== search-content-last, width 60, altscreen true, hash 1da791d6
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ frieren                                              │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Results (28) · Page 1 ────────────────────────────────╮
+ │ 28 results across sources · sort: seeds ↓              │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │    17 Item 13                      13 MB       -   TPB │
+ │    18 Item 14                      14 MB       -   TPB │
+ │    19 Item 15                      15 MB       -   TPB │
+ │    20 Item 16                      16 MB       -   TPB │
+ │    21 Item 17                      17 MB       -   TPB │
+ │    22 Item 18                      18 MB       -   TPB │
+ │    23 Item 19                      19 MB       -   TPB │
+ │    24 Item 20                      20 MB       -   TPB │
+ │    25 Item 21                      21 MB       -   TPB │
+ │    26 Item 22                      22 MB       -   TPB │
+ │    27 Item 23                      23 MB       -   TPB │
+ │ ❯  28 Item 24                      24 MB       -   TPB │
+ │ [▲ 13–28 of 28 ▼]   ·   page 1   (press "[" or "]" for │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-content-last, width 100, altscreen true, hash 3b966889
+== search-content-last, width 130, altscreen true, hash dc3c3709
+== search-content-filter, width 40, altscreen true, hash 5dc5ef67
+== search-content-filter, width 60, altscreen true, hash 17bea626
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (2 [≥5s]) · Page 1 ────────────────────────────╮
+ │ 2 results across sources · sort: seeds ↓ · min seeds:  │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │     1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │ ❯   2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │ [▲ 1–2 of 2 ▼]   ·   page 1   (press "[" or "]" for pr │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-content-filter, width 100, altscreen true, hash e5a836ef
+== search-content-filter, width 130, altscreen true, hash 481db636
+== search-content-sort, width 40, altscreen true, hash 50ec73d2
+== search-content-sort, width 60, altscreen true, hash c3d2ffbe
+         🍞 anpan · torrent search & browse  ✓ note
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 1 ─────────────────────────────────╮
+ │ 28 results across sources · sort: odd                  │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │ ❯   1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 1   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-content-sort, width 100, altscreen true, hash 7d95c631
+== search-content-sort, width 130, altscreen true, hash edc7e23c
+== search-content-many, width 40, altscreen true, hash 713a3412
+== search-content-many, width 60, altscreen true, hash d3fbed1d
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (1068) · Page 1 ───────────────────────────────╮
+ │ 1068 results across sources · sort: seeds ↓            │
+ │                                                        │
+ │      # Title                        Size   Seeds   Src │
+ │ ❯    1 Alpha (2024) [1080p]         5 GB     900   YTS │
+ │      2 Beta - 01 with a very …    300 MB      15   SUB │
+ │      3 Gamma                           -       0  SOME │
+ │      4 Item 0                          -       -   TPB │
+ │      5 Item 1                       1 MB       -   TPB │
+ │      6 Item 2                       2 MB       -   TPB │
+ │      7 Item 3                       3 MB       -   TPB │
+ │      8 Item 4                       4 MB       -   TPB │
+ │      9 Item 5                       5 MB       -   TPB │
+ │     10 Item 6                       6 MB       -   TPB │
+ │     11 Item 7                       7 MB       -   TPB │
+ │     12 Item 8                       8 MB       -   TPB │
+ │     13 Item 9                       9 MB       -   TPB │
+ │     14 Item 10                     10 MB       -   TPB │
+ │     15 Item 11                     11 MB       -   TPB │
+ │     16 Item 12                     12 MB       -   TPB │
+ │ [▲ 1–16 of 1068 ▼]   ·   page 1   (press "[" or "]" fo │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-content-many, width 100, altscreen true, hash 45e8bba0
+== search-content-many, width 130, altscreen true, hash ab60a47c
+== search-content-empty, width 40, altscreen true, hash 00119f41
+== search-content-empty, width 60, altscreen true, hash e3af876e
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest ───────────────────────────────────────────────╮
+ │ Type keywords above or browse latest releases          │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-content-empty, width 100, altscreen true, hash df068cc8
+== search-content-empty, width 130, altscreen true, hash bf0c5890
+== search-content-none, width 40, altscreen true, hash eb048406
+== search-content-none, width 60, altscreen true, hash 52951c46
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ nothing like it                                      │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Results ──────────────────────────────────────────────╮
+ │ No results for "nothing like it". Try other keywords.  │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-content-none, width 100, altscreen true, hash c43fc16e
+== search-content-none, width 130, altscreen true, hash c2cb3d12
+== search-content-searching, width 40, altscreen true, hash 3eaf2ebf
+== search-content-searching, width 60, altscreen true, hash 72de3b31
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 1 ─────────────────────────────────╮
+ │ Searching torrent sources…                             │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │ ❯   1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 1   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-content-searching, width 100, altscreen true, hash 428134cc
+== search-content-searching, width 130, altscreen true, hash 024b5da5
+== search-sidebar, width 40, altscreen true, hash 95d33400
+== search-sidebar, width 60, altscreen true, hash e66aea76
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 1 ─────────────────────────────────╮
+ │ 28 results across sources · sort: seeds ↓              │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │     1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 1   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-sidebar, width 100, altscreen true, hash e4266239
+== search-sidebar, width 130, altscreen true, hash f690f0bc
+== search-sidebar-last, width 40, altscreen true, hash 702368cc
+== search-sidebar-last, width 60, altscreen true, hash 38e808aa
+             🍞 anpan · torrent search & browse
+          All  Anime  Movies  TV  [Games]  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 1 ─────────────────────────────────╮
+ │ 28 results across sources · sort: seeds ↓              │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │     1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 1   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-sidebar-last, width 100, altscreen true, hash 19bf7b8d
+== search-sidebar-last, width 130, altscreen true, hash 22690390
+== search-sidebar-unknown, width 40, altscreen true, hash 4bb6b676
+== search-sidebar-unknown, width 60, altscreen true, hash 838f09fc
+             🍞 anpan · torrent search & browse
+           All  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 1 ─────────────────────────────────╮
+ │ 28 results across sources · sort: seeds ↓              │
+ │                                                        │
+ │     # Title                         Size   Seeds   Src │
+ │     1 Alpha (2024) [1080p]          5 GB     900   YTS │
+ │     2 Beta - 01 with a very l…    300 MB      15   SUB │
+ │     3 Gamma                            -       0  SOME │
+ │     4 Item 0                           -       -   TPB │
+ │     5 Item 1                        1 MB       -   TPB │
+ │     6 Item 2                        2 MB       -   TPB │
+ │     7 Item 3                        3 MB       -   TPB │
+ │     8 Item 4                        4 MB       -   TPB │
+ │     9 Item 5                        5 MB       -   TPB │
+ │    10 Item 6                        6 MB       -   TPB │
+ │    11 Item 7                        7 MB       -   TPB │
+ │    12 Item 8                        8 MB       -   TPB │
+ │    13 Item 9                        9 MB       -   TPB │
+ │    14 Item 10                      10 MB       -   TPB │
+ │    15 Item 11                      11 MB       -   TPB │
+ │    16 Item 12                      12 MB       -   TPB │
+ │ [▲ 1–16 of 28 ▼]   ·   page 1   (press "[" or "]" for  │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-sidebar-unknown, width 100, altscreen true, hash 3d052ba3
+== search-sidebar-unknown, width 130, altscreen true, hash 65303df2
+== search-detail, width 40, altscreen true, hash cfdabe81
+== search-detail, width 60, altscreen true, hash 20abb920
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 1 ─────────────────────────────────╮
+ │ Beta - 01 with a very long title that has to be…  SUB  │
+ │ ────────────────────────────────────────────────────   │
+ │                                                        │
+ │ Size:    300 MB                                        │
+ │ Health:  15 seeders · 0 leechers                       │
+ │ Category: anime                                        │
+ │ Hash:    bb                                            │
+ │ Magnet:  magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbb…  │
+ │                                                        │
+ │ ↵/d Download   D Folder   c Files   y Copy   esc/i Clo │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-detail, width 100, altscreen true, hash acc522d2
+== search-detail, width 130, altscreen true, hash f8db8826
+== search-detail-bare, width 40, altscreen true, hash 61c9eff7
+== search-detail-bare, width 60, altscreen true, hash cc39901e
+             🍞 anpan · torrent search & browse
+          [All]  Anime  Movies  TV  Games  Seeding
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Latest (28) · Page 1 ─────────────────────────────────╮
+ │ Bare                                                   │
+ │ ────────────────────────────────────────────────────   │
+ │                                                        │
+ │ Size:    -                                             │
+ │ Health:  -                                             │
+ │                                                        │
+ │ ↵/d Download   D Folder   c Files   y Copy   esc/i Clo │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-detail-bare, width 100, altscreen true, hash 132e50a4
+== search-detail-bare, width 130, altscreen true, hash d6f94d88
+== search-seeding-off, width 40, altscreen true, hash f26f752c
+== search-seeding-off, width 60, altscreen true, hash 4f05de06
+             🍞 anpan · torrent search & browse
+          All  Anime  Movies  TV  Games  [Seeding]
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Seeding ──────────────────────────────────────────────╮
+ │ No active torrent seeding session.                     │
+ │                                                        │
+ │ Press ^E or drop a file/folder to seed to BitTorrent.  │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-seeding-off, width 100, altscreen true, hash 3c68b21c
+== search-seeding-off, width 130, altscreen true, hash f6df3728
+== search-seeding, width 40, altscreen true, hash 4c2dd087
+== search-seeding, width 60, altscreen true, hash 697546f9
+             🍞 anpan · torrent search & browse
+          All  Anime  Movies  TV  Games  [Seeding]
+ ╭─ Search ───────────────────────────────────────────────╮
+ │ ❯ Search keywords or paste magnet link…                │
+ ╰────────────────────────────────────────────────────────╯
+ ╭─ Seeding ──────────────────────────────────────────────╮
+ │ Active Seeding Session                                 │
+ │                                                        │
+ │ Name: my files                                         │
+ │ Upload Speed: 2 KB/s                                   │
+ │ Uploaded: 9 MB                                         │
+ │ Peers: 3                                               │
+ │                                                        │
+ │ Magnet: magnet:?xt=s                                   │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ │                                                        │
+ ╰────────────────────────────────────────────────────────╯
+              ↑↓ move  ↵ dl  i info  esc back
+== search-seeding, width 100, altscreen true, hash 9a69542d
+== search-seeding, width 130, altscreen true, hash 7432d6b1

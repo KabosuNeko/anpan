@@ -1,0 +1,1537 @@
+== input
+space: url=" " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+s: stage=settings
+a: url="a" true; cmd
+c: url="c" true; cmd
+d: url="d" true; cmd
+D: url="D" true; cmd
+f: url="f" true; cmd
+F: url="F" true; cmd
+h: url="h" true; cmd
+i: url="i" true; cmd
+I: url="I" true; cmd
+l: url="l" true; cmd
+n: url="n" true; cmd
+o: url="o" true; cmd
+O: url="O" true; cmd
+p: url="p" true; cmd
+s: url="s" true; cmd
+y: url="y" true; cmd
+Y: url="Y" true; cmd
+z: url="z" true; cmd
+[: url="[" true; cmd
+]: url="]" true; cmd
+<: url="<" true; cmd
+>: url=">" true; cmd
+/: url="/" true; cmd
+1: url="1" true; cmd
+2: url="2" true; cmd
+3: url="3" true; cmd
+4: url="4" true; cmd
+5: url="5" true; cmd
+== input-clipboard
+enter: stage=probing; status=probing target…; history=0 ["typed"]; cmd
+tab: url="https://x/clip" true
+left: cmd
+home: cmd
+backspace: url="type" true; cmd
+space: url="typed " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+s: stage=settings
+ctrl+u: url="" true; cmd
+a: url="typeda" true; cmd
+c: url="typedc" true; cmd
+d: url="typedd" true; cmd
+D: url="typedD" true; cmd
+f: url="typedf" true; cmd
+F: url="typedF" true; cmd
+h: url="typedh" true; cmd
+i: url="typedi" true; cmd
+I: url="typedI" true; cmd
+l: url="typedl" true; cmd
+n: url="typedn" true; cmd
+o: url="typedo" true; cmd
+O: url="typedO" true; cmd
+p: url="typedp" true; cmd
+s: url="typeds" true; cmd
+y: url="typedy" true; cmd
+Y: url="typedY" true; cmd
+z: url="typedz" true; cmd
+[: url="typed[" true; cmd
+]: url="typed]" true; cmd
+<: url="typed<" true; cmd
+>: url="typed>" true; cmd
+/: url="typed/" true; cmd
+1: url="typed1" true; cmd
+2: url="typed2" true; cmd
+3: url="typed3" true; cmd
+4: url="typed4" true; cmd
+5: url="typed5" true; cmd
+== input-update
+space: url=" " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+s: stage=settings
+a: url="a" true; cmd
+c: url="c" true; cmd
+d: url="d" true; cmd
+D: url="D" true; cmd
+f: url="f" true; cmd
+F: url="F" true; cmd
+h: url="h" true; cmd
+i: url="i" true; cmd
+I: url="I" true; cmd
+l: url="l" true; cmd
+n: url="n" true; cmd
+o: url="o" true; cmd
+O: url="O" true; cmd
+p: url="p" true; cmd
+s: url="s" true; cmd
+y: url="y" true; cmd
+Y: url="Y" true; cmd
+z: url="z" true; cmd
+[: url="[" true; cmd
+]: url="]" true; cmd
+<: url="<" true; cmd
+>: url=">" true; cmd
+/: url="/" true; cmd
+1: url="1" true; cmd
+2: url="2" true; cmd
+3: url="3" true; cmd
+4: url="4" true; cmd
+5: url="5" true; cmd
+== probing
+esc: stage=input; op=1; ctx cancelled
+ctrl+c: ended=true ; quit=true
+== probing-batch
+esc: stage=error; err=cancelled; ended=false cancelled; op=1; ctx cancelled; cmd
+ctrl+c: ended=true ; quit=true
+== direct
+esc: stage=input
+enter: stage=dest; dest=0 false "a.zip" "16 connections · direct file"
+down: choice=1
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: choice=1
+== direct-cancel
+esc: stage=input
+enter: stage=input
+up: choice=0
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+k: choice=0
+== direct-noask
+esc: stage=input
+enter: stage=baking; chosen=~/Downloads; progress=1 false false; cmd
+down: choice=1
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: choice=1
+== direct-outdir
+esc: stage=input
+enter: stage=baking; chosen=/flag; progress=1 false false; cmd
+down: choice=1
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: choice=1
+== torrent
+esc: stage=input
+enter: stage=dest; dest=0 false "A torrent" "BitTorrent P2P transfer · aria2c"
+down: choice=1
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: choice=1
+== torrent-files
+esc: stage=input
+enter: stage=probing; status=reading the file list…; cmd
+up: choice=0
+down: choice=2
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: choice=2
+ctrl+k: choice=0
+== torrent-cancel
+esc: stage=input
+enter: stage=input
+up: choice=1
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+k: choice=1
+== torrent-noask
+esc: stage=input
+enter: stage=baking; chosen=~/Downloads; progress=1 false false; cmd
+down: choice=1
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: choice=1
+== playlist
+esc: stage=input
+enter: stage=selecting; playlist=true; portions=["all tracks · mp3 (audio only)" "all tracks · opus (original audio)" "all videos · mp4 (best quality)"]
+down: choice=1
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: choice=1
+== playlist-single
+esc: stage=input
+enter: stage=probing; status=probing single track…; cmd
+up: choice=0
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+k: choice=0
+== select-video
+esc: stage=input
+enter: stage=dest
+down: portion=1
+pgdown: portion=2
+end: portion=2
+ctrl+c: ended=true ; quit=true
+ctrl+d: portion=2
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: portion=1
+== select-video-last
+esc: stage=input
+enter: stage=dest
+up: portion=1
+pgup: portion=0
+home: portion=0
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+k: portion=1
+ctrl+u: portion=0
+== select-video-noask
+esc: stage=input
+enter: stage=baking; chosen=~/Downloads; progress=1 false false; cmd
+down: portion=1
+pgdown: portion=2
+end: portion=2
+ctrl+c: ended=true ; quit=true
+ctrl+d: portion=2
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: portion=1
+== select-archive
+esc: stage=input
+enter: stage=dest; archive=["file-1.jpg" "file-2.jpg" "file-3.jpg" "file-4.jpg" "file-5.jpg" "file-6.jpg" "file-7.jpg" "file-8.jpg" "file-9.jpg" "file-10.jpg" "file-11.jpg" "file-12.jpg" "file-13.jpg" "file-14.jpg" "file-15.jpg" "file-16.jpg" "file-17.jpg" "file-18.jpg" "file-19.jpg" "file-20.jpg" "file-21.jpg" "file-22.jpg" "file-23.jpg" "file-24.jpg" "file-25.jpg" "file-26.jpg" "file-27.jpg" "file-28.jpg" "file-29.jpg" "file-30.jpg"]; dest=0 false "A post" "Archive batch (30 items)"
+down: portion=1
+pgdown: portion=10
+end: portion=30
+ctrl+c: ended=true ; quit=true
+ctrl+d: portion=10
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: portion=1
+== select-archive-one
+esc: stage=input
+enter: stage=dest; archive=["file-25.jpg"]; dest=0 false "A post" "Archive batch (1 items)"
+up: portion=24
+down: portion=26
+pgup: portion=15
+pgdown: portion=30
+home: portion=0
+end: portion=30
+space: portion=26; picked=map[25:true]
+ctrl+c: ended=true ; quit=true
+ctrl+d: portion=30
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: portion=26
+ctrl+k: portion=24
+ctrl+u: portion=15
+== select-archive-picked
+esc: stage=input
+enter: stage=dest; archive=["file-1.jpg" "file-2.jpg"]; dest=0 false "A post" "Archive batch (2 items)"
+up: portion=1
+down: portion=3
+pgup: portion=0
+pgdown: portion=12
+home: portion=0
+end: portion=30
+space: portion=3; picked=map[1:true]
+ctrl+c: ended=true ; quit=true
+ctrl+d: portion=12
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: portion=3
+ctrl+k: portion=1
+ctrl+u: portion=0
+== select-archive-noask
+esc: stage=input
+enter: stage=baking; archive=["file-1.jpg" "file-2.jpg" "file-3.jpg" "file-4.jpg" "file-5.jpg" "file-6.jpg" "file-7.jpg" "file-8.jpg" "file-9.jpg" "file-10.jpg" "file-11.jpg" "file-12.jpg" "file-13.jpg" "file-14.jpg" "file-15.jpg" "file-16.jpg" "file-17.jpg" "file-18.jpg" "file-19.jpg" "file-20.jpg" "file-21.jpg" "file-22.jpg" "file-23.jpg" "file-24.jpg" "file-25.jpg" "file-26.jpg" "file-27.jpg" "file-28.jpg" "file-29.jpg" "file-30.jpg"]; chosen=~/Downloads; progress=30 false false; cmd
+down: portion=1
+pgdown: portion=10
+end: portion=30
+ctrl+c: ended=true ; quit=true
+ctrl+d: portion=10
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: portion=1
+== select-torrent
+esc: stage=input
+enter: stage=dest; dest=0 false "A torrent" "BitTorrent P2P transfer · aria2c"
+down: portion=1
+pgdown: portion=2
+end: portion=2
+ctrl+c: ended=true ; quit=true
+ctrl+d: portion=2
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: portion=1
+== select-torrent-one
+esc: stage=input
+enter: stage=dest; target=torrent magnet:?xt=a [2]; dest=0 false "A torrent" "BitTorrent P2P transfer · aria2c"
+up: portion=1
+pgup: portion=0
+home: portion=0
+space: picked=map[2:true]
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+k: portion=1
+ctrl+u: portion=0
+== select-torrent-noask
+esc: stage=input
+enter: stage=baking; target=torrent magnet:?xt=a [1]; chosen=~/Downloads; progress=1 false false; cmd
+up: portion=0
+down: portion=2
+pgup: portion=0
+pgdown: portion=2
+home: portion=0
+end: portion=2
+space: portion=2; picked=map[1:true]
+ctrl+c: ended=true ; quit=true
+ctrl+d: portion=2
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: portion=2
+ctrl+k: portion=0
+ctrl+u: portion=0
+== dest
+esc: stage=input
+enter: stage=baking; chosen=~/Downloads; progress=1 false false; cmd
+down: dest=1 false "A torrent" "BitTorrent"
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: dest=1 false "A torrent" "BitTorrent"
+o: dest=0 true "A torrent" "BitTorrent"; destInput="~/Downloads" true
+O: dest=0 true "A torrent" "BitTorrent"; destInput="~/Downloads" true
+== dest-last
+esc: stage=input
+enter: dest=3 true "A torrent" "BitTorrent"; destInput="~/Downloads" true
+up: dest=2 false "A torrent" "BitTorrent"
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+k: dest=2 false "A torrent" "BitTorrent"
+o: dest=3 true "A torrent" "BitTorrent"; destInput="~/Downloads" true
+O: dest=3 true "A torrent" "BitTorrent"; destInput="~/Downloads" true
+== dest-from-formats
+esc: stage=selecting
+enter: stage=baking; chosen=~/Downloads; progress=1 false false; cmd
+down: dest=1 false "A video" "1080p"
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: dest=1 false "A video" "1080p"
+o: dest=0 true "A video" "1080p"; destInput="~/Downloads" true
+O: dest=0 true "A video" "1080p"; destInput="~/Downloads" true
+== dest-custom
+esc: dest=0 false "A torrent" "BitTorrent"
+enter: stage=baking; chosen=/data; progress=1 false false; cmd
+left: cmd
+home: cmd
+backspace: destInput="/dat" true; cmd
+space: destInput="/data " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+u: destInput="" true; cmd
+a: destInput="/dataa" true; cmd
+c: destInput="/datac" true; cmd
+d: destInput="/datad" true; cmd
+D: destInput="/dataD" true; cmd
+f: destInput="/dataf" true; cmd
+F: destInput="/dataF" true; cmd
+h: destInput="/datah" true; cmd
+i: destInput="/datai" true; cmd
+I: destInput="/dataI" true; cmd
+l: destInput="/datal" true; cmd
+n: destInput="/datan" true; cmd
+o: destInput="/datao" true; cmd
+O: destInput="/dataO" true; cmd
+p: destInput="/datap" true; cmd
+s: destInput="/datas" true; cmd
+y: destInput="/datay" true; cmd
+Y: destInput="/dataY" true; cmd
+z: destInput="/dataz" true; cmd
+[: destInput="/data[" true; cmd
+]: destInput="/data]" true; cmd
+<: destInput="/data<" true; cmd
+>: destInput="/data>" true; cmd
+/: destInput="/data/" true; cmd
+1: destInput="/data1" true; cmd
+2: destInput="/data2" true; cmd
+3: destInput="/data3" true; cmd
+4: destInput="/data4" true; cmd
+5: destInput="/data5" true; cmd
+== baking-start
+esc: stage=input; op=1; ctx cancelled
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== baking
+esc: stage=input; op=1; ctx cancelled
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== baking-peers
+esc: stage=input; op=1; ctx cancelled
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== baking-playlist
+esc: stage=input; op=1; ctx cancelled
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== baking-files
+esc: stage=input; op=1; ctx cancelled
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== baking-unknown
+esc: stage=input; op=1; ctx cancelled
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== baking-noaria
+esc: stage=input; op=1; ctx cancelled
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== baking-processing
+esc: stage=input; op=1; ctx cancelled
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== baking-seeding
+esc: stage=baked; final=/dl 0 <nil>; op=1; ctx cancelled
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== baking-batch
+esc: stage=input; ctx cancelled
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== queue
+esc: target=  []; dest=0 false "https://x/2" ""; queue=["https://x/3"] 1 ["https://x/1: gone" "A torrent: cancelled"]; op=1; ctx cancelled; cmd
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== queue-seeding
+esc: stage=baked; queue=[] 2 ["https://x/1: gone"]; final=/dl 1 <nil>; op=1; ctx cancelled
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== queue-adding
+esc: adding=false "" true 
+enter: history=0 ["https://x/4"]; queue=["https://x/2" "https://x/3" "https://x/4"] 1 ["https://x/1: gone"]; adding=false "" true 
+left: cmd
+home: cmd
+backspace: adding=true "https://x/" true ; cmd
+space: adding=true "https://x/4 " true ; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+u: adding=true "" true ; cmd
+a: adding=true "https://x/4a" true ; cmd
+c: adding=true "https://x/4c" true ; cmd
+d: adding=true "https://x/4d" true ; cmd
+D: adding=true "https://x/4D" true ; cmd
+f: adding=true "https://x/4f" true ; cmd
+F: adding=true "https://x/4F" true ; cmd
+h: adding=true "https://x/4h" true ; cmd
+i: adding=true "https://x/4i" true ; cmd
+I: adding=true "https://x/4I" true ; cmd
+l: adding=true "https://x/4l" true ; cmd
+n: adding=true "https://x/4n" true ; cmd
+o: adding=true "https://x/4o" true ; cmd
+O: adding=true "https://x/4O" true ; cmd
+p: adding=true "https://x/4p" true ; cmd
+s: adding=true "https://x/4s" true ; cmd
+y: adding=true "https://x/4y" true ; cmd
+Y: adding=true "https://x/4Y" true ; cmd
+z: adding=true "https://x/4z" true ; cmd
+[: adding=true "https://x/4[" true ; cmd
+]: adding=true "https://x/4]" true ; cmd
+<: adding=true "https://x/4<" true ; cmd
+>: adding=true "https://x/4>" true ; cmd
+/: adding=true "https://x/4/" true ; cmd
+1: adding=true "https://x/41" true ; cmd
+2: adding=true "https://x/42" true ; cmd
+3: adding=true "https://x/43" true ; cmd
+4: adding=true "https://x/44" true ; cmd
+5: adding=true "https://x/45" true ; cmd
+== queue-adding-text
+esc: adding=false "" true 
+enter: adding=false "" true not a link
+left: cmd
+home: cmd
+backspace: adding=true "nop" true ; cmd
+space: adding=true "nope " true ; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+u: adding=true "" true ; cmd
+a: adding=true "nopea" true ; cmd
+c: adding=true "nopec" true ; cmd
+d: adding=true "noped" true ; cmd
+D: adding=true "nopeD" true ; cmd
+f: adding=true "nopef" true ; cmd
+F: adding=true "nopeF" true ; cmd
+h: adding=true "nopeh" true ; cmd
+i: adding=true "nopei" true ; cmd
+I: adding=true "nopeI" true ; cmd
+l: adding=true "nopel" true ; cmd
+n: adding=true "nopen" true ; cmd
+o: adding=true "nopeo" true ; cmd
+O: adding=true "nopeO" true ; cmd
+p: adding=true "nopep" true ; cmd
+s: adding=true "nopes" true ; cmd
+y: adding=true "nopey" true ; cmd
+Y: adding=true "nopeY" true ; cmd
+z: adding=true "nopez" true ; cmd
+[: adding=true "nope[" true ; cmd
+]: adding=true "nope]" true ; cmd
+<: adding=true "nope<" true ; cmd
+>: adding=true "nope>" true ; cmd
+/: adding=true "nope/" true ; cmd
+1: adding=true "nope1" true ; cmd
+2: adding=true "nope2" true ; cmd
+3: adding=true "nope3" true ; cmd
+4: adding=true "nope4" true ; cmd
+5: adding=true "nope5" true ; cmd
+== queue-note
+esc: target=  []; dest=0 false "https://x/2" ""; queue=["https://x/3"] 1 ["https://x/1: gone" "A torrent: cancelled"]; op=1; ctx cancelled; cmd
+ctrl+c: ended=true ; quit=true
+a: adding=true "" true ; cmd
+== baked
+enter: stage=input; url="https://x/late" true; adding=false "" false 
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+s: stage=settings
+== baked-partial
+enter: stage=input
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+s: stage=settings
+== baked-failures
+enter: stage=input
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+s: stage=settings
+== error
+enter: stage=input; url="magnet:?xt=a" true
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+== seed-prompt
+esc: stage=input
+space: seed=" " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+a: seed="a" true; cmd
+c: seed="c" true; cmd
+d: seed="d" true; cmd
+D: seed="D" true; cmd
+f: seed="f" true; cmd
+F: seed="F" true; cmd
+h: seed="h" true; cmd
+i: seed="i" true; cmd
+I: seed="I" true; cmd
+l: seed="l" true; cmd
+n: seed="n" true; cmd
+o: seed="o" true; cmd
+O: seed="O" true; cmd
+p: seed="p" true; cmd
+s: seed="s" true; cmd
+y: seed="y" true; cmd
+Y: seed="Y" true; cmd
+z: seed="z" true; cmd
+[: seed="[" true; cmd
+]: seed="]" true; cmd
+<: seed="<" true; cmd
+>: seed=">" true; cmd
+/: seed="/" true; cmd
+1: seed="1" true; cmd
+2: seed="2" true; cmd
+3: seed="3" true; cmd
+4: seed="4" true; cmd
+5: seed="5" true; cmd
+== seed-prompt-missing
+esc: stage=input
+enter: stage=error; err=Seed target not found: /no/such/file
+left: cmd
+home: cmd
+backspace: seed="/no/such/fil" true; cmd
+space: seed="/no/such/file " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+u: seed="" true; cmd
+a: seed="/no/such/filea" true; cmd
+c: seed="/no/such/filec" true; cmd
+d: seed="/no/such/filed" true; cmd
+D: seed="/no/such/fileD" true; cmd
+f: seed="/no/such/filef" true; cmd
+F: seed="/no/such/fileF" true; cmd
+h: seed="/no/such/fileh" true; cmd
+i: seed="/no/such/filei" true; cmd
+I: seed="/no/such/fileI" true; cmd
+l: seed="/no/such/filel" true; cmd
+n: seed="/no/such/filen" true; cmd
+o: seed="/no/such/fileo" true; cmd
+O: seed="/no/such/fileO" true; cmd
+p: seed="/no/such/filep" true; cmd
+s: seed="/no/such/files" true; cmd
+y: seed="/no/such/filey" true; cmd
+Y: seed="/no/such/fileY" true; cmd
+z: seed="/no/such/filez" true; cmd
+[: seed="/no/such/file[" true; cmd
+]: seed="/no/such/file]" true; cmd
+<: seed="/no/such/file<" true; cmd
+>: seed="/no/such/file>" true; cmd
+/: seed="/no/such/file/" true; cmd
+1: seed="/no/such/file1" true; cmd
+2: seed="/no/such/file2" true; cmd
+3: seed="/no/such/file3" true; cmd
+4: seed="/no/such/file4" true; cmd
+5: seed="/no/such/file5" true; cmd
+== seed-prompt-ok
+esc: stage=input
+enter: stage=probing; status=creating .torrent and seeding…; cmd
+left: cmd
+home: cmd
+backspace: seed="" true; cmd
+space: seed=". " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+u: seed="" true; cmd
+a: seed=".a" true; cmd
+c: seed=".c" true; cmd
+d: seed=".d" true; cmd
+D: seed=".D" true; cmd
+f: seed=".f" true; cmd
+F: seed=".F" true; cmd
+h: seed=".h" true; cmd
+i: seed=".i" true; cmd
+I: seed=".I" true; cmd
+l: seed=".l" true; cmd
+n: seed=".n" true; cmd
+o: seed=".o" true; cmd
+O: seed=".O" true; cmd
+p: seed=".p" true; cmd
+s: seed=".s" true; cmd
+y: seed=".y" true; cmd
+Y: seed=".Y" true; cmd
+z: seed=".z" true; cmd
+[: seed=".[" true; cmd
+]: seed=".]" true; cmd
+<: seed=".<" true; cmd
+>: seed=".>" true; cmd
+/: seed="./" true; cmd
+1: seed=".1" true; cmd
+2: seed=".2" true; cmd
+3: seed=".3" true; cmd
+4: seed=".4" true; cmd
+5: seed=".5" true; cmd
+== seeding
+esc: stage=input; seeding=false my files magnet:?xt=s Magnet copied to clipboard!; seed stopped
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+y: seeding=true my files magnet:?xt=s copy failed
+Y: seeding=true my files magnet:?xt=s copy failed
+== seeding-unnamed
+esc: stage=input; seed stopped
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+== settings-general
+esc: stage=input
+enter: config.AskSaveDir:false
+tab: settings=1 0 false
+down: settings=0 1 false
+left: config.AskSaveDir:false
+right: config.AskSaveDir:false
+shift+tab: settings=3 0 false
+space: config.AskSaveDir:false
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: settings=0 1 false
+h: config.AskSaveDir:false
+l: config.AskSaveDir:false
+n: settings=1 0 false
+p: settings=3 0 false
+[: settings=3 0 false
+]: settings=1 0 false
+<: settings=3 0 false
+>: settings=1 0 false
+2: settings=1 0 false
+3: settings=2 0 false
+4: settings=3 0 false
+== settings-dir
+esc: stage=input
+enter: settings=0 1 true; settingsDir="~/Downloads" true
+tab: settings=1 0 false
+up: settings=0 0 false
+down: settings=0 2 false
+left: config.OutDir:~/work
+right: config.OutDir:~/Videos
+shift+tab: settings=3 0 false
+space: config.OutDir:~/Videos
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: settings=0 2 false
+ctrl+k: settings=0 0 false
+h: config.OutDir:~/work
+l: config.OutDir:~/Videos
+n: settings=1 0 false
+p: settings=3 0 false
+[: settings=3 0 false
+]: settings=1 0 false
+<: settings=3 0 false
+>: settings=1 0 false
+1: settings=0 0 false
+2: settings=1 0 false
+3: settings=2 0 false
+4: settings=3 0 false
+== settings-dir-edit
+esc: settings=0 1 false
+enter: settings=0 1 false; config.OutDir:/data
+left: cmd
+home: cmd
+backspace: settingsDir="/dat" true; cmd
+space: settingsDir="/data " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+u: settingsDir="" true; cmd
+a: settingsDir="/dataa" true; cmd
+c: settingsDir="/datac" true; cmd
+d: settingsDir="/datad" true; cmd
+D: settingsDir="/dataD" true; cmd
+f: settingsDir="/dataf" true; cmd
+F: settingsDir="/dataF" true; cmd
+h: settingsDir="/datah" true; cmd
+i: settingsDir="/datai" true; cmd
+I: settingsDir="/dataI" true; cmd
+l: settingsDir="/datal" true; cmd
+n: settingsDir="/datan" true; cmd
+o: settingsDir="/datao" true; cmd
+O: settingsDir="/dataO" true; cmd
+p: settingsDir="/datap" true; cmd
+s: settingsDir="/datas" true; cmd
+y: settingsDir="/datay" true; cmd
+Y: settingsDir="/dataY" true; cmd
+z: settingsDir="/dataz" true; cmd
+[: settingsDir="/data[" true; cmd
+]: settingsDir="/data]" true; cmd
+<: settingsDir="/data<" true; cmd
+>: settingsDir="/data>" true; cmd
+/: settingsDir="/data/" true; cmd
+1: settingsDir="/data1" true; cmd
+2: settingsDir="/data2" true; cmd
+3: settingsDir="/data3" true; cmd
+4: settingsDir="/data4" true; cmd
+5: settingsDir="/data5" true; cmd
+== settings-dir-edit-empty
+esc: settings=0 1 false
+enter: settings=0 1 false
+space: settingsDir=" " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+a: settingsDir="a" true; cmd
+c: settingsDir="c" true; cmd
+d: settingsDir="d" true; cmd
+D: settingsDir="D" true; cmd
+f: settingsDir="f" true; cmd
+F: settingsDir="F" true; cmd
+h: settingsDir="h" true; cmd
+i: settingsDir="i" true; cmd
+I: settingsDir="I" true; cmd
+l: settingsDir="l" true; cmd
+n: settingsDir="n" true; cmd
+o: settingsDir="o" true; cmd
+O: settingsDir="O" true; cmd
+p: settingsDir="p" true; cmd
+s: settingsDir="s" true; cmd
+y: settingsDir="y" true; cmd
+Y: settingsDir="Y" true; cmd
+z: settingsDir="z" true; cmd
+[: settingsDir="[" true; cmd
+]: settingsDir="]" true; cmd
+<: settingsDir="<" true; cmd
+>: settingsDir=">" true; cmd
+/: settingsDir="/" true; cmd
+1: settingsDir="1" true; cmd
+2: settingsDir="2" true; cmd
+3: settingsDir="3" true; cmd
+4: settingsDir="4" true; cmd
+5: settingsDir="5" true; cmd
+== settings-theme
+esc: stage=input
+enter: config.ColorTheme:terminal
+tab: settings=1 0 false
+up: settings=0 1 false
+down: settings=0 3 false
+left: config.ColorTheme:terminal
+right: config.ColorTheme:terminal
+shift+tab: settings=3 0 false
+space: config.ColorTheme:terminal
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: settings=0 3 false
+ctrl+k: settings=0 1 false
+h: config.ColorTheme:terminal
+l: config.ColorTheme:terminal
+n: settings=1 0 false
+p: settings=3 0 false
+[: settings=3 0 false
+]: settings=1 0 false
+<: settings=3 0 false
+>: settings=1 0 false
+1: settings=0 0 false
+2: settings=1 0 false
+3: settings=2 0 false
+4: settings=3 0 false
+== settings-video
+esc: stage=input
+enter: config.CookiesBrowser:chrome
+tab: settings=2 0 false
+up: settings=1 5 false
+left: config.CookiesBrowser:safari
+right: config.CookiesBrowser:chrome
+shift+tab: settings=0 0 false
+space: config.CookiesBrowser:chrome
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+k: settings=1 5 false
+h: config.CookiesBrowser:safari
+l: config.CookiesBrowser:chrome
+n: settings=2 0 false
+p: settings=0 0 false
+[: settings=0 0 false
+]: settings=2 0 false
+<: settings=0 0 false
+>: settings=2 0 false
+1: settings=0 0 false
+2: settings=1 0 false
+3: settings=2 0 false
+4: settings=3 0 false
+== settings-audio
+esc: stage=input
+enter: config.EmbedMetadata:false
+tab: settings=3 0 false
+up: settings=2 0 false
+down: settings=2 2 false
+left: config.EmbedMetadata:false
+right: config.EmbedMetadata:false
+shift+tab: settings=1 0 false
+space: config.EmbedMetadata:false
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: settings=2 2 false
+ctrl+k: settings=2 0 false
+h: config.EmbedMetadata:false
+l: config.EmbedMetadata:false
+n: settings=3 0 false
+p: settings=1 0 false
+[: settings=1 0 false
+]: settings=3 0 false
+<: settings=1 0 false
+>: settings=3 0 false
+1: settings=0 0 false
+2: settings=1 0 false
+3: settings=2 0 false
+4: settings=3 0 false
+== settings-torrent
+esc: stage=input
+enter: config.Connections:4
+tab: settings=0 0 false
+up: settings=3 0 false
+down: settings=3 2 false
+left: config.Connections:8
+right: config.Connections:4
+shift+tab: settings=2 0 false
+space: config.Connections:4
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: stage=search; region=search; search="" true; searching=true 1; cmd
+ctrl+j: settings=3 2 false
+ctrl+k: settings=3 0 false
+h: config.Connections:8
+l: config.Connections:4
+n: settings=0 0 false
+p: settings=2 0 false
+[: settings=2 0 false
+]: settings=0 0 false
+<: settings=2 0 false
+>: settings=0 0 false
+1: settings=0 0 false
+2: settings=1 0 false
+3: settings=2 0 false
+4: settings=3 0 false
+== search-input
+esc: region=content; search="" false
+enter: region=content; search="" false; searching=true 1; cmd
+tab: region=content; search="" false
+shift+tab: region=sidebar; search="" false
+space: search=" " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+a: search="a" true; cmd
+c: search="c" true; cmd
+d: search="d" true; cmd
+D: search="D" true; cmd
+f: search="f" true; cmd
+F: search="F" true; cmd
+h: search="h" true; cmd
+i: search="i" true; cmd
+I: search="I" true; cmd
+l: search="l" true; cmd
+n: search="n" true; cmd
+o: search="o" true; cmd
+O: search="O" true; cmd
+p: search="p" true; cmd
+s: search="s" true; cmd
+y: search="y" true; cmd
+Y: search="Y" true; cmd
+z: search="z" true; cmd
+[: search="[" true; cmd
+]: search="]" true; cmd
+<: search="<" true; cmd
+>: search=">" true; cmd
+/: search="/" true; cmd
+1: search="1" true; cmd
+2: search="2" true; cmd
+3: search="3" true; cmd
+4: search="4" true; cmd
+5: search="5" true; cmd
+== search-input-query
+esc: region=content; search="frieren" false
+enter: region=content; search="frieren" false; searchHistory=0 ["frieren"]; searching=true 1; cmd
+tab: region=content; search="frieren" false
+left: cmd
+home: cmd
+backspace: search="friere" true; cmd
+shift+tab: region=sidebar; search="frieren" false
+space: search="frieren " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+u: search="" true; cmd
+a: search="frierena" true; cmd
+c: search="frierenc" true; cmd
+d: search="frierend" true; cmd
+D: search="frierenD" true; cmd
+f: search="frierenf" true; cmd
+F: search="frierenF" true; cmd
+h: search="frierenh" true; cmd
+i: search="friereni" true; cmd
+I: search="frierenI" true; cmd
+l: search="frierenl" true; cmd
+n: search="frierenn" true; cmd
+o: search="friereno" true; cmd
+O: search="frierenO" true; cmd
+p: search="frierenp" true; cmd
+s: search="frierens" true; cmd
+y: search="friereny" true; cmd
+Y: search="frierenY" true; cmd
+z: search="frierenz" true; cmd
+[: search="frieren[" true; cmd
+]: search="frieren]" true; cmd
+<: search="frieren<" true; cmd
+>: search="frieren>" true; cmd
+/: search="frieren/" true; cmd
+1: search="frieren1" true; cmd
+2: search="frieren2" true; cmd
+3: search="frieren3" true; cmd
+4: search="frieren4" true; cmd
+5: search="frieren5" true; cmd
+== search-input-magnet
+esc: region=content; search="magnet:?xt=q" false
+enter: stage=probing; status=probing target…; url="magnet:?xt=q" true; history=0 ["magnet:?xt=q"]; search="" false; cmd
+tab: region=content; search="magnet:?xt=q" false
+left: cmd
+home: cmd
+backspace: search="magnet:?xt=" true; cmd
+shift+tab: region=sidebar; search="magnet:?xt=q" false
+space: search="magnet:?xt=q " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+u: search="" true; cmd
+a: search="magnet:?xt=qa" true; cmd
+c: search="magnet:?xt=qc" true; cmd
+d: search="magnet:?xt=qd" true; cmd
+D: search="magnet:?xt=qD" true; cmd
+f: search="magnet:?xt=qf" true; cmd
+F: search="magnet:?xt=qF" true; cmd
+h: search="magnet:?xt=qh" true; cmd
+i: search="magnet:?xt=qi" true; cmd
+I: search="magnet:?xt=qI" true; cmd
+l: search="magnet:?xt=ql" true; cmd
+n: search="magnet:?xt=qn" true; cmd
+o: search="magnet:?xt=qo" true; cmd
+O: search="magnet:?xt=qO" true; cmd
+p: search="magnet:?xt=qp" true; cmd
+s: search="magnet:?xt=qs" true; cmd
+y: search="magnet:?xt=qy" true; cmd
+Y: search="magnet:?xt=qY" true; cmd
+z: search="magnet:?xt=qz" true; cmd
+[: search="magnet:?xt=q[" true; cmd
+]: search="magnet:?xt=q]" true; cmd
+<: search="magnet:?xt=q<" true; cmd
+>: search="magnet:?xt=q>" true; cmd
+/: search="magnet:?xt=q/" true; cmd
+1: search="magnet:?xt=q1" true; cmd
+2: search="magnet:?xt=q2" true; cmd
+3: search="magnet:?xt=q3" true; cmd
+4: search="magnet:?xt=q4" true; cmd
+5: search="magnet:?xt=q5" true; cmd
+== search-input-history
+esc: region=content; search="" false
+enter: region=content; search="" false; searching=true 1; cmd
+tab: region=content; search="" false
+up: search="new" true; searchHistory=1 ["new" "old"]
+shift+tab: region=sidebar; search="" false
+space: search=" " true; cmd
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+k: search="new" true; searchHistory=1 ["new" "old"]
+a: search="a" true; cmd
+c: search="c" true; cmd
+d: search="d" true; cmd
+D: search="D" true; cmd
+f: search="f" true; cmd
+F: search="F" true; cmd
+h: search="h" true; cmd
+i: search="i" true; cmd
+I: search="I" true; cmd
+l: search="l" true; cmd
+n: search="n" true; cmd
+o: search="o" true; cmd
+O: search="O" true; cmd
+p: search="p" true; cmd
+s: search="s" true; cmd
+y: search="y" true; cmd
+Y: search="Y" true; cmd
+z: search="z" true; cmd
+[: search="[" true; cmd
+]: search="]" true; cmd
+<: search="<" true; cmd
+>: search=">" true; cmd
+/: search="/" true; cmd
+1: search="1" true; cmd
+2: search="2" true; cmd
+3: search="3" true; cmd
+4: search="4" true; cmd
+5: search="5" true; cmd
+== search-content
+esc: stage=input
+enter: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+tab: region=sidebar
+up: region=search; search="" true
+down: cursor=1
+left: region=sidebar
+right: region=detail; detail=Alpha (2024) [1080p]
+pgdown: cursor=10
+end: cursor=27
+shift+tab: region=search; search="" true
+space: region=detail; detail=Alpha (2024) [1080p]
+ctrl+c: ended=true ; quit=true
+ctrl+d: cursor=10
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="" true
+ctrl+j: cursor=1
+ctrl+k: region=search; search="" true
+c: stage=probing; status=reading the file list…; target=torrent magnet:?xt=urn:btih:aa []; cmd
+d: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+D: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+f: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+h: region=sidebar
+i: region=detail; detail=Alpha (2024) [1080p]
+I: region=detail; detail=Alpha (2024) [1080p]
+l: region=detail; detail=Alpha (2024) [1080p]
+n: page=2; searching=true 1; cmd
+o: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+O: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+s: sort=size; note=Sorted by size ↓; cmd
+y: note=copy failed; cmd
+Y: note=copy failed; cmd
+]: page=2; searching=true 1; cmd
+>: page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-content-noask
+esc: stage=input
+enter: stage=baking; target=torrent magnet:?xt=urn:btih:aa []; chosen=~/Downloads; progress=1 false false; cmd
+tab: region=sidebar
+up: region=search; search="" true
+down: cursor=1
+left: region=sidebar
+right: region=detail; detail=Alpha (2024) [1080p]
+pgdown: cursor=10
+end: cursor=27
+shift+tab: region=search; search="" true
+space: region=detail; detail=Alpha (2024) [1080p]
+ctrl+c: ended=true ; quit=true
+ctrl+d: cursor=10
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="" true
+ctrl+j: cursor=1
+ctrl+k: region=search; search="" true
+c: stage=probing; status=reading the file list…; target=torrent magnet:?xt=urn:btih:aa []; cmd
+d: stage=baking; target=torrent magnet:?xt=urn:btih:aa []; chosen=~/Downloads; progress=1 false false; cmd
+D: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+f: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+h: region=sidebar
+i: region=detail; detail=Alpha (2024) [1080p]
+I: region=detail; detail=Alpha (2024) [1080p]
+l: region=detail; detail=Alpha (2024) [1080p]
+n: page=2; searching=true 1; cmd
+o: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+O: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+s: sort=size; note=Sorted by size ↓; cmd
+y: note=copy failed; cmd
+Y: note=copy failed; cmd
+]: page=2; searching=true 1; cmd
+>: page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-content-middle
+esc: stage=input
+enter: stage=dest; target=torrent magnet:?xt=urn:btih:11 []; dest=0 false "Item 11" "BitTorrent · TPB"
+tab: region=sidebar
+up: cursor=13
+down: cursor=15
+left: region=sidebar
+right: region=detail; detail=Item 11
+pgup: cursor=4
+pgdown: cursor=24
+home: cursor=0
+end: cursor=27
+shift+tab: region=search; search="" true
+space: region=detail; detail=Item 11
+ctrl+c: ended=true ; quit=true
+ctrl+d: cursor=24
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="" true; page=1
+ctrl+j: cursor=15
+ctrl+k: cursor=13
+ctrl+u: cursor=4
+c: stage=probing; status=reading the file list…; target=torrent magnet:?xt=urn:btih:11 []; cmd
+d: stage=dest; target=torrent magnet:?xt=urn:btih:11 []; dest=0 false "Item 11" "BitTorrent · TPB"
+D: stage=dest; target=torrent magnet:?xt=urn:btih:11 []; dest=0 false "Item 11" "BitTorrent · TPB"
+f: cursor=1; note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: cursor=1; note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+h: region=sidebar
+i: region=detail; detail=Item 11
+I: region=detail; detail=Item 11
+l: region=detail; detail=Item 11
+n: cursor=0; page=4; searching=true 1; cmd
+o: stage=dest; target=torrent magnet:?xt=urn:btih:11 []; dest=0 false "Item 11" "BitTorrent · TPB"
+O: stage=dest; target=torrent magnet:?xt=urn:btih:11 []; dest=0 false "Item 11" "BitTorrent · TPB"
+p: cursor=0; page=2; searching=true 1; cmd
+s: sort=size; note=Sorted by size ↓; cmd
+y: note=copy failed; cmd
+Y: note=copy failed; cmd
+[: cursor=0; page=2; searching=true 1; cmd
+]: cursor=0; page=4; searching=true 1; cmd
+<: cursor=0; page=2; searching=true 1; cmd
+>: cursor=0; page=4; searching=true 1; cmd
+/: region=search; search="" true
+== search-content-last
+esc: stage=input
+enter: stage=dest; target=torrent magnet:?xt=urn:btih:24 []; dest=0 false "Item 24" "BitTorrent · TPB"
+tab: region=sidebar
+up: cursor=26
+left: region=sidebar
+right: region=detail; detail=Item 24
+pgup: cursor=17
+home: cursor=0
+shift+tab: region=search; search="frieren" true
+space: region=detail; detail=Item 24
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="frieren" true
+ctrl+k: cursor=26
+ctrl+u: cursor=17
+c: stage=probing; status=reading the file list…; target=torrent magnet:?xt=urn:btih:24 []; cmd
+d: stage=dest; target=torrent magnet:?xt=urn:btih:24 []; dest=0 false "Item 24" "BitTorrent · TPB"
+D: stage=dest; target=torrent magnet:?xt=urn:btih:24 []; dest=0 false "Item 24" "BitTorrent · TPB"
+f: cursor=1; note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: cursor=1; note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+h: region=sidebar
+i: region=detail; detail=Item 24
+I: region=detail; detail=Item 24
+l: region=detail; detail=Item 24
+n: cursor=0; page=2; searching=true 1; cmd
+o: stage=dest; target=torrent magnet:?xt=urn:btih:24 []; dest=0 false "Item 24" "BitTorrent · TPB"
+O: stage=dest; target=torrent magnet:?xt=urn:btih:24 []; dest=0 false "Item 24" "BitTorrent · TPB"
+s: sort=size; note=Sorted by size ↓; cmd
+y: note=copy failed; cmd
+Y: note=copy failed; cmd
+]: cursor=0; page=2; searching=true 1; cmd
+>: cursor=0; page=2; searching=true 1; cmd
+/: region=search; search="frieren" true
+== search-content-filter
+esc: stage=input
+enter: stage=dest; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; dest=0 false "Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what" "BitTorrent · SubsPlease"
+tab: region=sidebar
+up: cursor=0
+left: region=sidebar
+right: region=detail; detail=Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what
+pgup: cursor=0
+home: cursor=0
+shift+tab: region=search; search="" true
+space: region=detail; detail=Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="" true
+ctrl+k: cursor=0
+ctrl+u: cursor=0
+c: stage=probing; status=reading the file list…; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; cmd
+d: stage=dest; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; dest=0 false "Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what" "BitTorrent · SubsPlease"
+D: stage=dest; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; dest=0 false "Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what" "BitTorrent · SubsPlease"
+f: cursor=0; note=Filter: Seeders ≥ 20 (1 items); minSeeds=20; cmd
+F: cursor=0; note=Filter: Seeders ≥ 20 (1 items); minSeeds=20; cmd
+h: region=sidebar
+i: region=detail; detail=Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what
+I: region=detail; detail=Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what
+l: region=detail; detail=Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what
+n: cursor=0; page=2; searching=true 1; cmd
+o: stage=dest; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; dest=0 false "Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what" "BitTorrent · SubsPlease"
+O: stage=dest; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; dest=0 false "Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what" "BitTorrent · SubsPlease"
+s: sort=size; note=Sorted by size ↓; cmd
+y: note=copy failed; cmd
+Y: note=copy failed; cmd
+]: cursor=0; page=2; searching=true 1; cmd
+>: cursor=0; page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-content-sort
+esc: stage=input
+enter: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+tab: region=sidebar
+up: region=search; search="" true
+down: cursor=1
+left: region=sidebar
+right: region=detail; detail=Alpha (2024) [1080p]
+pgdown: cursor=10
+end: cursor=27
+shift+tab: region=search; search="" true
+space: region=detail; detail=Alpha (2024) [1080p]
+ctrl+c: ended=true ; quit=true
+ctrl+d: cursor=10
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="" true
+ctrl+j: cursor=1
+ctrl+k: region=search; search="" true
+c: stage=probing; status=reading the file list…; target=torrent magnet:?xt=urn:btih:aa []; cmd
+d: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+D: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+f: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+h: region=sidebar
+i: region=detail; detail=Alpha (2024) [1080p]
+I: region=detail; detail=Alpha (2024) [1080p]
+l: region=detail; detail=Alpha (2024) [1080p]
+n: page=2; searching=true 1; cmd
+o: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+O: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+s: sort=seeds; note=Sorted by seeds ↓; cmd
+y: note=copy failed; cmd
+Y: note=copy failed; cmd
+]: page=2; searching=true 1; cmd
+>: page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-content-many
+esc: stage=input
+enter: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+tab: region=sidebar
+up: region=search; search="" true
+down: cursor=1
+left: region=sidebar
+right: region=detail; detail=Alpha (2024) [1080p]
+pgdown: cursor=10
+end: cursor=1067
+shift+tab: region=search; search="" true
+space: region=detail; detail=Alpha (2024) [1080p]
+ctrl+c: ended=true ; quit=true
+ctrl+d: cursor=10
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="" true
+ctrl+j: cursor=1
+ctrl+k: region=search; search="" true
+c: stage=probing; status=reading the file list…; target=torrent magnet:?xt=urn:btih:aa []; cmd
+d: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+D: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+f: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+h: region=sidebar
+i: region=detail; detail=Alpha (2024) [1080p]
+I: region=detail; detail=Alpha (2024) [1080p]
+l: region=detail; detail=Alpha (2024) [1080p]
+n: page=2; searching=true 1; cmd
+o: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+O: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+s: sort=size; note=Sorted by size ↓; cmd
+y: note=copy failed; cmd
+Y: note=copy failed; cmd
+]: page=2; searching=true 1; cmd
+>: page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-content-empty
+esc: stage=input
+tab: region=sidebar
+up: region=search; search="" true
+left: region=sidebar
+shift+tab: region=search; search="" true
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="" true; searching=true 1; cmd
+ctrl+k: region=search; search="" true
+f: note=Filter: Seeders ≥ 1 (0 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (0 items); minSeeds=1; cmd
+h: region=sidebar
+n: page=2; searching=true 1; cmd
+s: sort=size; note=Sorted by size ↓; cmd
+]: page=2; searching=true 1; cmd
+>: page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-content-none
+esc: stage=input
+tab: region=sidebar
+up: region=search; search="nothing like it" true
+left: region=sidebar
+shift+tab: region=search; search="nothing like it" true
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="nothing like it" true; searching=true 1; cmd
+ctrl+k: region=search; search="nothing like it" true
+f: note=Filter: Seeders ≥ 1 (0 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (0 items); minSeeds=1; cmd
+h: region=sidebar
+n: page=2; searching=true 1; cmd
+s: sort=size; note=Sorted by size ↓; cmd
+]: page=2; searching=true 1; cmd
+>: page=2; searching=true 1; cmd
+/: region=search; search="nothing like it" true
+== search-content-searching
+esc: stage=input
+enter: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+tab: region=sidebar
+up: region=search; search="" true
+down: cursor=1
+left: region=sidebar
+right: region=detail; detail=Alpha (2024) [1080p]
+pgdown: cursor=10
+end: cursor=27
+shift+tab: region=search; search="" true
+space: region=detail; detail=Alpha (2024) [1080p]
+ctrl+c: ended=true ; quit=true
+ctrl+d: cursor=10
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="" true
+ctrl+j: cursor=1
+ctrl+k: region=search; search="" true
+c: stage=probing; status=reading the file list…; target=torrent magnet:?xt=urn:btih:aa []; cmd
+d: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+D: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+f: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+h: region=sidebar
+i: region=detail; detail=Alpha (2024) [1080p]
+I: region=detail; detail=Alpha (2024) [1080p]
+l: region=detail; detail=Alpha (2024) [1080p]
+n: page=2; searching=true 1; cmd
+o: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+O: stage=dest; target=torrent magnet:?xt=urn:btih:aa []; dest=0 false "Alpha (2024) [1080p]" "BitTorrent · YTS"
+s: sort=size; note=Sorted by size ↓; cmd
+y: note=copy failed; cmd
+Y: note=copy failed; cmd
+]: page=2; searching=true 1; cmd
+>: page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-sidebar
+esc: stage=input
+enter: region=content
+tab: region=search; search="" true
+up: category=seeding
+down: category=anime; searching=true 1; cmd
+right: region=content
+shift+tab: region=content
+space: region=content
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="" true
+ctrl+j: category=anime; searching=true 1; cmd
+ctrl+k: category=seeding
+f: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+i: region=detail; detail=Alpha (2024) [1080p]
+I: region=detail; detail=Alpha (2024) [1080p]
+l: region=content
+n: page=2; searching=true 1; cmd
+s: sort=size; note=Sorted by size ↓; cmd
+]: page=2; searching=true 1; cmd
+>: page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-sidebar-last
+esc: stage=input
+enter: region=content
+tab: region=search; search="" true
+up: category=tv; searching=true 1; cmd
+down: category=seeding
+right: region=content
+shift+tab: region=content
+space: region=content
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: category=all; region=search; search="" true
+ctrl+j: category=seeding
+ctrl+k: category=tv; searching=true 1; cmd
+f: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+i: region=detail; detail=Alpha (2024) [1080p]
+I: region=detail; detail=Alpha (2024) [1080p]
+l: region=content
+n: page=2; searching=true 1; cmd
+s: sort=size; note=Sorted by size ↓; cmd
+]: page=2; searching=true 1; cmd
+>: page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-sidebar-unknown
+esc: stage=input
+enter: region=content
+tab: region=search; search="" true
+up: category=seeding
+down: category=anime; searching=true 1; cmd
+right: region=content
+shift+tab: region=content
+space: region=content
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: category=all; region=search; search="" true
+ctrl+j: category=anime; searching=true 1; cmd
+ctrl+k: category=seeding
+f: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+i: region=detail; detail=Alpha (2024) [1080p]
+I: region=detail; detail=Alpha (2024) [1080p]
+l: region=content
+n: page=2; searching=true 1; cmd
+s: sort=size; note=Sorted by size ↓; cmd
+]: page=2; searching=true 1; cmd
+>: page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-detail
+esc: region=content; detail=none
+enter: stage=dest; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; dest=0 false "Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what" "BitTorrent · SubsPlease"
+tab: region=content; detail=none
+right: region=content; detail=none
+shift+tab: region=content; detail=none
+space: region=content; detail=none
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="" true
+c: stage=probing; status=reading the file list…; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; cmd
+d: stage=dest; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; dest=0 false "Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what" "BitTorrent · SubsPlease"
+D: stage=dest; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; dest=0 false "Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what" "BitTorrent · SubsPlease"
+f: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+i: region=content; detail=none
+I: region=content; detail=none
+l: region=content; detail=none
+n: cursor=0; page=2; searching=true 1; cmd
+o: stage=dest; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; dest=0 false "Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what" "BitTorrent · SubsPlease"
+O: stage=dest; target=torrent magnet:?xt=urn:btih:bb&dn=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb []; dest=0 false "Beta - 01 with a very long title that has to be cut somewhere on every screen there is, even on a wide one, no matter what" "BitTorrent · SubsPlease"
+s: sort=size; note=Sorted by size ↓; cmd
+y: note=copy failed; cmd
+Y: note=copy failed; cmd
+]: cursor=0; page=2; searching=true 1; cmd
+>: cursor=0; page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-detail-bare
+esc: region=content; detail=none
+enter: stage=dest; target=torrent  []; dest=0 false "Bare" "BitTorrent · "
+tab: region=content; detail=none
+right: region=content; detail=none
+shift+tab: region=content; detail=none
+space: region=content; detail=none
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: region=search; search="" true
+c: stage=probing; status=reading the file list…; target=torrent  []; cmd
+d: stage=dest; target=torrent  []; dest=0 false "Bare" "BitTorrent · "
+D: stage=dest; target=torrent  []; dest=0 false "Bare" "BitTorrent · "
+f: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (2 items); minSeeds=1; cmd
+i: region=content; detail=none
+I: region=content; detail=none
+l: region=content; detail=none
+n: page=2; searching=true 1; cmd
+o: stage=dest; target=torrent  []; dest=0 false "Bare" "BitTorrent · "
+O: stage=dest; target=torrent  []; dest=0 false "Bare" "BitTorrent · "
+s: sort=size; note=Sorted by size ↓; cmd
+y: note=copy failed; cmd
+Y: note=copy failed; cmd
+]: page=2; searching=true 1; cmd
+>: page=2; searching=true 1; cmd
+/: region=search; search="" true
+== search-seeding-off
+esc: stage=input
+tab: region=sidebar
+up: region=search; search="" true
+left: region=sidebar
+shift+tab: region=search; search="" true
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: category=all; region=search; search="" true
+ctrl+k: region=search; search="" true
+f: note=Filter: Seeders ≥ 1 (0 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (0 items); minSeeds=1; cmd
+h: region=sidebar
+s: sort=size; note=Sorted by size ↓; cmd
+/: region=search; search="" true
+== search-seeding
+esc: stage=input
+enter: region=content
+tab: region=search; search="" true
+up: category=games; searching=true 1; cmd
+down: category=all; searching=true 1; cmd
+right: region=content
+shift+tab: region=content
+space: region=content
+ctrl+c: ended=true ; quit=true
+ctrl+e: stage=seed_prompt; seed="" true
+ctrl+f: category=all; region=search; search="" true
+ctrl+j: category=all; searching=true 1; cmd
+ctrl+k: category=games; searching=true 1; cmd
+f: note=Filter: Seeders ≥ 1 (0 items); minSeeds=1; cmd
+F: note=Filter: Seeders ≥ 1 (0 items); minSeeds=1; cmd
+l: region=content
+s: sort=size; note=Sorted by size ↓; cmd
+/: region=search; search="" true

@@ -1,9 +1,9 @@
 package engine
 
 import (
+	"cmp"
 	"context"
 	"fmt"
-	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
@@ -17,34 +17,13 @@ func IsArchiveOrgURL(rawURL string) bool {
 }
 
 func ProbeArchiveOrg(ctx context.Context, rawURL string) (*ArchivePost, error) {
-	trimmed := strings.TrimSpace(rawURL)
-	m := archiveOrgRegex.FindStringSubmatch(trimmed)
-	if len(m) < 2 {
+	m := archiveOrgRegex.FindStringSubmatch(strings.TrimSpace(rawURL))
+	if m == nil {
 		return nil, fmt.Errorf("invalid archive.org details url")
 	}
 	itemID := m[1]
-
-	reqCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	apiURL := fmt.Sprintf("https://archive.org/metadata/%s", itemID)
-
-	req, err := http.NewRequestWithContext(reqCtx, "GET", apiURL, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("User-Agent", UserAgent)
-
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("archive.org metadata request failed: HTTP %d", resp.StatusCode)
-	}
 
 	var res struct {
 		Metadata struct {
@@ -55,53 +34,32 @@ func ProbeArchiveOrg(ctx context.Context, rawURL string) (*ArchivePost, error) {
 			Format string `json:"format"`
 		} `json:"files"`
 	}
-
-	if err := decodeJSON(resp.Body, &res); err != nil {
+	if err := getJSON(ctx, "https://archive.org/metadata/"+itemID, agentHeader, "archive.org metadata request failed", &res); err != nil {
 		return nil, err
 	}
-
 	if len(res.Files) == 0 {
 		return nil, fmt.Errorf("no files found in this archive.org item")
 	}
 
-	title := SanitizeFilename(res.Metadata.Title)
-	if title == "" {
-		title = itemID
-	}
-
-	archiveFileURL := func(name string) string {
-		return fmt.Sprintf("https://archive.org/download/%s/%s", itemID, url.PathEscape(name))
-	}
-
-	buildFiles := func(skipInternal bool) []ArchiveFile {
-		var out []ArchiveFile
-		for _, f := range res.Files {
-			if skipInternal && (f.Format == "Metadata" || f.Format == "Item Tile" || strings.HasSuffix(f.Name, "_meta.xml") || strings.HasSuffix(f.Name, "_files.xml")) {
-				continue
-			}
-			cleanName := strings.TrimPrefix(f.Name, "/")
-			if cleanName == "" {
-				continue
-			}
-			name := SanitizeFilename(cleanName)
-			if name == "" {
-				continue
-			}
-			out = append(out, ArchiveFile{
-				Name: name,
-				URL:  archiveFileURL(cleanName),
-			})
+	var files, internal []ArchiveFile
+	for _, f := range res.Files {
+		path := strings.TrimPrefix(f.Name, "/")
+		name := SanitizeFilename(path)
+		if name == "" {
+			continue
 		}
-		return out
+		file := ArchiveFile{Name: name, URL: fmt.Sprintf("https://archive.org/download/%s/%s", itemID, url.PathEscape(path))}
+		if f.Format == "Metadata" || f.Format == "Item Tile" || strings.HasSuffix(f.Name, "_meta.xml") || strings.HasSuffix(f.Name, "_files.xml") {
+			internal = append(internal, file)
+		} else {
+			files = append(files, file)
+		}
 	}
-
-	files := buildFiles(true)
 	if len(files) == 0 {
-		files = buildFiles(false)
+		files = internal
 	}
-
 	return &ArchivePost{
-		Title:      title,
+		Title:      cmp.Or(SanitizeFilename(res.Metadata.Title), itemID),
 		Service:    "archive.org",
 		Files:      files,
 		WebpageURL: rawURL,

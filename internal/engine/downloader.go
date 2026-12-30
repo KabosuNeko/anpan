@@ -3,8 +3,11 @@ package engine
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -37,21 +40,24 @@ type BakeVideoOptions struct {
 }
 
 func parseProgressFloat(v string) *float64 {
-	clean := strings.TrimSpace(v)
-	if clean == "" || clean == "NA" || clean == "None" {
+	f, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
+	if err != nil { // yt-dlp prints NA for what it does not know
 		return nil
 	}
-	if f, err := strconv.ParseFloat(clean, 64); err == nil {
-		return &f
+	return &f
+}
+
+func valueOrZero(v *float64) float64 {
+	if v == nil {
+		return 0
 	}
-	return nil
+	return *v
 }
 
 var (
-	playlistItemRegex       = regexp.MustCompile(`^\[download\] Downloading item (\d+) of (\d+)`)
-	formatCountRegex        = regexp.MustCompile(`Downloading 1 format\(s\):\s*(.+)`)
-	mergerTargetRegex       = regexp.MustCompile(`^\[Merger\] Merging formats into "(.+)"$`)
-	extractAudioTargetRegex = regexp.MustCompile(`^\[ExtractAudio\] Destination: (.+)$`)
+	playlistItemRegex = regexp.MustCompile(`^\[download\] Downloading item (\d+) of (\d+)`)
+	formatCountRegex  = regexp.MustCompile(`Downloading 1 format\(s\):\s*(.+)`)
+	mergedFileRegex   = regexp.MustCompile(`^(?:\[Merger\] Merging formats into "(.+)"|\[ExtractAudio\] Destination: (.+))$`)
 )
 
 // PartialPlaylistError reports a playlist or a batch of files that finished with some items missing.
@@ -87,50 +93,56 @@ func interruptOnCancel(cmd *exec.Cmd) {
 	cmd.WaitDelay = 5 * time.Second
 }
 
-func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers) (string, error) {
-	// File systems allow 255 bytes per name; 180 leaves room for the ID and suffixes like .f137.mp4.part.aria2.
-	var outputTemplate string
-	if opts.IsPlaylist {
-		outputTemplate = filepath.Join(opts.OutputDir, "%(playlist_title,playlist).180B", "%(playlist_index)02d - %(title).180B.%(ext)s")
-	} else {
-		trimSuffix := ""
-		if opts.TimeRange != "" {
-			cleanRange := strings.ReplaceAll(strings.ReplaceAll(opts.TimeRange, ":", "."), "*", ".")
-			trimSuffix = fmt.Sprintf(" [%s]", cleanRange)
+const maxLineLen = 64 << 10
+
+// eachLine calls f with every trimmed line of r. It cuts lines at maxLineLen and reads on: a child
+// process whose output nobody reads would wait forever.
+func eachLine(r io.Reader, f func(line string)) {
+	br := bufio.NewReaderSize(r, maxLineLen)
+	for {
+		line, more, err := br.ReadLine()
+		if err != nil {
+			return
 		}
-		outputTemplate = filepath.Join(opts.OutputDir, fmt.Sprintf("%%(title).180B [%%(id)s]%s.%%(ext)s", trimSuffix))
+		f(strings.TrimSpace(string(line)))
+		for more && err == nil {
+			_, more, err = br.ReadLine()
+		}
 	}
+}
 
-	portionArgs := opts.Portion.YtdlpArgs
-	isOpusOrOgg := strings.Contains(strings.ToLower(opts.Portion.Label), "opus") || strings.Contains(strings.ToLower(opts.Portion.Label), "vorbis")
-	if isOpusOrOgg && !HasMutagen(opts.YtdlpBin) {
-		portionArgs = slices.DeleteFunc(slices.Clone(portionArgs), func(a string) bool {
-			return a == "--embed-thumbnail"
-		})
-	}
-
-	useCache := opts.CachedJSONPath != "" && !opts.IsPlaylist
+// videoArgs returns the command line of yt-dlp for a download.
+func videoArgs(opts BakeVideoOptions) []string {
 	var args []string
+	useCache := opts.CachedJSONPath != "" && !opts.IsPlaylist
 	if useCache {
 		args = append(args, "--load-info-json", opts.CachedJSONPath)
 	}
-	args = append(args, portionArgs...)
+	args = append(args, opts.Portion.YtdlpArgs...)
 
+	// File systems allow 255 bytes per name; 180 leaves room for the ID and suffixes like .f137.mp4.part.aria2.
+	var name string
 	if opts.IsPlaylist {
+		name = filepath.Join("%(playlist_title,playlist).180B", "%(playlist_index)02d - %(title).180B.%(ext)s")
+		const releaseType = `(?i)^(?:album|ep|single)\s*[-:–—]\s*`
 		args = append(args,
 			"--yes-playlist",
 			"--ignore-errors",
-			"--replace-in-metadata", "playlist_title", "(?i)^(?:album|ep|single)\\s*[-:–—]\\s*", "",
-			"--replace-in-metadata", "playlist", "(?i)^(?:album|ep|single)\\s*[-:–—]\\s*", "",
+			"--replace-in-metadata", "playlist_title", releaseType, "",
+			"--replace-in-metadata", "playlist", releaseType, "",
 		)
 	} else {
+		name = "%(title).180B [%(id)s]"
+		if opts.TimeRange != "" {
+			name += " [" + strings.NewReplacer(":", ".", "*", ".").Replace(opts.TimeRange) + "]"
+		}
+		name += ".%(ext)s"
 		args = append(args, "--no-playlist")
 	}
 
-	if slices.Contains(portionArgs, "--embed-thumbnail") {
+	if slices.Contains(opts.Portion.YtdlpArgs, "--embed-thumbnail") {
 		args = append(args, "--convert-thumbnails", "jpg")
 	}
-
 	args = append(args,
 		"--no-warnings",
 		"--newline",
@@ -139,32 +151,23 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 		"--progress-template", "download:"+progressTemplate,
 		"--print", "after_move:filepath",
 		"--no-simulate",
-		"-o", outputTemplate,
+		"-o", filepath.Join(opts.OutputDir, name),
 	)
-
 	if opts.TimeRange != "" {
 		args = append(args, "--download-sections", "*"+opts.TimeRange)
 	}
 	if opts.FfmpegLocation != "" {
 		args = append(args, "--ffmpeg-location", opts.FfmpegLocation)
 	}
-	if len(opts.Aria2cArgs) > 0 {
-		args = append(args, opts.Aria2cArgs...)
-	}
+	args = append(args, opts.Aria2cArgs...)
 	args = append(args, cookieArgs(opts.CookiesBrowser)...)
-	if opts.SponsorBlock == "remove" {
-		args = append(args, "--sponsorblock-remove", "all")
-	} else if opts.SponsorBlock == "mark" {
-		args = append(args, "--sponsorblock-mark", "all")
+	switch opts.SponsorBlock {
+	case "remove", "mark":
+		args = append(args, "--sponsorblock-"+opts.SponsorBlock, "all")
 	}
-	subLangs := "vi,en"
-	if opts.SubLangs != "" {
-		subLangs = opts.SubLangs
-	}
-	if opts.Subtitles == "embed" {
-		args = append(args, "--embed-subs", "--sub-langs", subLangs)
-	} else if opts.Subtitles == "write" {
-		args = append(args, "--write-subs", "--sub-langs", subLangs)
+	switch opts.Subtitles {
+	case "embed", "write":
+		args = append(args, "--"+opts.Subtitles+"-subs", "--sub-langs", cmp.Or(opts.SubLangs, "vi,en"))
 	}
 	if opts.WriteThumbnail {
 		args = append(args, "--write-thumbnail")
@@ -172,16 +175,87 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 	if limitSet(opts.SpeedLimit) {
 		args = append(args, "--limit-rate", opts.SpeedLimit)
 	}
-
 	if !useCache {
 		args = append(args, "--", opts.URL)
 	}
+	return args
+}
 
+// videoOutput follows what yt-dlp prints during a download.
+type videoOutput struct {
+	handlers     BakeHandlers
+	progress     BakeProgress // of the last report; holds the part and the playlist item for the next one
+	saved        string       // the last finished file
+	destinations []string     // files of the item in progress
+}
+
+func (o *videoOutput) line(line string) {
+	if m := playlistItemRegex.FindStringSubmatch(line); m != nil {
+		o.destinations = nil // cancelling must only delete the item in progress
+		o.progress.PlaylistItem, _ = strconv.Atoi(m[1])
+		o.progress.PlaylistTotal, _ = strconv.Atoi(m[2])
+	}
+
+	if values, ok := strings.CutPrefix(line, progressTag); ok {
+		if v := strings.Split(values, "|"); len(v) >= 5 {
+			total := parseProgressFloat(v[1])
+			if total == nil {
+				total = parseProgressFloat(v[2])
+			}
+			p := BakeProgress{
+				DownloadedBytes: valueOrZero(parseProgressFloat(v[0])),
+				TotalBytes:      total,
+				Speed:           valueOrZero(parseProgressFloat(v[3])),
+				ETA:             valueOrZero(parseProgressFloat(v[4])),
+			}
+			o.report(p, p.DownloadedBytes < o.progress.DownloadedBytes)
+		}
+	} else if aria := ParseAriaProgressLine(line); aria != nil {
+		p := aria.bakeProgress()
+		o.report(p, p.DownloadedBytes > 0 && p.DownloadedBytes < o.progress.DownloadedBytes)
+	}
+
+	if m := formatCountRegex.FindStringSubmatch(line); m != nil {
+		o.progress.TotalParts = len(strings.Split(m[1], "+"))
+	} else if strings.Contains(line, "[Merger]") || strings.Contains(line, "[ExtractAudio]") {
+		if m := mergedFileRegex.FindStringSubmatch(line); m != nil {
+			o.destinations = append(o.destinations, m[1]+m[2])
+		}
+		if o.handlers.OnProcessing != nil {
+			o.handlers.OnProcessing()
+		}
+	} else if dest, ok := strings.CutPrefix(line, "[download] Destination: "); ok {
+		o.destinations = append(o.destinations, dest)
+	} else if filepath.IsAbs(line) {
+		o.saved = line
+		o.destinations = nil
+	}
+}
+
+func (o *videoOutput) report(p BakeProgress, newPart bool) {
+	p.Part, p.TotalParts = o.progress.Part, o.progress.TotalParts
+	p.PlaylistItem, p.PlaylistTotal = o.progress.PlaylistItem, o.progress.PlaylistTotal
+	if newPart {
+		p.Part++
+	}
+	o.progress = p
+	if o.handlers.OnProgress != nil {
+		o.handlers.OnProgress(p)
+	}
+}
+
+func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers) (string, error) {
+	label := strings.ToLower(opts.Portion.Label)
+	if (strings.Contains(label, "opus") || strings.Contains(label, "vorbis")) && !HasMutagen(opts.YtdlpBin) {
+		opts.Portion.YtdlpArgs = slices.DeleteFunc(slices.Clone(opts.Portion.YtdlpArgs), func(a string) bool {
+			return a == "--embed-thumbnail"
+		})
+	}
 	if err := os.MkdirAll(opts.OutputDir, 0o755); err != nil {
 		return "", err
 	}
 
-	cmd := exec.CommandContext(ctx, opts.YtdlpBin, args...)
+	cmd := exec.CommandContext(ctx, opts.YtdlpBin, videoArgs(opts)...)
 	interruptOnCancel(cmd) // yt-dlp then stops its aria2c/ffmpeg children
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -189,147 +263,39 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 	}
 	var stderrBuf bytes.Buffer
 	cmd.Stderr = &stderrBuf
-
 	if err := cmd.Start(); err != nil {
 		return "", err
 	}
-
-	var finalFilepath string
-	var destinations []string
-	part := 0
-	totalParts := 1
-	lastDownloaded := float64(0)
-	var playlistItem, playlistTotal int
-
-	scanner := bufio.NewScanner(stdout)
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
-		if line == "" {
-			continue
-		}
-
-		if m := playlistItemRegex.FindStringSubmatch(line); m != nil {
-			destinations = nil // cancelling must only delete the item in progress
-			playlistItem, _ = strconv.Atoi(m[1])
-			playlistTotal, _ = strconv.Atoi(m[2])
-		}
-
-		if strings.HasPrefix(line, progressTag) {
-			body := strings.TrimPrefix(line, progressTag)
-			parts := strings.Split(body, "|")
-			if len(parts) >= 5 {
-				dlVal := parseProgressFloat(parts[0])
-				downloaded := float64(0)
-				if dlVal != nil {
-					downloaded = *dlVal
-				}
-				if downloaded < lastDownloaded {
-					part++
-				}
-				lastDownloaded = downloaded
-
-				total := parseProgressFloat(parts[1])
-				if total == nil {
-					total = parseProgressFloat(parts[2])
-				}
-				speed := float64(0)
-				if s := parseProgressFloat(parts[3]); s != nil {
-					speed = *s
-				}
-				eta := float64(0)
-				if e := parseProgressFloat(parts[4]); e != nil {
-					eta = *e
-				}
-
-				if handlers.OnProgress != nil {
-					handlers.OnProgress(BakeProgress{
-						DownloadedBytes: downloaded,
-						TotalBytes:      total,
-						Speed:           speed,
-						ETA:             eta,
-						Part:            part,
-						TotalParts:      totalParts,
-						PlaylistItem:    playlistItem,
-						PlaylistTotal:   playlistTotal,
-					})
-				}
-			}
-		} else if aria := ParseAriaProgressLine(line); aria != nil {
-			if aria.DownloadedBytes < lastDownloaded && aria.DownloadedBytes > 0 {
-				part++
-			}
-			lastDownloaded = aria.DownloadedBytes
-
-			etaVal := float64(0)
-			if aria.ETA != nil {
-				etaVal = *aria.ETA
-			}
-			if handlers.OnProgress != nil {
-				handlers.OnProgress(BakeProgress{
-					DownloadedBytes: aria.DownloadedBytes,
-					TotalBytes:      aria.TotalBytes,
-					Speed:           aria.Speed,
-					ETA:             etaVal,
-					Part:            part,
-					TotalParts:      totalParts,
-					PlaylistItem:    playlistItem,
-					PlaylistTotal:   playlistTotal,
-					Connections:     aria.Connections,
-					Seeders:         aria.Seeders,
-				})
-			}
-		}
-
-		if m := formatCountRegex.FindStringSubmatch(line); m != nil {
-			totalParts = len(strings.Split(m[1], "+"))
-		} else if strings.Contains(line, "[Merger]") || strings.Contains(line, "[ExtractAudio]") {
-			if m := mergerTargetRegex.FindStringSubmatch(line); m != nil {
-				destinations = append(destinations, m[1])
-			} else if m := extractAudioTargetRegex.FindStringSubmatch(line); m != nil {
-				destinations = append(destinations, m[1])
-			}
-			if handlers.OnProcessing != nil {
-				handlers.OnProcessing()
-			}
-		} else if strings.HasPrefix(line, "[download] Destination: ") {
-			dest := strings.TrimPrefix(line, "[download] Destination: ")
-			destinations = append(destinations, dest)
-		} else if filepath.IsAbs(line) {
-			finalFilepath = line
-			destinations = nil
-		}
-	}
-
+	out := videoOutput{handlers: handlers, progress: BakeProgress{TotalParts: 1}}
+	eachLine(stdout, out.line)
 	err = cmd.Wait()
+
 	if ctx.Err() != nil {
-		for _, d := range destinations {
-			_ = os.Remove(d)
-			_ = os.Remove(d + ".part")
-			_ = os.Remove(d + ".part.aria2")
-			_ = os.Remove(d + ".ytdl")
+		for _, d := range out.destinations {
+			for _, suffix := range []string{"", ".part", ".part.aria2", ".ytdl"} {
+				_ = os.Remove(d + suffix)
+			}
 		}
 		return "", fmt.Errorf("download cancelled")
 	}
 
-	if err != nil {
-		// yt-dlp exits 1 when any item failed, even if the rest were saved.
-		failed := strings.Count("\n"+stderrBuf.String(), "\nERROR:")
-		if opts.IsPlaylist && finalFilepath != "" && failed > 0 && cmd.ProcessState.ExitCode() == 1 {
-			return filepath.Dir(finalFilepath), &PartialPlaylistError{Failed: failed, Reason: CleanErrorOutput(stderrBuf.String())}
-		}
-		clean := CleanErrorOutput(stderrBuf.String())
-		if clean != "" {
-			return "", fmt.Errorf("%s", clean)
-		}
-		return "", fmt.Errorf("download failed: %w", err)
+	path := out.saved
+	if path == "" {
+		path = opts.OutputDir
+	} else if opts.IsPlaylist {
+		path = filepath.Dir(path)
 	}
-
-	if finalFilepath != "" {
-		if opts.IsPlaylist {
-			return filepath.Dir(finalFilepath), nil
-		}
-		return finalFilepath, nil
+	if err == nil {
+		return path, nil
 	}
-
-	return opts.OutputDir, nil
+	reason := CleanErrorOutput(stderrBuf.String())
+	// yt-dlp exits 1 when any item failed, even if the rest were saved.
+	failed := strings.Count("\n"+stderrBuf.String(), "\nERROR:")
+	if opts.IsPlaylist && out.saved != "" && failed > 0 && cmd.ProcessState.ExitCode() == 1 {
+		return path, &PartialPlaylistError{Failed: failed, Reason: reason}
+	}
+	if reason != "" {
+		return "", errors.New(reason)
+	}
+	return "", fmt.Errorf("download failed: %w", err)
 }

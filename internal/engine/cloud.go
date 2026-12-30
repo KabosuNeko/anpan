@@ -1,13 +1,13 @@
 package engine
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io"
 	"mime"
 	"net/http"
-	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -37,33 +37,13 @@ func IsCloudHostURL(rawURL string) bool {
 }
 
 func ProbePixeldrainList(ctx context.Context, rawURL string) (*ArchivePost, error) {
-	trimmed := strings.TrimSpace(rawURL)
-	m := pixeldrainListRegex.FindStringSubmatch(trimmed)
-	if len(m) < 2 {
+	m := pixeldrainListRegex.FindStringSubmatch(strings.TrimSpace(rawURL))
+	if m == nil {
 		return nil, fmt.Errorf("invalid pixeldrain list url")
 	}
 	id := m[1]
-
-	reqCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	apiURL := fmt.Sprintf("https://pixeldrain.com/api/list/%s", id)
-
-	req, err := http.NewRequestWithContext(reqCtx, "GET", apiURL, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("pixeldrain list request failed: HTTP %d", resp.StatusCode)
-	}
 
 	var listData struct {
 		Title string `json:"title"`
@@ -72,38 +52,30 @@ func ProbePixeldrainList(ctx context.Context, rawURL string) (*ArchivePost, erro
 			Name string `json:"name"`
 		} `json:"files"`
 	}
-
-	if err := decodeJSON(resp.Body, &listData); err != nil {
+	if err := getJSON(ctx, "https://pixeldrain.com/api/list/"+id, nil, "pixeldrain list request failed", &listData); err != nil {
 		return nil, err
 	}
-
 	if len(listData.Files) == 0 {
 		return nil, fmt.Errorf("no files found in this pixeldrain list")
 	}
 
-	title := SanitizeFilename(listData.Title)
-	if title == "" {
-		title = fmt.Sprintf("pixeldrain_list_%s", id)
-	}
-
 	var files []ArchiveFile
 	for _, f := range listData.Files {
-		fn := SanitizeFilename(f.Name)
-		if fn == "" {
-			fn = fmt.Sprintf("file_%s", f.ID)
-		}
 		files = append(files, ArchiveFile{
-			Name: fn,
-			URL:  fmt.Sprintf("https://pixeldrain.com/api/file/%s?download", f.ID),
+			Name: cmp.Or(SanitizeFilename(f.Name), "file_"+f.ID),
+			URL:  pixeldrainFileURL(f.ID),
 		})
 	}
-
 	return &ArchivePost{
-		Title:      title,
+		Title:      cmp.Or(SanitizeFilename(listData.Title), "pixeldrain_list_"+id),
 		Service:    "pixeldrain",
 		Files:      files,
 		WebpageURL: rawURL,
 	}, nil
+}
+
+func pixeldrainFileURL(id string) string {
+	return fmt.Sprintf("https://pixeldrain.com/api/file/%s?download", id)
 }
 
 // ErrMediafire marks a MediaFire link that gave no file. yt-dlp does not know the site, so there is nothing else to try.
@@ -114,116 +86,65 @@ func ProbeCloudHost(ctx context.Context, rawURL string) (*CloudDirectFile, error
 	if !strings.Contains(trimmed, "://") {
 		trimmed = "https://" + trimmed
 	}
-	reqCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
 
-	client := &http.Client{Timeout: 8 * time.Second}
-
-	if m := pixeldrainRegex.FindStringSubmatch(trimmed); len(m) > 1 {
-		id := m[1]
-		infoURL := fmt.Sprintf("https://pixeldrain.com/api/file/%s/info", id)
-		req, _ := http.NewRequestWithContext(reqCtx, "GET", infoURL, nil)
-		if req != nil {
-			if resp, err := client.Do(req); err == nil {
-				defer resp.Body.Close()
-				if resp.StatusCode == http.StatusOK {
-					var info struct {
-						Name string `json:"name"`
-					}
-					if err := decodeJSON(resp.Body, &info); err == nil {
-						filename := SanitizeFilename(info.Name)
-						if filename == "" {
-							filename = fmt.Sprintf("pixeldrain_%s", id)
-						}
-						return &CloudDirectFile{
-							URL:      fmt.Sprintf("https://pixeldrain.com/api/file/%s?download", id),
-							Filename: filename,
-						}, nil
-					}
-				}
-			}
+	if m := pixeldrainRegex.FindStringSubmatch(trimmed); m != nil {
+		var info struct {
+			Name string `json:"name"`
 		}
-		return &CloudDirectFile{
-			URL:      fmt.Sprintf("https://pixeldrain.com/api/file/%s?download", id),
-			Filename: fmt.Sprintf("pixeldrain_%s", id),
-		}, nil
+		// Without its name the file can still be downloaded.
+		_ = getJSON(ctx, fmt.Sprintf("https://pixeldrain.com/api/file/%s/info", m[1]), nil, "pixeldrain", &info)
+		return &CloudDirectFile{URL: pixeldrainFileURL(m[1]), Filename: cmp.Or(SanitizeFilename(info.Name), "pixeldrain_"+m[1])}, nil
 	}
-
-	if m := gdriveRegex.FindStringSubmatch(trimmed); len(m) > 1 {
-		id := m[1]
-		// Not drive.google.com/uc: its redirect drops confirm=t, and large files then yield a virus warning page.
-		directURL := fmt.Sprintf("https://drive.usercontent.google.com/download?id=%s&export=download&confirm=t", id)
-
-		req, _ := http.NewRequestWithContext(reqCtx, "HEAD", directURL, nil)
-		if req != nil {
-			if resp, err := client.Do(req); err == nil {
-				defer resp.Body.Close()
-				if strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") && resp.Header.Get("Content-Disposition") == "" {
-					return nil, fmt.Errorf("google drive did not serve the file (private, removed or over its quota)")
-				}
-				filename := ""
-				if _, params, err := mime.ParseMediaType(resp.Header.Get("Content-Disposition")); err == nil {
-					filename = SanitizeFilename(params["filename"])
-				}
-				if filename == "" {
-					filename = fmt.Sprintf("gdrive_%s", id)
-				}
-				return &CloudDirectFile{
-					URL:      directURL,
-					Filename: filename,
-				}, nil
-			}
-		}
-		return &CloudDirectFile{
-			URL:      directURL,
-			Filename: fmt.Sprintf("gdrive_%s", id),
-		}, nil
+	if m := gdriveRegex.FindStringSubmatch(trimmed); m != nil {
+		return probeGoogleDrive(ctx, m[1])
 	}
-
 	if catboxRegex.MatchString(trimmed) {
-		u, err := url.Parse(trimmed)
-		filename := "catbox_file"
-		if err == nil && u.Path != "" {
-			parts := strings.Split(u.Path, "/")
-			if len(parts) > 0 && parts[len(parts)-1] != "" {
-				filename = SanitizeFilename(parts[len(parts)-1])
-			}
-		}
-		return &CloudDirectFile{
-			URL:      trimmed,
-			Filename: filename,
-		}, nil
+		return &CloudDirectFile{URL: trimmed, Filename: nameFromURL(trimmed, "catbox_file")}, nil
 	}
-
 	if mediafireRegex.MatchString(trimmed) {
-		req, err := http.NewRequestWithContext(reqCtx, "GET", trimmed, nil)
-		if err != nil {
-			return nil, fmt.Errorf("%w: %w", ErrMediafire, err)
-		}
-		req.Header.Set("User-Agent", browserUserAgent)
-		resp, err := client.Do(req)
-		if err != nil {
-			return nil, fmt.Errorf("%w: %w", ErrMediafire, err)
-		}
-		defer resp.Body.Close()
-		data, _ := io.ReadAll(io.LimitReader(resp.Body, 256*1024))
-		m := mediafireLinkRegex.FindStringSubmatch(string(data))
-		if m == nil {
-			return nil, fmt.Errorf("%w: no download link on the page (removed, private or asking for a captcha)", ErrMediafire)
-		}
-		directLink := m[1]
-		filename := "mediafire_file"
-		if u, err := url.Parse(directLink); err == nil {
-			parts := strings.Split(u.Path, "/")
-			if len(parts) > 0 && parts[len(parts)-1] != "" {
-				filename = SanitizeFilename(parts[len(parts)-1])
-			}
-		}
-		return &CloudDirectFile{
-			URL:      directLink,
-			Filename: filename,
-		}, nil
+		return probeMediafire(ctx, trimmed)
 	}
-
 	return nil, fmt.Errorf("unsupported cloud host")
+}
+
+func probeGoogleDrive(ctx context.Context, id string) (*CloudDirectFile, error) {
+	// Not drive.google.com/uc: its redirect drops confirm=t, and large files then yield a virus warning page.
+	file := &CloudDirectFile{
+		URL:      fmt.Sprintf("https://drive.usercontent.google.com/download?id=%s&export=download&confirm=t", id),
+		Filename: "gdrive_" + id,
+	}
+	req, err := http.NewRequestWithContext(ctx, "HEAD", file.URL, nil)
+	if err != nil {
+		return file, nil
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return file, nil
+	}
+	defer resp.Body.Close()
+	disposition := resp.Header.Get("Content-Disposition")
+	if strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") && disposition == "" {
+		return nil, fmt.Errorf("google drive did not serve the file (private, removed or over its quota)")
+	}
+	if _, params, err := mime.ParseMediaType(disposition); err == nil {
+		file.Filename = cmp.Or(SanitizeFilename(params["filename"]), file.Filename)
+	}
+	return file, nil
+}
+
+func probeMediafire(ctx context.Context, pageURL string) (*CloudDirectFile, error) {
+	resp, err := get(ctx, pageURL, http.Header{"User-Agent": {browserUserAgent}})
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrMediafire, err)
+	}
+	defer resp.Body.Close()
+	page, _ := io.ReadAll(io.LimitReader(resp.Body, 256*1024))
+	m := mediafireLinkRegex.FindSubmatch(page)
+	if m == nil {
+		return nil, fmt.Errorf("%w: no download link on the page (removed, private or asking for a captcha)", ErrMediafire)
+	}
+	link := string(m[1])
+	return &CloudDirectFile{URL: link, Filename: nameFromURL(link, "mediafire_file")}, nil
 }

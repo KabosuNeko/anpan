@@ -73,15 +73,7 @@ func TestRenderBrowseViewModes(t *testing.T) {
 	}
 
 	// 1. Two-column view (width 80)
-	out80 := RenderBrowseView(BrowseViewState{
-		Width:          80,
-		Height:         24,
-		ActiveCategory: "all",
-		FocusedRegion:  "content",
-		Results:        results,
-		Cursor:         0,
-		SortMode:       "seeds",
-	})
+	out80 := browse{category: "all", region: "content", results: results, cursor: 0, sort: "seeds"}.view(80, 24, seeding{})
 	if !strings.Contains(out80, "Oppenheimer") {
 		t.Errorf("Expected Oppenheimer in two-column output")
 	}
@@ -90,26 +82,15 @@ func TestRenderBrowseViewModes(t *testing.T) {
 	}
 
 	// 2. Narrow stacked view (width 60)
-	out60 := RenderBrowseView(BrowseViewState{
-		Width:          60,
-		Height:         24,
-		ActiveCategory: "anime",
-		FocusedRegion:  "search",
-		SearchInput:    "frieren",
-		Results:        results,
-		Cursor:         1,
-	})
+	narrow := browse{category: "anime", region: "search", results: results, cursor: 1, input: newInput("", 0)}
+	narrow.input.SetValue("frieren")
+	out60 := narrow.view(60, 24, seeding{})
 	if !strings.Contains(out60, "frieren") {
 		t.Errorf("Expected search input in narrow output")
 	}
 
 	// 3. Detail view
-	outDetail := RenderBrowseView(BrowseViewState{
-		Width:         80,
-		Height:        24,
-		FocusedRegion: "detail",
-		DetailResult:  &results[0],
-	})
+	outDetail := browse{region: "detail", detail: &results[0]}.view(80, 24, seeding{})
 	if !strings.Contains(outDetail, "1240 seeders") {
 		t.Errorf("Expected health stats in detail output")
 	}
@@ -118,27 +99,13 @@ func TestRenderBrowseViewModes(t *testing.T) {
 	}
 
 	// 4. Seeding view
-	outSeeding := RenderBrowseView(BrowseViewState{
-		Width:          80,
-		Height:         24,
-		ActiveCategory: "seeding",
-		FocusedRegion:  "content",
-		SeedingActive:  true,
-		SeedingName:    "my_cool_archive.zip",
-	})
+	outSeeding := browse{category: "seeding", region: "content"}.view(80, 24, seeding{active: true, name: "my_cool_archive.zip"})
 	if !strings.Contains(outSeeding, "my_cool_archive.zip") {
 		t.Errorf("Expected seeding name in seeding output")
 	}
 
 	// 5. Min seeds filter view
-	outFiltered := RenderBrowseView(BrowseViewState{
-		Width:          80,
-		Height:         24,
-		ActiveCategory: "all",
-		FocusedRegion:  "content",
-		Results:        results,
-		MinSeeds:       5,
-	})
+	outFiltered := browse{category: "all", region: "content", results: results, minSeeds: 5}.view(80, 24, seeding{})
 	if !strings.Contains(outFiltered, "min seeds: 5+") {
 		t.Errorf("Expected 'min seeds: 5+' in filtered output")
 	}

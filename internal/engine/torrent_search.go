@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"encoding/xml"
@@ -11,7 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -62,16 +63,6 @@ func fetchHTML(ctx context.Context, endpoint string, userAgent string) ([]byte, 
 		return nil, fmt.Errorf("unexpected status: %d", resp.StatusCode)
 	}
 	return io.ReadAll(io.LimitReader(resp.Body, maxPageSize))
-}
-
-// The limits are far above any real response, and keep a broken site from filling the memory.
-// A search reads many pages at once; the file list of a large archive.org item is one long JSON.
-const maxPageSize = 8 << 20
-
-var maxJSONSize int64 = 64 << 20
-
-func decodeJSON(body io.Reader, v any) error {
-	return json.NewDecoder(io.LimitReader(body, maxJSONSize)).Decode(v)
 }
 
 func parseFlexibleInt(val interface{}) int {
@@ -165,7 +156,10 @@ func SearchTorrents(ctx context.Context, query string, opts *SearchOptions) ([]T
 		return nil, errors.Join(sourceErrs...)
 	}
 
-	seen := make(map[string]TorrentSearchResult)
+	// The best seeded copy of a torrent comes first and is the one to keep.
+	SortSearchResults(allResults, "seeds")
+	seen := make(map[string]bool)
+	var deduped []TorrentSearchResult
 	for _, r := range allResults {
 		ih := strings.ToLower(r.InfoHash)
 		if ih == "" {
@@ -174,18 +168,11 @@ func SearchTorrents(ctx context.Context, query string, opts *SearchOptions) ([]T
 		if ih == "" {
 			ih = r.Title
 		}
-
-		existing, found := seen[ih]
-		if !found || r.Seeders > existing.Seeders {
-			seen[ih] = r
+		if !seen[ih] {
+			seen[ih] = true
+			deduped = append(deduped, r)
 		}
 	}
-
-	var deduped []TorrentSearchResult
-	for _, r := range seen {
-		deduped = append(deduped, r)
-	}
-
 	SortSearchResults(deduped, opts.SortBy)
 
 	if opts.Limit > 0 && len(deduped) > opts.Limit {
@@ -196,55 +183,47 @@ func SearchTorrents(ctx context.Context, query string, opts *SearchOptions) ([]T
 }
 
 // SortSearchResults sorts torrent search results in place using the given sort mode.
+// Only identical results compare as equal, so the order never depends on which source answered first.
 func SortSearchResults(results []TorrentSearchResult, sortBy string) {
+	var primary func(a, b TorrentSearchResult) int
 	switch strings.ToLower(sortBy) {
 	case "size", "size-desc":
-		sort.Slice(results, func(i, j int) bool {
-			return results[i].SizeBytes > results[j].SizeBytes
-		})
+		primary = func(a, b TorrentSearchResult) int { return cmp.Compare(b.SizeBytes, a.SizeBytes) }
 	case "size-asc", "size-up", "smallest":
-		sort.Slice(results, func(i, j int) bool {
-			if results[i].SizeBytes <= 0 && results[j].SizeBytes > 0 {
-				return false
+		primary = func(a, b TorrentSearchResult) int {
+			if (a.SizeBytes > 0) != (b.SizeBytes > 0) { // an unknown size goes last
+				return cmp.Compare(b.SizeBytes, a.SizeBytes)
 			}
-			if results[i].SizeBytes > 0 && results[j].SizeBytes <= 0 {
-				return true
-			}
-			if results[i].SizeBytes == results[j].SizeBytes {
-				return results[i].Seeders > results[j].Seeders
-			}
-			return results[i].SizeBytes < results[j].SizeBytes
-		})
+			return cmp.Compare(a.SizeBytes, b.SizeBytes)
+		}
 	case "peers", "leechers", "activity":
-		sort.Slice(results, func(i, j int) bool {
-			pi := results[i].Seeders + results[i].Leechers
-			pj := results[j].Seeders + results[j].Leechers
-			if pi == pj {
-				return results[i].Seeders > results[j].Seeders
-			}
-			return pi > pj
-		})
+		primary = func(a, b TorrentSearchResult) int {
+			return cmp.Compare(b.Seeders+b.Leechers, a.Seeders+a.Leechers)
+		}
 	case "source":
-		sort.Slice(results, func(i, j int) bool {
-			si := strings.ToLower(results[i].Source)
-			sj := strings.ToLower(results[j].Source)
-			if si == sj {
-				return results[i].Seeders > results[j].Seeders
-			}
-			return si < sj
-		})
+		primary = func(a, b TorrentSearchResult) int {
+			return cmp.Compare(strings.ToLower(a.Source), strings.ToLower(b.Source))
+		}
 	case "name":
-		sort.Slice(results, func(i, j int) bool {
-			return strings.ToLower(results[i].Title) < strings.ToLower(results[j].Title)
-		})
+		primary = func(a, b TorrentSearchResult) int {
+			return cmp.Compare(strings.ToLower(a.Title), strings.ToLower(b.Title))
+		}
 	default: // "seeds"
-		sort.Slice(results, func(i, j int) bool {
-			if results[i].Seeders == results[j].Seeders {
-				return results[i].SizeBytes > results[j].SizeBytes
-			}
-			return results[i].Seeders > results[j].Seeders
-		})
+		primary = func(a, b TorrentSearchResult) int { return 0 }
 	}
+	slices.SortFunc(results, func(a, b TorrentSearchResult) int {
+		return cmp.Or(
+			primary(a, b),
+			cmp.Compare(b.Seeders, a.Seeders),
+			cmp.Compare(b.SizeBytes, a.SizeBytes),
+			cmp.Compare(b.Leechers, a.Leechers),
+			cmp.Compare(a.Title, b.Title),
+			cmp.Compare(a.Source, b.Source),
+			cmp.Compare(a.InfoHash, b.InfoHash),
+			cmp.Compare(a.Magnet, b.Magnet),
+			cmp.Compare(a.Category, b.Category),
+		)
+	})
 }
 
 func searchSubsPlease(ctx context.Context, query string, cat string, page int) ([]TorrentSearchResult, error) {
@@ -865,8 +844,6 @@ func parse1337xRows(htmlContent, query string) []leetxRow {
 		})
 	}
 
-	sort.Slice(rows, func(i, j int) bool {
-		return rows[i].seeders > rows[j].seeders
-	})
+	slices.SortFunc(rows, func(a, b leetxRow) int { return cmp.Compare(b.seeders, a.seeders) })
 	return rows
 }

@@ -37,6 +37,24 @@ type instagramMedia struct {
 
 var instagramInitRegex = regexp.MustCompile(`(?s)"init",\[\],\[(.*?)\]\],`)
 
+// instagramHeader is what a browser sends.
+var instagramHeader = http.Header{
+	"User-Agent":                {browserUserAgent},
+	"Accept":                    {"text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"},
+	"Accept-Language":           {"en-GB,en;q=0.9"},
+	"Cache-Control":             {"max-age=0"},
+	"Dnt":                       {"1"},
+	"Priority":                  {"u=0, i"},
+	"Sec-Ch-Ua":                 {`"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"`},
+	"Sec-Ch-Ua-Mobile":          {"?0"},
+	"Sec-Ch-Ua-Platform":        {`"macOS"`},
+	"Sec-Fetch-Dest":            {"document"},
+	"Sec-Fetch-Mode":            {"navigate"},
+	"Sec-Fetch-Site":            {"none"},
+	"Sec-Fetch-User":            {"?1"},
+	"Upgrade-Insecure-Requests": {"1"},
+}
+
 // ProbeInstagramPost reads the public embed JSON, which lists sidecar children for carousel posts.
 func ProbeInstagramPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 	m := instagramPostRegex.FindStringSubmatch(strings.TrimSpace(rawURL))
@@ -45,38 +63,13 @@ func ProbeInstagramPost(ctx context.Context, rawURL string) (*ArchivePost, error
 	}
 	id := m[1]
 
-	reqCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-
-	endpoint := fmt.Sprintf("https://www.instagram.com/p/%s/embed/captioned/", id)
-	req, err := http.NewRequestWithContext(reqCtx, "GET", endpoint, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("User-Agent", browserUserAgent)
-	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7")
-	req.Header.Set("Accept-Language", "en-GB,en;q=0.9")
-	req.Header.Set("Cache-Control", "max-age=0")
-	req.Header.Set("Dnt", "1")
-	req.Header.Set("Priority", "u=0, i")
-	req.Header.Set("Sec-Ch-Ua", `"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"`)
-	req.Header.Set("Sec-Ch-Ua-Mobile", "?0")
-	req.Header.Set("Sec-Ch-Ua-Platform", `"macOS"`)
-	req.Header.Set("Sec-Fetch-Dest", "document")
-	req.Header.Set("Sec-Fetch-Mode", "navigate")
-	req.Header.Set("Sec-Fetch-Site", "none")
-	req.Header.Set("Sec-Fetch-User", "?1")
-	req.Header.Set("Upgrade-Insecure-Requests", "1")
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Do(req)
+	resp, err := getOK(ctx, fmt.Sprintf("https://www.instagram.com/p/%s/embed/captioned/", id), instagramHeader, "instagram embed request failed")
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("instagram embed request failed: HTTP %d", resp.StatusCode)
-	}
 
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
 	if err != nil {

@@ -1,7 +1,6 @@
 package engine
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"errors"
@@ -66,6 +65,18 @@ type AriaProgress struct {
 	Connections     int
 	Seeders         *int
 	Seeding         bool
+}
+
+func (a *AriaProgress) bakeProgress() BakeProgress {
+	return BakeProgress{
+		DownloadedBytes: a.DownloadedBytes,
+		TotalBytes:      a.TotalBytes,
+		Speed:           a.Speed,
+		ETA:             valueOrZero(a.ETA),
+		TotalParts:      1,
+		Connections:     a.Connections,
+		Seeders:         a.Seeders,
+	}
 }
 
 func ParseAriaEta(etaStr string) *float64 {
@@ -511,16 +522,14 @@ func runAria2Process(
 	var lastAriaError string
 
 	batch := batchProgress{total: files}
-	scanner := bufio.NewScanner(stdout)
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
+	eachLine(stdout, func(line string) {
 		if files > 1 {
 			if p := batch.line(line); p != nil && handlers.OnProgress != nil {
 				handlers.OnProgress(*p)
 			}
 		}
 		if line == "" {
-			continue
+			return
 		}
 
 		if errMatch := ariaErrorLineRegex.FindStringSubmatch(line); errMatch != nil {
@@ -528,24 +537,12 @@ func runAria2Process(
 		}
 
 		if aria := ParseAriaProgressLine(line); aria != nil && files <= 1 {
-			etaVal := float64(0)
-			if aria.ETA != nil {
-				etaVal = *aria.ETA
-			}
 			onProgress := handlers.OnProgress
 			if aria.Seeding {
 				onProgress = handlers.OnSeedProgress
 			}
 			if onProgress != nil {
-				onProgress(BakeProgress{
-					DownloadedBytes: aria.DownloadedBytes,
-					TotalBytes:      aria.TotalBytes,
-					Speed:           aria.Speed,
-					ETA:             etaVal,
-					TotalParts:      1,
-					Connections:     aria.Connections,
-					Seeders:         aria.Seeders,
-				})
+				onProgress(aria.bakeProgress())
 			}
 		}
 
@@ -555,7 +552,7 @@ func runAria2Process(
 		if m := ariaTableSuccessRegex.FindStringSubmatch(line); m != nil {
 			resolvedFile = strings.TrimSpace(m[1])
 		}
-	}
+	})
 
 	err = cmd.Wait()
 	for _, line := range strings.Split(stderrBuf.String(), "\n") {

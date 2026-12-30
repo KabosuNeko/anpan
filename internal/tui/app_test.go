@@ -68,9 +68,9 @@ func TestHistoryKeysInBothInputs(t *testing.T) {
 			m.beginInspect(text)
 			m.stage = StageInput
 		}},
-		"search": {search, func(m *Model) *textinput.Model { return &m.browseInput }, func(m *Model, text string) {
-			m.browseRegion = "search"
-			m.browseInput.SetValue(text)
+		"search": {search, func(m *Model) *textinput.Model { return &m.browse.input }, func(m *Model, text string) {
+			m.browse.region = "search"
+			m.browse.input.SetValue(text)
 			*m = press(t, *m, tea.KeyPressMsg{Code: tea.KeyEnter}, tea.KeyPressMsg{Code: '/', Text: "/"})
 		}},
 	} {
@@ -142,11 +142,11 @@ func TestHistoryChangesDuringRecall(t *testing.T) {
 		m := newModel(t)
 		m.stage = StageSearch
 		for _, q := range []string{"old", "new", ""} {
-			m.browseRegion = "search"
-			m.browseInput.SetValue(q)
+			m.browse.region = "search"
+			m.browse.input.SetValue(q)
 			m = press(t, m, enter)
 		}
-		check(t, &m, &m.browseInput, step{focusSearch, ""}, step{up, "new"}, step{enter, "new"}, step{focusSearch, "new"},
+		check(t, &m, &m.browse.input, step{focusSearch, ""}, step{up, "new"}, step{enter, "new"}, step{focusSearch, "new"},
 			step{up, "new"}, step{up, "old"}, step{up, "old"})
 	})
 }
@@ -261,8 +261,8 @@ func TestAppCtrlFSearch(t *testing.T) {
 	if model.stage != StageSearch {
 		t.Fatalf("Expected stage StageSearch after ctrl+f, got %s", model.stage)
 	}
-	if model.browseRegion != "search" {
-		t.Errorf("Expected browseRegion 'search', got %s", model.browseRegion)
+	if model.browse.region != "search" {
+		t.Errorf("Expected browseRegion 'search', got %s", model.browse.region)
 	}
 	if cmd == nil {
 		t.Errorf("Expected batch cmd for search spinner and search query")
@@ -272,27 +272,27 @@ func TestAppCtrlFSearch(t *testing.T) {
 	tabMsg := tea.KeyPressMsg{Code: tea.KeyTab}
 	newM2, _ := model.Update(tabMsg)
 	model2 := newM2.(Model)
-	if model2.browseRegion != "content" {
-		t.Errorf("Expected browseRegion 'content' after Tab, got %s", model2.browseRegion)
+	if model2.browse.region != "content" {
+		t.Errorf("Expected browseRegion 'content' after Tab, got %s", model2.browse.region)
 	}
 
 	// Tab again should switch region to sidebar
 	newM3, _ := model2.Update(tabMsg)
 	model3 := newM3.(Model)
-	if model3.browseRegion != "sidebar" {
-		t.Errorf("Expected browseRegion 'sidebar' after second Tab, got %s", model3.browseRegion)
+	if model3.browse.region != "sidebar" {
+		t.Errorf("Expected browseRegion 'sidebar' after second Tab, got %s", model3.browse.region)
 	}
 
 	// Down in sidebar should change category
 	downMsg := tea.KeyPressMsg{Code: tea.KeyDown}
 	newM4, _ := model3.Update(downMsg)
 	model4 := newM4.(Model)
-	if model4.browseCategory != "anime" {
-		t.Errorf("Expected category 'anime' after down in sidebar, got %s", model4.browseCategory)
+	if model4.browse.category != "anime" {
+		t.Errorf("Expected category 'anime' after down in sidebar, got %s", model4.browse.category)
 	}
 
 	// Escape from content should return to StageInput
-	model4.browseRegion = "content"
+	model4.browse.region = "content"
 	escMsg := tea.KeyPressMsg{Code: tea.KeyEsc}
 	newM5, _ := model4.Update(escMsg)
 	model5 := newM5.(Model)
@@ -325,8 +325,8 @@ func TestAppCtrlESeed(t *testing.T) {
 func TestAppSearchActionsAndSort(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSearch
-	m.browseRegion = "content"
-	m.browseResults = []engine.TorrentSearchResult{
+	m.browse.region = "content"
+	m.browse.results = []engine.TorrentSearchResult{
 		{
 			Title:     "B Movie (2024)",
 			SizeBytes: 1000,
@@ -342,57 +342,57 @@ func TestAppSearchActionsAndSort(t *testing.T) {
 			Source:    "yts",
 		},
 	}
-	m.browseCursor = 0
+	m.browse.cursor = 0
 	m.config.AskSaveDir = false
 
 	// Test sort key 's': seeds -> size -> size-asc -> peers -> name -> source -> seeds
 	sMsg := tea.KeyPressMsg{Code: 's', Text: "s"}
 	newM, _ := m.Update(sMsg)
 	model := newM.(Model)
-	if model.browseSort != "size" {
-		t.Errorf("Expected browseSort 'size', got %s", model.browseSort)
+	if model.browse.sort != "size" {
+		t.Errorf("Expected browseSort 'size', got %s", model.browse.sort)
 	}
 	// With sort by size desc, item with 5000 bytes should be first
-	if model.browseResults[0].SizeBytes != 5000 {
-		t.Errorf("Expected largest result first after size sort, got %d", model.browseResults[0].SizeBytes)
+	if model.browse.results[0].SizeBytes != 5000 {
+		t.Errorf("Expected largest result first after size sort, got %d", model.browse.results[0].SizeBytes)
 	}
 
 	// Press 's' again -> size-asc
 	newM, _ = model.Update(sMsg)
 	model = newM.(Model)
-	if model.browseSort != "size-asc" {
-		t.Errorf("Expected browseSort 'size-asc', got %s", model.browseSort)
+	if model.browse.sort != "size-asc" {
+		t.Errorf("Expected browseSort 'size-asc', got %s", model.browse.sort)
 	}
-	if model.browseResults[0].SizeBytes != 1000 {
-		t.Errorf("Expected smallest result first after size-asc sort, got %d", model.browseResults[0].SizeBytes)
+	if model.browse.results[0].SizeBytes != 1000 {
+		t.Errorf("Expected smallest result first after size-asc sort, got %d", model.browse.results[0].SizeBytes)
 	}
 
 	// Press 's' again -> peers
 	newM, _ = model.Update(sMsg)
 	model = newM.(Model)
-	if model.browseSort != "peers" {
-		t.Errorf("Expected browseSort 'peers', got %s", model.browseSort)
+	if model.browse.sort != "peers" {
+		t.Errorf("Expected browseSort 'peers', got %s", model.browse.sort)
 	}
 
 	// Press 's' again -> name
 	newM, _ = model.Update(sMsg)
 	model = newM.(Model)
-	if model.browseSort != "name" {
-		t.Errorf("Expected browseSort 'name', got %s", model.browseSort)
+	if model.browse.sort != "name" {
+		t.Errorf("Expected browseSort 'name', got %s", model.browse.sort)
 	}
 
 	// Press 's' again -> source
 	newM, _ = model.Update(sMsg)
 	model = newM.(Model)
-	if model.browseSort != "source" {
-		t.Errorf("Expected browseSort 'source', got %s", model.browseSort)
+	if model.browse.sort != "source" {
+		t.Errorf("Expected browseSort 'source', got %s", model.browse.sort)
 	}
 
 	// Press 's' again -> seeds
 	newM, _ = model.Update(sMsg)
 	model = newM.(Model)
-	if model.browseSort != "seeds" {
-		t.Errorf("Expected browseSort 'seeds', got %s", model.browseSort)
+	if model.browse.sort != "seeds" {
+		t.Errorf("Expected browseSort 'seeds', got %s", model.browse.sort)
 	}
 
 	// Test download key 'd': should start bake
@@ -421,8 +421,8 @@ func TestAppInspectTargetSearchAndSeed(t *testing.T) {
 	if model.stage != StageSearch {
 		t.Errorf("Expected StageSearch for TargetSearch, got %s", model.stage)
 	}
-	if model.browseInput.Value() != "cyberpunk" {
-		t.Errorf("Expected browseInput 'cyberpunk', got %s", model.browseInput.Value())
+	if model.browse.input.Value() != "cyberpunk" {
+		t.Errorf("Expected browseInput 'cyberpunk', got %s", model.browse.input.Value())
 	}
 
 	// 2. Inspect TargetSeed
@@ -467,11 +467,11 @@ func TestAppSearchViewNoMascot(t *testing.T) {
 func TestAppSearchPagination(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSearch
-	m.browseRegion = "content"
-	m.browsePage = 1
+	m.browse.region = "content"
+	m.browse.page = 1
 
 	for i := 0; i < 30; i++ {
-		m.browseResults = append(m.browseResults, engine.TorrentSearchResult{
+		m.browse.results = append(m.browse.results, engine.TorrentSearchResult{
 			Title:   fmt.Sprintf("Item %d", i),
 			Seeders: 100 - i,
 		})
@@ -481,8 +481,8 @@ func TestAppSearchPagination(t *testing.T) {
 	nextMsg := tea.KeyPressMsg{Code: ']', Text: "]"}
 	newM, cmd := m.Update(nextMsg)
 	model := newM.(Model)
-	if model.browsePage != 2 {
-		t.Errorf("Expected browsePage 2 after ']', got %d", model.browsePage)
+	if model.browse.page != 2 {
+		t.Errorf("Expected browsePage 2 after ']', got %d", model.browse.page)
 	}
 	if cmd == nil {
 		t.Errorf("Expected search cmd triggered for page 2")
@@ -492,8 +492,8 @@ func TestAppSearchPagination(t *testing.T) {
 	prevMsg := tea.KeyPressMsg{Code: '[', Text: "["}
 	newM2, cmd2 := model.Update(prevMsg)
 	model2 := newM2.(Model)
-	if model2.browsePage != 1 {
-		t.Errorf("Expected browsePage 1 after '[', got %d", model2.browsePage)
+	if model2.browse.page != 1 {
+		t.Errorf("Expected browsePage 1 after '[', got %d", model2.browse.page)
 	}
 	if cmd2 == nil {
 		t.Errorf("Expected search cmd triggered for page 1")
@@ -503,32 +503,32 @@ func TestAppSearchPagination(t *testing.T) {
 	pgDownMsg := tea.KeyPressMsg{Code: tea.KeyPgDown}
 	newM3, _ := model2.Update(pgDownMsg)
 	model3 := newM3.(Model)
-	if model3.browseCursor != 10 {
-		t.Errorf("Expected cursor 10 after pgdown, got %d", model3.browseCursor)
+	if model3.browse.cursor != 10 {
+		t.Errorf("Expected cursor 10 after pgdown, got %d", model3.browse.cursor)
 	}
 
 	// Jump end 'end'
 	endMsg := tea.KeyPressMsg{Code: tea.KeyEnd}
 	newM4, _ := model3.Update(endMsg)
 	model4 := newM4.(Model)
-	if model4.browseCursor != len(model4.browseResults)-1 {
-		t.Errorf("Expected cursor at end (%d), got %d", len(model4.browseResults)-1, model4.browseCursor)
+	if model4.browse.cursor != len(model4.browse.results)-1 {
+		t.Errorf("Expected cursor at end (%d), got %d", len(model4.browse.results)-1, model4.browse.cursor)
 	}
 
 	// Jump home 'home'
 	homeMsg := tea.KeyPressMsg{Code: tea.KeyHome}
 	newM5, _ := model4.Update(homeMsg)
 	model5 := newM5.(Model)
-	if model5.browseCursor != 0 {
-		t.Errorf("Expected cursor 0 after home, got %d", model5.browseCursor)
+	if model5.browse.cursor != 0 {
+		t.Errorf("Expected cursor 0 after home, got %d", model5.browse.cursor)
 	}
 }
 
 func TestAppSearchGamesCategory(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSearch
-	m.browseRegion = "sidebar"
-	m.browseCategory = "all"
+	m.browse.region = "sidebar"
+	m.browse.category = "all"
 
 	// Press down 4 times: all -> anime -> movies -> tv -> games
 	downMsg := tea.KeyPressMsg{Code: tea.KeyDown}
@@ -538,69 +538,69 @@ func TestAppSearchGamesCategory(t *testing.T) {
 		cur = newM.(Model)
 	}
 
-	if cur.browseCategory != "games" {
-		t.Errorf("Expected category 'games' after 4 down presses, got %s", cur.browseCategory)
+	if cur.browse.category != "games" {
+		t.Errorf("Expected category 'games' after 4 down presses, got %s", cur.browse.category)
 	}
 }
 
 func TestAppInspectorDetail(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSearch
-	m.browseRegion = "content"
-	m.browseResults = []engine.TorrentSearchResult{
+	m.browse.region = "content"
+	m.browse.results = []engine.TorrentSearchResult{
 		{Title: "Ubuntu 24.04 ISO", Magnet: "magnet:?xt=urn:btih:1111", Seeders: 100},
 		{Title: "Debian 12 ISO", Magnet: "magnet:?xt=urn:btih:2222", Seeders: 50},
 	}
-	m.browseCursor = 0
+	m.browse.cursor = 0
 
 	// 1. Press 'i': should enter detail view
 	iMsg := tea.KeyPressMsg{Code: 'i', Text: "i"}
 	newM, _ := m.Update(iMsg)
 	m1 := newM.(Model)
-	if m1.browseRegion != "detail" || m1.browseDetail == nil {
-		t.Fatalf("Expected detail view, got region %s, detail: %v", m1.browseRegion, m1.browseDetail)
+	if m1.browse.region != "detail" || m1.browse.detail == nil {
+		t.Fatalf("Expected detail view, got region %s, detail: %v", m1.browse.region, m1.browse.detail)
 	}
-	if m1.browseDetail.Title != "Ubuntu 24.04 ISO" {
-		t.Errorf("Expected Ubuntu detail, got %s", m1.browseDetail.Title)
+	if m1.browse.detail.Title != "Ubuntu 24.04 ISO" {
+		t.Errorf("Expected Ubuntu detail, got %s", m1.browse.detail.Title)
 	}
 
 	// 2. Press 'i' again: should return to content
 	newM2, _ := m1.Update(iMsg)
 	m2 := newM2.(Model)
-	if m2.browseRegion != "content" || m2.browseDetail != nil {
-		t.Errorf("Expected content view after toggle, got %s", m2.browseRegion)
+	if m2.browse.region != "content" || m2.browse.detail != nil {
+		t.Errorf("Expected content view after toggle, got %s", m2.browse.region)
 	}
 
 	// 3. Press Space: should enter detail view
 	spaceMsg := tea.KeyPressMsg{Code: ' ', Text: " "}
 	newM3, _ := m2.Update(spaceMsg)
 	m3 := newM3.(Model)
-	if m3.browseRegion != "detail" || m3.browseDetail == nil {
-		t.Errorf("Expected detail view after space, got %s", m3.browseRegion)
+	if m3.browse.region != "detail" || m3.browse.detail == nil {
+		t.Errorf("Expected detail view after space, got %s", m3.browse.region)
 	}
 
 	// 4. Press Esc: should return to content
 	escMsg := tea.KeyPressMsg{Code: tea.KeyEsc}
 	newM4, _ := m3.Update(escMsg)
 	m4 := newM4.(Model)
-	if m4.browseRegion != "content" || m4.browseDetail != nil {
-		t.Errorf("Expected content view after Esc, got %s", m4.browseRegion)
+	if m4.browse.region != "content" || m4.browse.detail != nil {
+		t.Errorf("Expected content view after Esc, got %s", m4.browse.region)
 	}
 }
 
 func TestAppMinSeedsFilter(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSearch
-	m.browseRegion = "content"
-	m.browseResults = []engine.TorrentSearchResult{
+	m.browse.region = "content"
+	m.browse.results = []engine.TorrentSearchResult{
 		{Title: "Dead Torrent", Seeders: 0},
 		{Title: "Low Seeds Torrent", Seeders: 3},
 		{Title: "Medium Seeds Torrent", Seeders: 10},
 		{Title: "High Seeds Torrent", Seeders: 25},
 	}
 
-	if len(m.getFilteredBrowseResults()) != 4 {
-		t.Fatalf("Expected 4 results initially, got %d", len(m.getFilteredBrowseResults()))
+	if len(m.browse.visible()) != 4 {
+		t.Fatalf("Expected 4 results initially, got %d", len(m.browse.visible()))
 	}
 
 	fMsg := tea.KeyPressMsg{Code: 'f', Text: "f"}
@@ -608,50 +608,50 @@ func TestAppMinSeedsFilter(t *testing.T) {
 	// 1st press: seeds >= 1 (3 items)
 	newM1, _ := m.Update(fMsg)
 	m1 := newM1.(Model)
-	if m1.browseMinSeeds != 1 {
-		t.Errorf("Expected browseMinSeeds 1, got %d", m1.browseMinSeeds)
+	if m1.browse.minSeeds != 1 {
+		t.Errorf("Expected browseMinSeeds 1, got %d", m1.browse.minSeeds)
 	}
-	if len(m1.getFilteredBrowseResults()) != 3 {
-		t.Errorf("Expected 3 filtered results, got %d", len(m1.getFilteredBrowseResults()))
+	if len(m1.browse.visible()) != 3 {
+		t.Errorf("Expected 3 filtered results, got %d", len(m1.browse.visible()))
 	}
 
 	// 2nd press: seeds >= 5 (2 items)
 	newM2, _ := m1.Update(fMsg)
 	m2 := newM2.(Model)
-	if m2.browseMinSeeds != 5 {
-		t.Errorf("Expected browseMinSeeds 5, got %d", m2.browseMinSeeds)
+	if m2.browse.minSeeds != 5 {
+		t.Errorf("Expected browseMinSeeds 5, got %d", m2.browse.minSeeds)
 	}
-	if len(m2.getFilteredBrowseResults()) != 2 {
-		t.Errorf("Expected 2 filtered results, got %d", len(m2.getFilteredBrowseResults()))
+	if len(m2.browse.visible()) != 2 {
+		t.Errorf("Expected 2 filtered results, got %d", len(m2.browse.visible()))
 	}
 
 	// 3rd press: seeds >= 20 (1 item)
 	newM3, _ := m2.Update(fMsg)
 	m3 := newM3.(Model)
-	if m3.browseMinSeeds != 20 {
-		t.Errorf("Expected browseMinSeeds 20, got %d", m3.browseMinSeeds)
+	if m3.browse.minSeeds != 20 {
+		t.Errorf("Expected browseMinSeeds 20, got %d", m3.browse.minSeeds)
 	}
-	if len(m3.getFilteredBrowseResults()) != 1 {
-		t.Errorf("Expected 1 filtered result, got %d", len(m3.getFilteredBrowseResults()))
+	if len(m3.browse.visible()) != 1 {
+		t.Errorf("Expected 1 filtered result, got %d", len(m3.browse.visible()))
 	}
 
 	// 4th press: seeds >= 0 (all 4 items)
 	newM4, _ := m3.Update(fMsg)
 	m4 := newM4.(Model)
-	if m4.browseMinSeeds != 0 {
-		t.Errorf("Expected browseMinSeeds 0, got %d", m4.browseMinSeeds)
+	if m4.browse.minSeeds != 0 {
+		t.Errorf("Expected browseMinSeeds 0, got %d", m4.browse.minSeeds)
 	}
-	if len(m4.getFilteredBrowseResults()) != 4 {
-		t.Errorf("Expected 4 results reset, got %d", len(m4.getFilteredBrowseResults()))
+	if len(m4.browse.visible()) != 4 {
+		t.Errorf("Expected 4 results reset, got %d", len(m4.browse.visible()))
 	}
 }
 
 func TestAppSearchHistoryNavigation(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSearch
-	m.browseRegion = "search"
-	m.searchHistory.items = []string{"ubuntu", "debian"}
-	m.browseInput.SetValue("arch")
+	m.browse.region = "search"
+	m.browse.history.items = []string{"ubuntu", "debian"}
+	m.browse.input.SetValue("arch")
 
 	upMsg := tea.KeyPressMsg{Code: tea.KeyUp}
 	downMsg := tea.KeyPressMsg{Code: tea.KeyDown}
@@ -659,49 +659,49 @@ func TestAppSearchHistoryNavigation(t *testing.T) {
 	// Press Up -> "ubuntu"
 	newM1, _ := m.Update(upMsg)
 	m1 := newM1.(Model)
-	if m1.browseInput.Value() != "ubuntu" {
-		t.Errorf("Expected 'ubuntu', got %s", m1.browseInput.Value())
+	if m1.browse.input.Value() != "ubuntu" {
+		t.Errorf("Expected 'ubuntu', got %s", m1.browse.input.Value())
 	}
 
 	// Press Up -> "debian"
 	newM2, _ := m1.Update(upMsg)
 	m2 := newM2.(Model)
-	if m2.browseInput.Value() != "debian" {
-		t.Errorf("Expected 'debian', got %s", m2.browseInput.Value())
+	if m2.browse.input.Value() != "debian" {
+		t.Errorf("Expected 'debian', got %s", m2.browse.input.Value())
 	}
 
 	// Press Down -> "ubuntu"
 	newM3, _ := m2.Update(downMsg)
 	m3 := newM3.(Model)
-	if m3.browseInput.Value() != "ubuntu" {
-		t.Errorf("Expected 'ubuntu', got %s", m3.browseInput.Value())
+	if m3.browse.input.Value() != "ubuntu" {
+		t.Errorf("Expected 'ubuntu', got %s", m3.browse.input.Value())
 	}
 
 	// Press Down -> "arch" (restored draft)
 	newM4, _ := m3.Update(downMsg)
 	m4 := newM4.(Model)
-	if m4.browseInput.Value() != "arch" {
-		t.Errorf("Expected 'arch', got %s", m4.browseInput.Value())
+	if m4.browse.input.Value() != "arch" {
+		t.Errorf("Expected 'arch', got %s", m4.browse.input.Value())
 	}
 
 	// Submit search: should prepend to history
-	m4.browseInput.SetValue("fedora")
+	m4.browse.input.SetValue("fedora")
 	enterMsg := tea.KeyPressMsg{Code: tea.KeyEnter}
 	newM5, _ := m4.Update(enterMsg)
 	m5 := newM5.(Model)
-	if len(m5.searchHistory.items) != 3 || m5.searchHistory.items[0] != "fedora" {
-		t.Errorf("Expected 'fedora' at head of searchHistory, got %v", m5.searchHistory.items)
+	if len(m5.browse.history.items) != 3 || m5.browse.history.items[0] != "fedora" {
+		t.Errorf("Expected 'fedora' at head of searchHistory, got %v", m5.browse.history.items)
 	}
 }
 
 func TestAppCustomDestD(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSearch
-	m.browseRegion = "content"
-	m.browseResults = []engine.TorrentSearchResult{
+	m.browse.region = "content"
+	m.browse.results = []engine.TorrentSearchResult{
 		{Title: "Arch Linux 2026.09", Magnet: "magnet:?xt=urn:btih:3333", Source: "nyaa"},
 	}
-	m.browseCursor = 0
+	m.browse.cursor = 0
 
 	dMsg := tea.KeyPressMsg{Code: 'D', Text: "D"}
 	newM, _ := m.Update(dMsg)
@@ -718,17 +718,17 @@ func TestAppCustomDestD(t *testing.T) {
 func TestAppSearchPageKeysPN(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSearch
-	m.browseRegion = "content"
-	m.browseCategory = "all"
-	m.browseInput.SetValue("ubuntu")
-	m.browsePage = 1
+	m.browse.region = "content"
+	m.browse.category = "all"
+	m.browse.input.SetValue("ubuntu")
+	m.browse.page = 1
 
 	// 'n' moves to page 2 and triggers search
 	nMsg := tea.KeyPressMsg{Code: 'n', Text: "n"}
 	newM1, cmd1 := m.Update(nMsg)
 	m1 := newM1.(Model)
-	if m1.browsePage != 2 {
-		t.Errorf("Expected browsePage 2 after 'n', got %d", m1.browsePage)
+	if m1.browse.page != 2 {
+		t.Errorf("Expected browsePage 2 after 'n', got %d", m1.browse.page)
 	}
 	if cmd1 == nil {
 		t.Errorf("Expected command returned for next page search")
@@ -738,8 +738,8 @@ func TestAppSearchPageKeysPN(t *testing.T) {
 	pMsg := tea.KeyPressMsg{Code: 'p', Text: "p"}
 	newM2, cmd2 := m1.Update(pMsg)
 	m2 := newM2.(Model)
-	if m2.browsePage != 1 {
-		t.Errorf("Expected browsePage 1 after 'p', got %d", m2.browsePage)
+	if m2.browse.page != 1 {
+		t.Errorf("Expected browsePage 1 after 'p', got %d", m2.browse.page)
 	}
 	if cmd2 == nil {
 		t.Errorf("Expected command returned for prev page search")
@@ -748,8 +748,8 @@ func TestAppSearchPageKeysPN(t *testing.T) {
 	// 'p' at page 1 does not decrement further
 	newM3, cmd3 := m2.Update(pMsg)
 	m3 := newM3.(Model)
-	if m3.browsePage != 1 {
-		t.Errorf("Expected browsePage to stay at 1, got %d", m3.browsePage)
+	if m3.browse.page != 1 {
+		t.Errorf("Expected browsePage to stay at 1, got %d", m3.browse.page)
 	}
 	if cmd3 != nil {
 		t.Errorf("Expected nil command when already on page 1")
@@ -891,37 +891,37 @@ func TestAppTextInputsAcceptJK(t *testing.T) {
 
 	m2 := NewModel("0.0.0-test", "", "")
 	m2.stage = StageSearch
-	m2.browseRegion = "search"
-	m2.searchHistory.items = []string{"older query"}
-	m2.browseInput.Reset()
-	m2.browseInput.Focus()
+	m2.browse.region = "search"
+	m2.browse.history.items = []string{"older query"}
+	m2.browse.input.Reset()
+	m2.browse.input.Focus()
 	for _, ch := range []rune{'j', 'k'} {
 		next, _ := m2.Update(tea.KeyPressMsg{Code: ch, Text: string(ch)})
 		m2 = next.(Model)
 	}
-	if m2.browseInput.Value() != "jk" {
-		t.Fatalf("search input should accept j/k, got %q", m2.browseInput.Value())
+	if m2.browse.input.Value() != "jk" {
+		t.Fatalf("search input should accept j/k, got %q", m2.browse.input.Value())
 	}
 }
 
 func TestAppCtrlJKStepsSearchHistory(t *testing.T) {
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSearch
-	m.browseRegion = "search"
-	m.searchHistory.items = []string{"newest query", "older query"}
-	m.browseInput.Reset()
-	m.browseInput.Focus()
+	m.browse.region = "search"
+	m.browse.history.items = []string{"newest query", "older query"}
+	m.browse.input.Reset()
+	m.browse.input.Focus()
 
 	next, _ := m.Update(tea.KeyPressMsg{Code: 'k', Mod: tea.ModCtrl})
 	m = next.(Model)
-	if m.browseInput.Value() != "newest query" {
-		t.Fatalf("ctrl+k should recall the newest search, got %q", m.browseInput.Value())
+	if m.browse.input.Value() != "newest query" {
+		t.Fatalf("ctrl+k should recall the newest search, got %q", m.browse.input.Value())
 	}
 
 	next, _ = m.Update(tea.KeyPressMsg{Code: 'j', Mod: tea.ModCtrl})
 	m = next.(Model)
-	if m.browseInput.Value() != "" {
-		t.Fatalf("ctrl+j should return to the draft, got %q", m.browseInput.Value())
+	if m.browse.input.Value() != "" {
+		t.Fatalf("ctrl+j should return to the draft, got %q", m.browse.input.Value())
 	}
 }
 
@@ -980,11 +980,11 @@ func TestAppSeedFailure(t *testing.T) {
 
 	m := NewModel("0.0.0-test", "", "")
 	m.stage = StageSeeding
-	m.seedingActive = true
+	m.seeding.active = true
 
 	newM, _ := m.Update(seedFailedMsg{err: fmt.Errorf("port in use")})
 	got := newM.(Model)
-	if got.stage != StageError || got.seedingActive || !strings.Contains(got.errText, "port in use") {
+	if got.stage != StageError || got.seeding.active || !strings.Contains(got.errText, "port in use") {
 		t.Errorf("seed failure should show an error, got stage=%s errText=%q", got.stage, got.errText)
 	}
 }
@@ -1023,7 +1023,7 @@ func TestAppIgnoresStaleSearchResults(t *testing.T) {
 	newM, _ := m.Update(searchResultsMsg{results: []engine.TorrentSearchResult{{Title: "frieren"}}, seq: 2})
 	newM, _ = newM.(Model).Update(searchResultsMsg{results: []engine.TorrentSearchResult{{Title: "trending"}}, seq: 1})
 
-	got := newM.(Model).browseResults
+	got := newM.(Model).browse.results
 	if len(got) != 1 || got[0].Title != "frieren" {
 		t.Errorf("stale results replaced the newest search: %+v", got)
 	}
@@ -1036,12 +1036,12 @@ func TestAppNewSeedStopsPreviousSeeder(t *testing.T) {
 
 	m := NewModel("0.0.0-test", "", "")
 	stopped := false
-	m.seedingCancel = func() { stopped = true }
+	m.seeding.cancel = func() { stopped = true }
 	_ = m.startSeedingProcess("a.torrent", dir)
 	if !stopped {
 		t.Errorf("starting a new seed must stop the previous aria2c seeder")
 	}
-	m.seedingCancel()
+	m.seeding.cancel()
 }
 
 func TestSeedStatsLeavesOutEmptyParts(t *testing.T) {
@@ -1142,9 +1142,9 @@ func TestSeedingAfterDownloadIsShownAndStops(t *testing.T) {
 func TestMagnetInSearchBoxStarts(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	m := NewModel("test", "", "")
-	m.stage, m.browseRegion = StageSearch, "search"
+	m.stage, m.browse.region = StageSearch, "search"
 	magnet := "magnet:?xt=urn:btih:d540fc48eb12f2833163eed6421d449dd8f1ce1f&dn=" + strings.Repeat("x", 1000)
-	m.browseInput.SetValue(magnet)
+	m.browse.input.SetValue(magnet)
 	if m = press(t, m, tea.KeyPressMsg{Code: tea.KeyEnter}); m.stage != StageProbing || m.urlInput.Value() != magnet {
 		t.Errorf("stage %s, input of %d characters; want the whole magnet to be opened, not searched for", m.stage, len(m.urlInput.Value()))
 	}
@@ -1198,8 +1198,8 @@ func TestChooseTorrentFiles(t *testing.T) {
 
 func TestChooseFilesFromSearch(t *testing.T) {
 	m := NewModel("test", "", "")
-	m.stage, m.browseRegion = StageSearch, "content"
-	m.browseResults = []engine.TorrentSearchResult{{Title: "show", Magnet: "magnet:?xt=a", Seeders: 1}}
+	m.stage, m.browse.region = StageSearch, "content"
+	m.browse.results = []engine.TorrentSearchResult{{Title: "show", Magnet: "magnet:?xt=a", Seeders: 1}}
 	m = press(t, m, tea.KeyPressMsg{Code: 'c', Text: "c"})
 	if m.stage != StageProbing || m.target == nil || m.target.Target != "magnet:?xt=a" {
 		t.Errorf("stage %s, target %+v; want the file list of the result", m.stage, m.target)
@@ -1210,10 +1210,10 @@ func TestSeedingTabDoesNotActOnHiddenResults(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	for _, key := range []tea.KeyPressMsg{{Code: tea.KeyEnter}, {Code: 'd', Text: "d"}, {Code: 'c', Text: "c"}, {Code: 'i', Text: "i"}} {
 		m := NewModel("test", "", "")
-		m.stage, m.browseRegion, m.browseCategory = StageSearch, "content", "seeding"
-		m.browseResults = []engine.TorrentSearchResult{{Title: "hidden", Magnet: "magnet:?xt=a"}}
-		if m = press(t, m, key); m.stage != StageSearch || m.browseRegion != "content" {
-			t.Errorf("%s: stage %s, region %s: it acted on a result that is not shown", key, m.stage, m.browseRegion)
+		m.stage, m.browse.region, m.browse.category = StageSearch, "content", "seeding"
+		m.browse.results = []engine.TorrentSearchResult{{Title: "hidden", Magnet: "magnet:?xt=a"}}
+		if m = press(t, m, key); m.stage != StageSearch || m.browse.region != "content" {
+			t.Errorf("%s: stage %s, region %s: it acted on a result that is not shown", key, m.stage, m.browse.region)
 		}
 	}
 }
@@ -1229,12 +1229,12 @@ func TestSearchFromSeedingTabShowsAllResults(t *testing.T) {
 		{"0123456789abcdef0123456789abcdef01234567", "seeding", StageProbing},
 	} {
 		m := NewModel("test", "", "")
-		m.stage, m.browseRegion, m.browseCategory = StageSearch, "search", "seeding"
-		m.browseInput.SetValue(tc.query)
+		m.stage, m.browse.region, m.browse.category = StageSearch, "search", "seeding"
+		m.browse.input.SetValue(tc.query)
 		next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 		m = next.(Model)
-		if m.browseCategory != tc.category || m.stage != tc.stage || cmd == nil {
-			t.Errorf("%s: category %s, stage %s, command %t; want %s, %s, true", tc.query, m.browseCategory, m.stage, cmd != nil, tc.category, tc.stage)
+		if m.browse.category != tc.category || m.stage != tc.stage || cmd == nil {
+			t.Errorf("%s: category %s, stage %s, command %t; want %s, %s, true", tc.query, m.browse.category, m.stage, cmd != nil, tc.category, tc.stage)
 		}
 		m.Stop()
 	}
@@ -1244,12 +1244,12 @@ func TestSeedingTabHasNoPages(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	for _, key := range "[<p]>n" {
 		m := NewModel("test", "", "")
-		m.stage, m.browseRegion, m.browseCategory = StageSearch, "content", "seeding"
-		m.browsePage, m.browseCursor = 2, 3
+		m.stage, m.browse.region, m.browse.category = StageSearch, "content", "seeding"
+		m.browse.page, m.browse.cursor = 2, 3
 		next, cmd := m.Update(tea.KeyPressMsg{Code: key, Text: string(key)})
 		got := next.(Model)
-		if cmd != nil || got.searchSeq != m.searchSeq || got.browsePage != 2 || got.browseCursor != 3 || got.browseSearching {
-			t.Errorf("%c: command %t, page %d, cursor %d, searching %t; want no change", key, cmd != nil, got.browsePage, got.browseCursor, got.browseSearching)
+		if cmd != nil || got.browse.seq != m.browse.seq || got.browse.page != 2 || got.browse.cursor != 3 || got.browse.searching {
+			t.Errorf("%c: command %t, page %d, cursor %d, searching %t; want no change", key, cmd != nil, got.browse.page, got.browse.cursor, got.browse.searching)
 		}
 		got.Stop()
 	}
@@ -1261,8 +1261,8 @@ func TestSeedingIsNoDefaultSearchCategory(t *testing.T) {
 	defer m.Stop()
 	m.config.DefaultSearchCat = "seeding" // written by hand, the settings do not offer it
 	m = press(t, m, tea.KeyPressMsg{Code: 'f', Mod: tea.ModCtrl})
-	if m.stage != StageSearch || m.browseCategory != "all" {
-		t.Errorf("stage %s, category %s; want the results of all categories", m.stage, m.browseCategory)
+	if m.stage != StageSearch || m.browse.category != "all" {
+		t.Errorf("stage %s, category %s; want the results of all categories", m.stage, m.browse.category)
 	}
 }
 
@@ -1305,5 +1305,16 @@ func TestNewSearchStopsTheLastOne(t *testing.T) {
 	case <-done:
 	case <-time.After(2 * time.Second):
 		t.Error("the replaced search still runs")
+	}
+}
+
+func TestSortingKeepsTheOpenDetail(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	m := NewModel("test", "", "")
+	m.stage, m.browse.region, m.browse.sort = StageSearch, "content", "seeds"
+	m.browse.results = []engine.TorrentSearchResult{{Title: "small", SizeBytes: 1, Seeders: 9}, {Title: "big", SizeBytes: 5}}
+	m = press(t, m, tea.KeyPressMsg{Code: 'i', Text: "i"}, tea.KeyPressMsg{Code: 's', Text: "s"})
+	if m.browse.results[0].Title != "big" || m.browse.detail == nil || m.browse.detail.Title != "small" {
+		t.Errorf("first result %q, detail %+v; want the detail to stay", m.browse.results[0].Title, m.browse.detail)
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"math"
-	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -25,31 +24,18 @@ func FetchLyrics(ctx context.Context, title, artist string, duration float64) (*
 	cleanTitle := strings.TrimSpace(title)
 	cleanArtist := strings.TrimSpace(artist)
 
-	reqCtx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
 
-	client := &http.Client{Timeout: 4 * time.Second}
-
 	if cleanArtist != "" && cleanTitle != "" {
-		params := url.Values{}
-		params.Set("track_name", cleanTitle)
-		params.Set("artist_name", cleanArtist)
+		params := url.Values{"track_name": {cleanTitle}, "artist_name": {cleanArtist}}
 		if duration > 0 {
 			params.Set("duration", fmt.Sprintf("%.0f", duration))
 		}
-		reqURL := fmt.Sprintf("https://lrclib.net/api/get?%s", params.Encode())
-		req, _ := http.NewRequestWithContext(reqCtx, "GET", reqURL, nil)
-		if req != nil {
-			req.Header.Set("User-Agent", UserAgent)
-			if resp, err := client.Do(req); err == nil {
-				defer resp.Body.Close()
-				if resp.StatusCode == http.StatusOK {
-					var res LyricsResult
-					if err := decodeJSON(resp.Body, &res); err == nil && (res.SyncedLyrics != "" || res.PlainLyrics != "") {
-						return &res, nil
-					}
-				}
-			}
+		var res LyricsResult
+		err := getJSON(ctx, "https://lrclib.net/api/get?"+params.Encode(), agentHeader, "lrclib", &res)
+		if err == nil && (res.SyncedLyrics != "" || res.PlainLyrics != "") {
+			return &res, nil
 		}
 	}
 
@@ -57,25 +43,14 @@ func FetchLyrics(ctx context.Context, title, artist string, duration float64) (*
 	if cleanArtist != "" && !strings.Contains(strings.ToLower(cleanTitle), strings.ToLower(cleanArtist)) {
 		q = cleanArtist + " " + cleanTitle
 	}
-	searchURL := fmt.Sprintf("https://lrclib.net/api/search?q=%s", url.QueryEscape(q))
-	sReq, err := http.NewRequestWithContext(reqCtx, "GET", searchURL, nil)
+	resp, err := getOK(ctx, "https://lrclib.net/api/search?q="+url.QueryEscape(q), agentHeader, "lrclib search error")
 	if err != nil {
 		return nil, err
 	}
-	sReq.Header.Set("User-Agent", UserAgent)
-
-	sResp, err := client.Do(sReq)
-	if err != nil {
-		return nil, err
-	}
-	defer sResp.Body.Close()
-
-	if sResp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("lrclib search error: HTTP %d", sResp.StatusCode)
-	}
+	defer resp.Body.Close()
 
 	var results []LyricsResult
-	if err := decodeJSON(sResp.Body, &results); err != nil || len(results) == 0 {
+	if err := decodeJSON(resp.Body, &results); err != nil || len(results) == 0 {
 		return nil, fmt.Errorf("no lyrics found")
 	}
 
