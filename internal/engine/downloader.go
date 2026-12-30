@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -85,6 +86,24 @@ func interruptOnCancel(cmd *exec.Cmd) {
 		return nil
 	}
 	cmd.WaitDelay = 5 * time.Second
+}
+
+const maxLineLen = 64 << 10
+
+// eachLine calls f with every trimmed line of r. It cuts lines at maxLineLen and reads on: a child
+// process whose output nobody reads would wait forever.
+func eachLine(r io.Reader, f func(line string)) {
+	br := bufio.NewReaderSize(r, maxLineLen)
+	for {
+		line, more, err := br.ReadLine()
+		if err != nil {
+			return
+		}
+		f(strings.TrimSpace(string(line)))
+		for more && err == nil {
+			_, more, err = br.ReadLine()
+		}
+	}
 }
 
 func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers) (string, error) {
@@ -201,11 +220,9 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 	lastDownloaded := float64(0)
 	var playlistItem, playlistTotal int
 
-	scanner := bufio.NewScanner(stdout)
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
+	eachLine(stdout, func(line string) {
 		if line == "" {
-			continue
+			return
 		}
 
 		if m := playlistItemRegex.FindStringSubmatch(line); m != nil {
@@ -298,7 +315,7 @@ func BakeVideo(ctx context.Context, opts BakeVideoOptions, handlers BakeHandlers
 			finalFilepath = line
 			destinations = nil
 		}
-	}
+	})
 
 	err = cmd.Wait()
 	if ctx.Err() != nil {

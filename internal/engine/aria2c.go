@@ -1,7 +1,6 @@
 package engine
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"errors"
@@ -511,16 +510,14 @@ func runAria2Process(
 	var lastAriaError string
 
 	batch := batchProgress{total: files}
-	scanner := bufio.NewScanner(stdout)
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
+	eachLine(stdout, func(line string) {
 		if files > 1 {
 			if p := batch.line(line); p != nil && handlers.OnProgress != nil {
 				handlers.OnProgress(*p)
 			}
 		}
 		if line == "" {
-			continue
+			return
 		}
 
 		if errMatch := ariaErrorLineRegex.FindStringSubmatch(line); errMatch != nil {
@@ -555,7 +552,7 @@ func runAria2Process(
 		if m := ariaTableSuccessRegex.FindStringSubmatch(line); m != nil {
 			resolvedFile = strings.TrimSpace(m[1])
 		}
-	}
+	})
 
 	err = cmd.Wait()
 	for _, line := range strings.Split(stderrBuf.String(), "\n") {
