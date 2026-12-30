@@ -212,7 +212,7 @@ func (o *videoOutput) line(line string) {
 		}
 	} else if aria := ParseAriaProgressLine(line); aria != nil {
 		p := aria.bakeProgress()
-		o.report(p, p.DownloadedBytes > 0 && p.DownloadedBytes < o.progress.DownloadedBytes)
+		o.report(p, p.DownloadedBytes < o.progress.DownloadedBytes)
 	}
 
 	if m := formatCountRegex.FindStringSubmatch(line); m != nil {

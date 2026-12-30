@@ -81,7 +81,7 @@ func IsLikelyTarget(input string) bool {
 	if strings.HasPrefix(trimmed, "magnet:?") {
 		return true
 	}
-	if strings.HasSuffix(trimmed, ".torrent") || strings.Contains(trimmed, ".torrent?") {
+	if namesTorrent(trimmed) {
 		return true
 	}
 	parsed := ParseURLInput(trimmed)

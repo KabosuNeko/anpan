@@ -8,9 +8,9 @@ processing
 == parts of aria2c
 {DownloadedBytes:1.048576e+06 TotalBytes:<nil> Speed:1.048576e+06 ETA:3 Part:0 TotalParts:2 PlaylistItem:0 PlaylistTotal:0 Connections:4 Seeders:<nil> FilesDone:0 FilesTotal:0 Fraction:0} total 4.194304e+06 seeders unknown
 {DownloadedBytes:4.194304e+06 TotalBytes:<nil> Speed:1.048576e+06 ETA:0 Part:0 TotalParts:2 PlaylistItem:0 PlaylistTotal:0 Connections:1 Seeders:<nil> FilesDone:0 FilesTotal:0 Fraction:0} total 4.194304e+06 seeders unknown
-{DownloadedBytes:0 TotalBytes:<nil> Speed:0 ETA:0 Part:0 TotalParts:2 PlaylistItem:0 PlaylistTotal:0 Connections:1 Seeders:<nil> FilesDone:0 FilesTotal:0 Fraction:0} total unknown seeders unknown
-{DownloadedBytes:524288 TotalBytes:<nil> Speed:1.048576e+06 ETA:62 Part:0 TotalParts:2 PlaylistItem:0 PlaylistTotal:0 Connections:2 Seeders:<nil> FilesDone:0 FilesTotal:0 Fraction:0} total 1.048576e+06 seeders 3
-{DownloadedBytes:262144 TotalBytes:<nil> Speed:1.048576e+06 ETA:62 Part:1 TotalParts:2 PlaylistItem:0 PlaylistTotal:0 Connections:2 Seeders:<nil> FilesDone:0 FilesTotal:0 Fraction:0} total 1.048576e+06 seeders unknown
+{DownloadedBytes:0 TotalBytes:<nil> Speed:0 ETA:0 Part:1 TotalParts:2 PlaylistItem:0 PlaylistTotal:0 Connections:1 Seeders:<nil> FilesDone:0 FilesTotal:0 Fraction:0} total unknown seeders unknown
+{DownloadedBytes:524288 TotalBytes:<nil> Speed:1.048576e+06 ETA:62 Part:1 TotalParts:2 PlaylistItem:0 PlaylistTotal:0 Connections:2 Seeders:<nil> FilesDone:0 FilesTotal:0 Fraction:0} total 1.048576e+06 seeders 3
+{DownloadedBytes:262144 TotalBytes:<nil> Speed:1.048576e+06 ETA:62 Part:2 TotalParts:2 PlaylistItem:0 PlaylistTotal:0 Connections:2 Seeders:<nil> FilesDone:0 FilesTotal:0 Fraction:0} total 1.048576e+06 seeders unknown
 processing
 -> "OUT", <nil>
 == playlist

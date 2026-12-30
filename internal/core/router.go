@@ -189,7 +189,7 @@ func inspectText(input string) (*TargetInspection, error) {
 			return seedTarget(localPath, fi), nil
 		}
 		absPath, _ := filepath.Abs(localPath)
-		return &TargetInspection{Type: TargetTorrent, Target: absPath, Name: strings.TrimSuffix(fi.Name(), ".torrent")}, nil
+		return &TargetInspection{Type: TargetTorrent, Target: absPath, Name: trimTorrentExt(fi.Name())}, nil
 	}
 
 	if _, ok := cutCommand(input, "magnet:?"); ok {
@@ -198,11 +198,24 @@ func inspectText(input string) (*TargetInspection, error) {
 	if strings.Contains(input, " ") && !strings.Contains(input, "://") {
 		return searchTarget(input), nil
 	}
-	if strings.HasSuffix(input, ".torrent") || strings.Contains(input, ".torrent?") {
+	if namesTorrent(input) {
 		link, _, _ := strings.Cut(input, "?")
-		return &TargetInspection{Type: TargetTorrent, Target: input, Name: strings.TrimSuffix(path.Base(link), ".torrent")}, nil
+		return &TargetInspection{Type: TargetTorrent, Target: input, Name: trimTorrentExt(path.Base(link))}, nil
 	}
 	return nil, nil
+}
+
+// namesTorrent reports whether a link or path ends in .torrent, or has it right before a query.
+func namesTorrent(input string) bool {
+	lower := strings.ToLower(input)
+	return strings.HasSuffix(lower, ".torrent") || strings.Contains(lower, ".torrent?")
+}
+
+func trimTorrentExt(name string) string {
+	if ext := path.Ext(name); strings.EqualFold(ext, ".torrent") {
+		return strings.TrimSuffix(name, ext)
+	}
+	return name
 }
 
 func seedTarget(path string, fi os.FileInfo) *TargetInspection {

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -118,4 +119,29 @@ ANPAN|10|100|NA|5|18
 		fmt.Fprintf(&out, "-> %q, %v\n", strings.ReplaceAll(path, dir, "OUT"), err)
 	}
 	checkGolden(t, "video_progress.txt", out.String())
+}
+
+// aria2c may print a line with 0B before the first bytes of a part arrive.
+func TestAriaPartsAreCountedOnce(t *testing.T) {
+	line := func(done string) string { return "[#abc123 " + done + "/4.0MiB CN:1 DL:1.0MiB]" }
+	for _, tc := range []struct {
+		name string
+		done []string
+		want []int
+	}{
+		{"0B between the parts", []string{"1.0MiB", "3.9MiB", "0B", "1.0MiB", "2.0MiB"}, []int{0, 0, 1, 1, 1}},
+		{"several 0B lines", []string{"3.9MiB", "0B", "0B", "0B", "1.0MiB", "2.0MiB"}, []int{0, 1, 1, 1, 1, 1}},
+		{"second part starts above the first", []string{"1.0MiB", "0B", "2.0MiB", "3.0MiB"}, []int{0, 1, 1, 1}},
+		{"0B at the start", []string{"0B", "0B", "1.0MiB", "2.0MiB"}, []int{0, 0, 0, 0}},
+		{"no 0B", []string{"1.0MiB", "3.9MiB", "1.0MiB", "2.0MiB"}, []int{0, 0, 1, 1}},
+	} {
+		var got []int
+		o := videoOutput{handlers: BakeHandlers{OnProgress: func(p BakeProgress) { got = append(got, p.Part) }}}
+		for _, done := range tc.done {
+			o.line(line(done))
+		}
+		if !slices.Equal(got, tc.want) {
+			t.Errorf("%s: parts %v, want %v", tc.name, got, tc.want)
+		}
+	}
 }
