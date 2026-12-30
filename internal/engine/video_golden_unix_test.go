@@ -37,7 +37,7 @@ func TestVideoArgsGolden(t *testing.T) {
 		{"off", BakeVideoOptions{YtdlpBin: bin, URL: url, Portion: video, SponsorBlock: "off", Subtitles: "off", SpeedLimit: "0"}},
 	} {
 		tc.opts.OutputDir = filepath.Join(t.TempDir(), "out")
-		fmt.Fprintf(&out, "== %s\n%s\n", tc.name, strings.ReplaceAll(strings.Join(videoArgs(t, tc.opts), "\n"), tc.opts.OutputDir, "OUT"))
+		fmt.Fprintf(&out, "== %s\n%s\n", tc.name, strings.ReplaceAll(strings.Join(ranWith(t, tc.opts), "\n"), tc.opts.OutputDir, "OUT"))
 	}
 	if opus.YtdlpArgs[1] != "--embed-thumbnail" {
 		t.Error("the arguments of the caller were changed")
@@ -45,7 +45,7 @@ func TestVideoArgsGolden(t *testing.T) {
 	checkGolden(t, "video_args.txt", out.String())
 }
 
-func videoArgs(t *testing.T, opts BakeVideoOptions) []string {
+func ranWith(t *testing.T, opts BakeVideoOptions) []string {
 	t.Helper()
 	list := filepath.Join(t.TempDir(), "args")
 	if err := os.WriteFile(opts.YtdlpBin, []byte("#!/bin/sh\nprintf '%s\\n' \"$@\" > '"+list+"'\n"), 0o755); err != nil {

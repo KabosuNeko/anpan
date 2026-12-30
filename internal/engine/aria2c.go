@@ -67,6 +67,18 @@ type AriaProgress struct {
 	Seeding         bool
 }
 
+func (a *AriaProgress) bakeProgress() BakeProgress {
+	return BakeProgress{
+		DownloadedBytes: a.DownloadedBytes,
+		TotalBytes:      a.TotalBytes,
+		Speed:           a.Speed,
+		ETA:             valueOrZero(a.ETA),
+		TotalParts:      1,
+		Connections:     a.Connections,
+		Seeders:         a.Seeders,
+	}
+}
+
 func ParseAriaEta(etaStr string) *float64 {
 	d, err := time.ParseDuration(etaStr)
 	if err != nil || d <= 0 {
@@ -525,24 +537,12 @@ func runAria2Process(
 		}
 
 		if aria := ParseAriaProgressLine(line); aria != nil && files <= 1 {
-			etaVal := float64(0)
-			if aria.ETA != nil {
-				etaVal = *aria.ETA
-			}
 			onProgress := handlers.OnProgress
 			if aria.Seeding {
 				onProgress = handlers.OnSeedProgress
 			}
 			if onProgress != nil {
-				onProgress(BakeProgress{
-					DownloadedBytes: aria.DownloadedBytes,
-					TotalBytes:      aria.TotalBytes,
-					Speed:           aria.Speed,
-					ETA:             etaVal,
-					TotalParts:      1,
-					Connections:     aria.Connections,
-					Seeders:         aria.Seeders,
-				})
+				onProgress(aria.bakeProgress())
 			}
 		}
 
