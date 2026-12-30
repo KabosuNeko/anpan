@@ -784,11 +784,22 @@ func (m *Model) targetTorrent(r engine.TorrentSearchResult) {
 // straight into the configured output directory.
 func (m *Model) beginTorrentDownload(r engine.TorrentSearchResult, forceDest bool) tea.Cmd {
 	m.targetTorrent(r)
-	if forceDest || (m.config.AskSaveDir && m.initialOutDir == "") {
-		m.promptDest(r.Title, fmt.Sprintf("BitTorrent · %s", r.Source))
+	sub := fmt.Sprintf("BitTorrent · %s", r.Source)
+	if forceDest {
+		m.promptDest(r.Title, sub)
 		return nil
 	}
-	return m.bakeInto(m.outputDir(), 1)
+	return m.bakeOrAsk(r.Title, sub, 1)
+}
+
+// bakeOrAsk starts baking parts parts into the default folder, or first asks for the folder
+// if the settings say so and the -o flag does not name one.
+func (m *Model) bakeOrAsk(title, sub string, parts int) tea.Cmd {
+	if m.config.AskSaveDir && m.initialOutDir == "" {
+		m.promptDest(title, sub)
+		return nil
+	}
+	return m.bakeInto(m.outputDir(), parts)
 }
 
 // promptDest opens the destination picker for the pending download.
@@ -1477,22 +1488,14 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 
 		case StageDirectPrompt:
 			if m.promptChoice == 0 {
-				if m.config.AskSaveDir && m.initialOutDir == "" {
-					m.promptDest(m.target.Filename, fmt.Sprintf("%d connections · direct file", m.config.Connections))
-					return m, nil, true
-				}
-				return m, m.bakeInto(m.outputDir(), 1), true
+				return m, m.bakeOrAsk(m.target.Filename, fmt.Sprintf("%d connections · direct file", m.config.Connections), 1), true
 			}
 			m.stage = StageInput
 			return m, nil, true
 
 		case StageTorrentPrompt:
 			if m.promptChoice == 0 {
-				if m.config.AskSaveDir && m.initialOutDir == "" {
-					m.promptDest(m.target.Name, "BitTorrent P2P transfer · aria2c")
-					return m, nil, true
-				}
-				return m, m.bakeInto(m.outputDir(), 1), true
+				return m, m.bakeOrAsk(m.target.Name, "BitTorrent P2P transfer · aria2c", 1), true
 			}
 			if m.promptChoice == 1 {
 				return m, m.listTorrentFiles(), true
@@ -1503,13 +1506,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 		case StagePlaylistPrompt:
 			if m.promptChoice == 0 {
 				m.isPlaylistMode = true
-				plPortions := engine.ExtractPlaylistPortions(&engine.ExtractPortionsOptions{
-					EmbedMetadata:  &m.config.EmbedMetadata,
-					VideoContainer: m.config.VideoContainer,
-					VideoCodec:     m.config.VideoCodec,
-					AudioFormat:    m.config.AudioFormat,
-				})
-				m.portions = plPortions
+				m.portions = engine.ExtractPlaylistPortions(core.PortionOptions(m.config))
 				m.selectedPortion = 0
 				m.stage = StageSelecting
 				return m, nil, true
@@ -1530,11 +1527,7 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 					}
 				}
 				m.target = &target
-				if m.config.AskSaveDir && m.initialOutDir == "" {
-					m.promptDest(target.Name, "BitTorrent P2P transfer · aria2c")
-					return m, nil, true
-				}
-				return m, m.bakeInto(m.outputDir(), 1), true
+				return m, m.bakeOrAsk(target.Name, "BitTorrent P2P transfer · aria2c", 1), true
 			}
 			if m.target != nil && m.target.Type == core.TargetArchive && m.archivePost != nil {
 				if m.selectedPortion == 0 {
@@ -1552,18 +1545,10 @@ func (m Model) updateKey(msg tea.KeyMsg) (_ tea.Model, _ tea.Cmd, handled bool) 
 						}
 					}
 				}
-				if m.config.AskSaveDir && m.initialOutDir == "" {
-					m.promptDest(m.archivePost.Title, fmt.Sprintf("Archive batch (%d items)", len(m.selectedArchiveFiles)))
-					return m, nil, true
-				}
-				return m, m.bakeInto(m.outputDir(), len(m.selectedArchiveFiles)), true
+				return m, m.bakeOrAsk(m.archivePost.Title, fmt.Sprintf("Archive batch (%d items)", len(m.selectedArchiveFiles)), len(m.selectedArchiveFiles)), true
 			}
 
-			if m.config.AskSaveDir && m.initialOutDir == "" {
-				m.promptDest(m.destTargetTitle, m.destTargetSub)
-				return m, nil, true
-			}
-			return m, m.bakeInto(m.outputDir(), 1), true
+			return m, m.bakeOrAsk(m.destTargetTitle, m.destTargetSub, 1), true
 
 		case StageDest:
 			if m.isCustomDest {
@@ -1867,15 +1852,11 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if msg.target.ArchivePost != nil && len(msg.target.ArchivePost.Files) == 1 {
 				m.selectedArchiveFiles = msg.target.ArchivePost.Files
 			}
-			if m.config.AskSaveDir && m.initialOutDir == "" {
-				title := m.destTargetTitle
-				if msg.target.ArchivePost != nil {
-					title = msg.target.ArchivePost.Title
-				}
-				m.promptDest(title, "Archive file download")
-				return m, nil
+			title := ""
+			if msg.target.ArchivePost != nil {
+				title = msg.target.ArchivePost.Title
 			}
-			return m, m.bakeInto(m.outputDir(), 1)
+			return m, m.bakeOrAsk(title, "Archive file download", 1)
 
 		case core.TargetVideo:
 			m.statusText = "extracting formats with yt-dlp…"
@@ -2035,11 +2016,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 			if chosenIdx != -1 {
 				m.selectedPortion = chosenIdx
-				if m.config.AskSaveDir && m.initialOutDir == "" {
-					m.promptDest(m.probeResult.Meta.Title, m.portions[chosenIdx].Label)
-					return m, nil
-				}
-				return m, m.bakeInto(m.outputDir(), 1)
+				return m, m.bakeOrAsk(m.probeResult.Meta.Title, m.portions[chosenIdx].Label, 1)
 			}
 		}
 
