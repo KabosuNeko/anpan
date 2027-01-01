@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,6 +10,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/KabosuNeko/anpan/internal/engine"
 )
 
 func TestParseMagnetName(t *testing.T) {
@@ -199,4 +202,27 @@ func TestTorrentExtensionInAnyCase(t *testing.T) {
 			t.Errorf("%s: got %+v, %v; want nothing", input, got, err)
 		}
 	}
+}
+
+func TestMissingDriveFileIsShown(t *testing.T) {
+	old := http.DefaultTransport
+	defer func() { http.DefaultTransport = old }()
+	for status, missing := range map[int]bool{404: true, 410: true, 200: false, 403: false} {
+		http.DefaultTransport = statusWeb(status)
+		res, err := InspectTarget(t.Context(), "https://drive.google.com/file/d/abc/view")
+		if missing && !errors.Is(err, engine.ErrDriveMissing) {
+			t.Errorf("HTTP %d: got %+v, %v; want the error of google drive", status, res, err)
+		}
+		// A page can ask for a login, and yt-dlp may have the cookies for it.
+		if !missing && (err != nil || res.Type != TargetVideo) {
+			t.Errorf("HTTP %d: got %+v, %v; want to leave the page to yt-dlp", status, res, err)
+		}
+	}
+}
+
+// statusWeb answers every request with this status and a page.
+type statusWeb int
+
+func (s statusWeb) RoundTrip(*http.Request) (*http.Response, error) {
+	return &http.Response{StatusCode: int(s), Header: http.Header{"Content-Type": {"text/html"}}, Body: http.NoBody}, nil
 }

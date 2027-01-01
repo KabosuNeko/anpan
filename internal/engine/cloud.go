@@ -81,6 +81,9 @@ func pixeldrainFileURL(id string) string {
 // ErrMediafire marks a MediaFire link that gave no file. yt-dlp does not know the site, so there is nothing else to try.
 var ErrMediafire = errors.New("could not get the file from mediafire")
 
+// ErrDriveMissing marks a Google Drive file that does not exist. yt-dlp cannot find it either, and its error is harder to read.
+var ErrDriveMissing = errors.New("google drive did not serve the file (private, removed or over its quota)")
+
 func ProbeCloudHost(ctx context.Context, rawURL string) (*CloudDirectFile, error) {
 	trimmed := strings.TrimSpace(rawURL)
 	if !strings.Contains(trimmed, "://") {
@@ -124,10 +127,12 @@ func probeGoogleDrive(ctx context.Context, id string) (*CloudDirectFile, error) 
 		return file, nil
 	}
 	defer resp.Body.Close()
-	disposition := resp.Header.Get("Content-Disposition")
-	isPage := strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") && disposition == ""
 	// Other error codes may be about HEAD only; the download can still work.
-	if isPage || resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone {
+	if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone {
+		return nil, ErrDriveMissing
+	}
+	disposition := resp.Header.Get("Content-Disposition")
+	if strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") && disposition == "" {
 		return nil, fmt.Errorf("google drive did not serve the file (private, removed or over its quota)")
 	}
 	if _, params, err := mime.ParseMediaType(disposition); err == nil {

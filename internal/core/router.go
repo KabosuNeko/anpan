@@ -247,7 +247,7 @@ func inspectURL(ctx context.Context, cleanURL, timeRange string) (*TargetInspect
 		if err == nil {
 			return &TargetInspection{Type: TargetDirect, URL: file.URL, Filename: file.Filename}, nil
 		}
-		if errors.Is(err, engine.ErrMediafire) {
+		if errors.Is(err, engine.ErrMediafire) || errors.Is(err, engine.ErrDriveMissing) {
 			return nil, err
 		}
 	}
