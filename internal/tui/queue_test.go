@@ -74,6 +74,16 @@ func TestLinkTypedAtTheEndIsKept(t *testing.T) {
 	}
 }
 
+func TestLinkTypedAtTheEndCanBeContinued(t *testing.T) {
+	m := bakingModel(t)
+	m.urlInput.SetValue("https://x/first")
+	m = send(m, tea.PasteMsg{Content: "https://x/second?id=12"}, bakeDoneMsg{path: "/dl/first"},
+		tea.KeyPressMsg{Code: tea.KeyEnter}, tea.KeyPressMsg{Code: '3', Text: "3"})
+	if got := m.urlInput.Value(); got != "https://x/second?id=123" {
+		t.Errorf("input %q, want the new letter at the end", got)
+	}
+}
+
 func TestQueueKeepsTheTimeRange(t *testing.T) {
 	m := bakingModel(t)
 	m.enqueue("https://x/a 01:20-03:45\nhttps://x/b 1:00 - 2:00 https://x/c and more magnet:?xt=urn:btih:x 1-2")

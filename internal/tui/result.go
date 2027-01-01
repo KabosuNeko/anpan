@@ -17,6 +17,7 @@ func (m *Model) resultKey(key string) (_ tea.Cmd, handled bool) {
 		m.openSettings()
 	case key == "enter" && m.stage == StageBaked:
 		m.stage = StageInput
+		m.urlInput.Reset()                        // else the cursor stays where the last link had it
 		m.urlInput.SetValue(m.queueInput.Value()) // typed when the last download ended
 		m.queueInput.Reset()
 		m.urlInput.Focus()
