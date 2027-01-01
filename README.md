@@ -23,7 +23,7 @@ A downloader for the terminal: videos, music, torrents, image posts and plain fi
 from one input box. One static binary, no CGo.<br/>
 **Paste anything; anpan picks the tool.**
 
-<img src="https://github.com/user-attachments/assets/ac6e4300-7050-4992-b52a-231d63923466" alt="anpan: a YouTube link to formats, a download, then a torrent search" width="100%" />
+<img src="https://github.com/user-attachments/assets/5180cea7-4410-4c87-8d96-aa60b99d31d6" alt="anpan: a YouTube link to formats, a download, then a torrent search" width="100%" />
 
 [Features](#features) - [Install](#install) - [Usage](#usage) - [Keys](#keys) - [Good to know](#good-to-know) - [Docs](#docs)
 
@@ -36,7 +36,7 @@ from one input box. One static binary, no CGo.<br/>
 <td width="50%" valign="top">
 
 #### Video and audio
-<img src="https://github.com/user-attachments/assets/92238917-007a-414d-a1df-719ed3d9ab76" alt="Formats of a YouTube video" width="100%" />
+<img src="https://github.com/user-attachments/assets/73077c37-7f2a-4599-9d3f-978a9ddeb072" alt="Formats of a YouTube video" width="100%" />
 
 Any of yt-dlp's 1,800+ sites: every resolution with its size, or audio only as opus, m4a or mp3.
 
@@ -44,7 +44,7 @@ Any of yt-dlp's 1,800+ sites: every resolution with its size, or audio only as o
 <td width="50%" valign="top">
 
 #### Direct files
-<img src="https://github.com/user-attachments/assets/7365f695-6fe5-4d86-9a77-376f8fcb1c16" alt="A direct download at 26 MB/s" width="100%" />
+<img src="https://github.com/user-attachments/assets/b79b7cf3-3d5b-43b9-a637-2e8046d172e2" alt="A direct download at 26 MB/s" width="100%" />
 
 16 connections per file with aria2c. Google Drive, MediaFire, Pixeldrain and Catbox links resolve to the file.
 
@@ -54,7 +54,7 @@ Any of yt-dlp's 1,800+ sites: every resolution with its size, or audio only as o
 <td width="50%" valign="top">
 
 #### Torrent search
-<img src="https://github.com/user-attachments/assets/4d50f619-502f-41a5-9ee0-6903086441e9" alt="Torrent search results" width="100%" />
+<img src="https://github.com/user-attachments/assets/d3ab43d2-694c-4d5e-b616-bdf86f4bbb53" alt="Torrent search results" width="100%" />
 
 <kbd>Ctrl</kbd> <kbd>F</kbd>: 7 indexers at once, sorted by seeds, filtered by category and seeders.
 
@@ -62,7 +62,7 @@ Any of yt-dlp's 1,800+ sites: every resolution with its size, or audio only as o
 <td width="50%" valign="top">
 
 #### Release details
-<img src="https://github.com/user-attachments/assets/20890e81-79b4-4dbc-9d33-724979266feb" alt="Details of one torrent" width="100%" />
+<img src="https://github.com/user-attachments/assets/392444c0-7ad4-4547-8ad8-f98bac9b9f3c" alt="Details of one torrent" width="100%" />
 
 <kbd>I</kbd>: size, health, hash and magnet; <kbd>Enter</kbd> downloads, <kbd>Y</kbd> copies the magnet.
 
@@ -72,7 +72,7 @@ Any of yt-dlp's 1,800+ sites: every resolution with its size, or audio only as o
 <td width="50%" valign="top">
 
 #### Seed
-<img src="https://github.com/user-attachments/assets/09b63eae-5ec4-42d1-9187-7ee3746fd433" alt="Seeding a folder" width="100%" />
+<img src="https://github.com/user-attachments/assets/dfac738f-3996-4da9-8d31-7e0038065b6a" alt="Seeding a folder" width="100%" />
 
 <kbd>Ctrl</kbd> <kbd>E</kbd>: a file or folder becomes a .torrent and a magnet (copied), then seeds.
 
@@ -80,7 +80,7 @@ Any of yt-dlp's 1,800+ sites: every resolution with its size, or audio only as o
 <td width="50%" valign="top">
 
 #### Settings
-<img src="https://github.com/user-attachments/assets/bdffa060-a344-4a06-84f4-f6bcf7d96be3" alt="Settings" width="100%" />
+<img src="https://github.com/user-attachments/assets/12bc71a1-e500-4f6d-a8e3-eb6ed5a0f74e" alt="Settings" width="100%" />
 
 <kbd>Ctrl</kbd> <kbd>S</kbd>: four tabs (General, Video, Audio, Torrent), saved as you change them.
 
