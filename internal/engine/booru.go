@@ -49,7 +49,7 @@ func ProbeBooruPost(ctx context.Context, rawURL string) (*ArchivePost, error) {
 
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	resp, err := getOK(ctx, apiURL, agentHeader, service+" api error")
+	resp, err := getOK(ctx, apiURL, agentHeader(), service+" api error")
 	if err != nil {
 		return nil, err
 	}

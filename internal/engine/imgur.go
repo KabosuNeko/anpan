@@ -25,7 +25,9 @@ func isImgurAlbumURL(rawURL string) bool {
 	return strings.Contains(lower, "/a/") || strings.Contains(lower, "/gallery/") || strings.Contains(lower, "/t/")
 }
 
-var imgurHeader = http.Header{"Authorization": {"Client-ID 546c25a59c58ad7"}, "User-Agent": {UserAgent}}
+func imgurHeader() http.Header {
+	return http.Header{"Authorization": {"Client-ID 546c25a59c58ad7"}, "User-Agent": {UserAgent}}
+}
 
 func imgurExt(link string) string {
 	if u, err := url.Parse(link); err == nil {
@@ -42,7 +44,7 @@ func probeImgurImage(ctx context.Context, id, rawURL string) (*ArchivePost, erro
 			Title string `json:"title"`
 		} `json:"data"`
 	}
-	if err := getJSON(ctx, "https://api.imgur.com/3/image/"+id, imgurHeader, "imgur api error", &res); err != nil {
+	if err := getJSON(ctx, "https://api.imgur.com/3/image/"+id, imgurHeader(), "imgur api error", &res); err != nil {
 		return nil, err
 	}
 	if !res.Success || res.Data.Link == "" {
@@ -81,7 +83,7 @@ func ProbeImgurAlbum(ctx context.Context, rawURL string) (*ArchivePost, error) {
 			} `json:"images"`
 		} `json:"data"`
 	}
-	if err := getJSON(ctx, "https://api.imgur.com/3/album/"+id, imgurHeader, "imgur api error", &res); err != nil {
+	if err := getJSON(ctx, "https://api.imgur.com/3/album/"+id, imgurHeader(), "imgur api error", &res); err != nil {
 		return nil, err
 	}
 	if !res.Success || len(res.Data.Images) == 0 {

@@ -144,3 +144,26 @@ func TestProbeUsesBrowserCookies(t *testing.T) {
 		}
 	}
 }
+
+// cmd sets the version after the variables of this package have their values.
+func TestProbesSendTheVersion(t *testing.T) {
+	oldAgent, oldTransport := UserAgent, http.DefaultTransport
+	t.Cleanup(func() { UserAgent, http.DefaultTransport = oldAgent, oldTransport })
+	UserAgent = "anpan/1.2.3"
+	asked := map[string]bool{}
+	http.DefaultTransport = fakeSite(func(r *http.Request) (*http.Response, error) {
+		asked[r.URL.Host] = true
+		if got := r.Header.Get("User-Agent"); got != UserAgent {
+			t.Errorf("%s: User-Agent %q, want %q", r.URL, got, UserAgent)
+		}
+		return &http.Response{StatusCode: http.StatusNotFound, Body: http.NoBody}, nil
+	})
+	_, _ = ProbeArchiveOrg(t.Context(), "https://archive.org/details/x")
+	_, _ = ProbeBooruPost(t.Context(), "https://yande.re/post/show/1")
+	_, _ = ProbeImgurAlbum(t.Context(), "https://imgur.com/a/abcde")
+	_, _ = ProbeImgurAlbum(t.Context(), "https://imgur.com/abcde")
+	_, _ = FetchLyrics(t.Context(), "title", "artist", 0)
+	if len(asked) != 4 {
+		t.Errorf("asked %v, want all four sites", asked)
+	}
+}

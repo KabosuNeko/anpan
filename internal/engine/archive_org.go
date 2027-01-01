@@ -34,7 +34,7 @@ func ProbeArchiveOrg(ctx context.Context, rawURL string) (*ArchivePost, error) {
 			Format string `json:"format"`
 		} `json:"files"`
 	}
-	if err := getJSON(ctx, "https://archive.org/metadata/"+itemID, agentHeader, "archive.org metadata request failed", &res); err != nil {
+	if err := getJSON(ctx, "https://archive.org/metadata/"+itemID, agentHeader(), "archive.org metadata request failed", &res); err != nil {
 		return nil, err
 	}
 	if len(res.Files) == 0 {

@@ -33,7 +33,7 @@ func FetchLyrics(ctx context.Context, title, artist string, duration float64) (*
 			params.Set("duration", fmt.Sprintf("%.0f", duration))
 		}
 		var res LyricsResult
-		err := getJSON(ctx, "https://lrclib.net/api/get?"+params.Encode(), agentHeader, "lrclib", &res)
+		err := getJSON(ctx, "https://lrclib.net/api/get?"+params.Encode(), agentHeader(), "lrclib", &res)
 		if err == nil && (res.SyncedLyrics != "" || res.PlainLyrics != "") {
 			return &res, nil
 		}
@@ -43,7 +43,7 @@ func FetchLyrics(ctx context.Context, title, artist string, duration float64) (*
 	if cleanArtist != "" && !strings.Contains(strings.ToLower(cleanTitle), strings.ToLower(cleanArtist)) {
 		q = cleanArtist + " " + cleanTitle
 	}
-	resp, err := getOK(ctx, "https://lrclib.net/api/search?q="+url.QueryEscape(q), agentHeader, "lrclib search error")
+	resp, err := getOK(ctx, "https://lrclib.net/api/search?q="+url.QueryEscape(q), agentHeader(), "lrclib search error")
 	if err != nil {
 		return nil, err
 	}

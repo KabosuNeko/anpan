@@ -54,8 +54,10 @@ func getJSON(ctx context.Context, endpoint string, header http.Header, failure s
 	return decodeJSON(resp.Body, v)
 }
 
-// agentHeader is the header for sites that want to know the program.
-var agentHeader = http.Header{"User-Agent": {UserAgent}}
+// agentHeader is the header for sites that want to know the program. Not a variable: cmd sets UserAgent later.
+func agentHeader() http.Header {
+	return http.Header{"User-Agent": {UserAgent}}
+}
 
 // nameFromURL returns the last part of the path of rawURL as a file name.
 func nameFromURL(rawURL, fallback string) string {
